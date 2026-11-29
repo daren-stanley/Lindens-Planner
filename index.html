@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v74 · 29 Nov 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v75 · 29 Nov 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v74';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v75';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -1186,7 +1186,8 @@ const CAT=[
  ['bbar','Kitchen','Breakfast bar (stretch to size)',150,40,91,'bar','z'],
  ['book30','Living','Bookcase 0.3 m deep (stretch width)',100,30,200,'books','x'],
  ['book40','Living','Bookcase 0.4 m deep (stretch width)',100,40,200,'books','x'],
- ['bench','Dining','Bench (stretch to size)',100,40,40,'box','z']
+ ['bench','Dining','Bench (stretch to size)',100,40,40,'box','z'],
+ ['larder','Kitchen','Corner walk-in larder 1.14 × 1.14 m (back corner into the room corner)',114,114,197,'larder','']
 ];
 const CK={}; CAT.forEach((c,i)=>CK[c[0]]=i);
 const CGROUPS=['Living','Dining','Bedroom','Bathroom','Kitchen','Utility','Extras'];
@@ -1199,7 +1200,7 @@ const SCHEMES=[['Warm neutrals','F5EDE2 D9C7B8 A68B73 6B5E4E'],['Sage & wood','E
  ['Lemon & green','FFF7D8 F3C623 A9C17E 5B7F52'],['Peachy coral','FDE7E0 F49E86 D4B8A1 6B5A4E'],['Lilac & grey','F4EAF7 C8B4D9 9C9AB1 5A5A6E'],['Pink & green','FDE6E6 E28A9B 6E9F8E 3E5548']];
 const PAL=SCHEMES.flatMap(s=>s[1].split(' ').map(h=>'#'+h));
 const DEFCOL={sofa0:'#E9E3D6',sofa1:'#E9E3D6',sofa2:'#E9E3D6',arm:'#E9E3D6',box:'#FFFFFF',table:'#FFFFFF',chair:'#FFFFFF',stool:'#FFFFFF',bed:'#FFFFFF',drawers:'#FFFFFF',
-  wardrobe:'#E2D8C6',bar:'#D8D2C6',books:'#E2D8C6',unit:'#ECE7DC',tall:'#D4CAB8',sinkU:'#ECE7DC',fridge:'#DCE3E8',fridgeA:'#DCE3E8',washer:'#FFFFFF',dryer:'#FFFFFF',vanity:'#FFFFFF',vanity2:'#FFFFFF',rug:'#EFE9DD'};
+  wardrobe:'#E2D8C6',bar:'#D8D2C6',books:'#E2D8C6',unit:'#ECE7DC',tall:'#D4CAB8',larder:'#D4CAB8',sinkU:'#ECE7DC',fridge:'#DCE3E8',fridgeA:'#DCE3E8',washer:'#FFFFFF',dryer:'#FFFFFF',vanity:'#FFFFFF',vanity2:'#FFFFFF',rug:'#EFE9DD'};
 
 let ITEMS=[], SEL=null, FFLOOR=0, SNAP=true, PAGE=1, PAINT=[], FIN=[], DWO=[], DWMODE=false, DSEL=null, PMODE=false; const PST={k:'floor',col:'#E9E3D6',erase:false};
 const FKEY='lindens-fit-v1';
@@ -1238,6 +1239,9 @@ function itemBody(it){
      const n=Math.max(1,Math.round(w/50)); for(let i=1;i<n;i++) o+=`<line x1="${w*i/n}" y1="${d-10}" x2="${w*i/n}" y2="${d}" stroke="${line}" stroke-width="1.5"/>`; return o; }
    case 'unit': return it.c2?R(0,0,w,d,it.c2,'stroke="#7A746A" stroke-width="1.6"')+R(0,d-6,w,6,col):R(0,0,w,d,col,'stroke="#7A746A" stroke-width="1.6"')+`<line x1="0" y1="${d-5}" x2="${w}" y2="${d-5}" stroke="${line}" stroke-width="1"/>`;
    case 'tall': return R(0,0,w,d,col,'stroke="#7A746A" stroke-width="1.6"')+`<path d="M0 0L${w} ${d}M${w} 0L0 ${d}" stroke="${line}" stroke-width="1.4"/>`;
+   case 'larder': { const rt=Math.min(60,w-10,d-10), mu=(w+rt)/2, mv=(rt+d)/2;   /* corner larder: walls on the top and left edges, two doors on the cut corner */
+     return `<path d="M0 0H${w}V${rt}L${rt} ${d}H0Z" fill="${col}" stroke="#7A746A" stroke-width="1.6"/><path d="M0 0L${mu} ${mv}" stroke="${line}" stroke-width="1.4" stroke-dasharray="6 4"/>`
+       +`<path d="M${w} ${rt}A${(w-rt)/2*1.414} ${(w-rt)/2*1.414} 0 0 1 ${mu+(w-rt)/2} ${mv-(w-rt)/2}" fill="none" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/><path d="M${rt} ${d}A${(d-rt)/2*1.414} ${(d-rt)/2*1.414} 0 0 0 ${mu-(d-rt)/2} ${mv+(d-rt)/2}" fill="none" stroke="${line}" stroke-width="1" stroke-dasharray="3 3"/>`; }
    case 'fridge': case 'fridgeA': return R(0,0,w,d,col,'stroke="#7A746A" stroke-width="1.6"')+`<text x="${w/2}" y="${d/2+6}" font-size="16" text-anchor="middle" fill="${line}">${k==='fridge'?'F':'AF'}</text>`+(k==='fridgeA'?`<line x1="${w/2}" y1="${d-14}" x2="${w/2}" y2="${d}" stroke="${line}" stroke-width="1.5"/>`:'');
    case 'sinkU': return R(0,0,w,d,it.c2||col,'stroke="#7A746A" stroke-width="1.6"')+(it.c2?R(0,d-6,w,6,col):'')+R(w*.18,8,w*.64,d-18,'#fff','rx="5" '+B)+R(w*.18+6,14,w*.64-12,d-30,'#EAF4F8','rx="6" '+B);
    case 'washer': case 'dryer': return R(0,0,w,d,col,S)+`<circle cx="${w/2}" cy="${d/2+3}" r="${Math.min(w,d)*.3}" fill="none" stroke="#4F7E95" stroke-width="2" ${k==='dryer'?'stroke-dasharray="5 4"':''}/>`;
@@ -2169,6 +2173,15 @@ function fitParts(k,w,d,h,col,o){
     const nd=k==='wardrobe'?Math.max(1,Math.round(w/50)):1; for(let i=0;i<nd;i++){ const a=w*i/nd, b=w*(i+1)/nd, split=k==='wardrobe'?[[8,h]]:[[8,h*0.42],[h*0.42,h]];
       split.forEach(([z0,z1])=>{ R(a+0.3,d-2,b-0.3,d,z0+0.3,z1-0.3,'unit'); const hu=nd>1&&i%2===0?b-4:a+4; const hz=k==='wardrobe'?[95,135]:z1>h*0.5?[z0+6,z0+36]:[z1-36,z1-6];
         R(hu-0.7,d,hu+0.7,d+2,hz[0],hz[1],'chrome',null,1); }); } return P; }
+  if(k==='larder'){   /* corner walk-in larder: back on v=0, side on u=0, two doors on the 45° cut corner from (w,rt) to (rt,d) */
+    const rt=Math.min(60,w-10,d-10), t=2, q=t/Math.SQRT2, A=[w,rt], B=[rt,d], L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f], out=(p,s)=>[p[0]+s,p[1]+s];
+    poly([[0,0],[w,0],[w,rt-6],[rt-6,d],[0,d]],0,8,'unit',C.plinth);                       /* plinth, set back */
+    poly([[0,0],[w,0],[w,rt-q],[rt-q,d],[0,d]],8,h,'unit');                                 /* carcass */
+    [[0.003,0.497],[0.503,0.997]].forEach(([f0,f1],i)=>{ const a=L(A,B,f0), b=L(A,B,f1);    /* doors */
+      poly([out(a,0),out(b,0),out(b,-q),out(a,-q)],8.3,h-0.3,'unit');
+      const hf=i===0?f1-0.06:f0+0.06, hp=out(L(A,B,hf),0), hq=out(L(A,B,hf+0.012),0);         /* bar handles by the meeting edges */
+      poly([out(hp,1.4),out(hq,1.4),hq,hp],95,135,'chrome',null,1); });
+    return P; }
   if(k==='fridgeA'){ R(0,0,w,d-3,0,h,'unit'); R(0.5,d-3,w/2-0.3,d,1,h-1,'unit'); R(w/2+0.3,d-3,w-0.5,d,1,h-1,'unit');
     R(w/2-4,d,w/2-2.5,d+3,h*0.35,h*0.75,'chrome',null,1); R(w/2+2.5,d,w/2+4,d+3,h*0.35,h*0.75,'chrome',null,1); R(w*0.62,d-0.2,w*0.82,d+0.2,h*0.6,h*0.72,'worktop',C.black,1); return P; }
   if(k==='washer'||k==='dryer'){ R(0,0,w,d,0,h,'unit'); R(2,d,w-2,d+0.3,h-12,h-3,'worktop',0xD9DCDF,1);
@@ -3203,7 +3216,7 @@ const FIN_UI={on:false,sel:null,more:false,thumbs:{}};
 const finFloorOf=lay=>({g:0,gF:0,f:1,fF:1,l:2,lF:2,r:2,pOn:0,pOff:0,eOn:0,eOff:0,rOn:2,rOff:2,dOn:2,dOff:2})[lay]||0;
 const finRooms=f=>paintRooms(structEls(W3.bc,f),f);
 const rkey=e=>e?[e.x1,e.y1,e.x2,e.y2].join():'';
-const BODYK=['unit','sinkU','tall','fridge','bar'], TOPK=['unit','sinkU','bar'];
+const BODYK=['unit','sinkU','tall','larder','fridge','bar'], TOPK=['unit','sinkU','bar'];
 function finTap(cx,cy){
   if(!window.THREE||!W3.M) return;
   const T=THREE, r=$('w3view').getBoundingClientRect(), ray=new T.Raycaster();

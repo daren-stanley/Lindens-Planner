@@ -1,10 +1,11 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v74_
+_Last updated: 29 Nov 2026 · app version v75_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v74** (29 Nov): **VR wrist menu in tabs** + **live sun "Now"**.
+- Latest release **v75** (29 Nov): new fitting **Corner walk-in larder** (CAT key `larder`, appended last, Kitchen group, 114 × 114 × 197 cm, from Daren's DIY-kitchens WIL2-1 screenshot). Pentagon footprint: back on the top edge, side on the left edge, 60 cm returns, two doors on the 45° cut corner (assumed diagonal doors — check against the real unit). 2D `itemBody` case `larder`, 3D `fitParts` `larder` (polys), DEFCOL like `tall`, in `BODYK` for finishes. Not resizable. Tested headless (fit code round-trip, plan, 3D).
+- v74 (29 Nov): **VR wrist menu in tabs** + **live sun "Now"**.
   - Tab row on every page (`XR_TABS`; `XR.page` home/sun/velux/fin/save/eye, `boards` is a sub-page of Home). `xrMenuDraw` draws the panel background only as tall as the content (`XR.ch`; ray hits below it are ignored).
   - **Home**: Ground/First/Loft (current floor lit, `xrFloorNow`), Fittings on/off (`W3.fit`, syncs the page button), 📷 Photo (kept here — not in Daren's list), current board, Load board…, Exit VR, controls hint.
   - **Sun**: as before + **Now** (`sunNow()`: today's date + UK clock time from UTC with sunPos's BST rule, `S.live`); a 20 s interval keeps it live; any manual time/date change clears live. Desktop sun panel got the same Now button; `#w3st` shows "· 29 Nov · live".
