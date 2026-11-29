@@ -1,10 +1,15 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v69_
+_Last updated: 29 Nov 2026 · app version v70_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v69** (29 Nov): **VR fixes after Daren's first Quest 3S test.**
+- Latest release **v70** (29 Nov): **R8 Velux turned + new R11 flat roof.**
+  - R8: the two extension Velux panes (98 × 78 cm) now lie long edge along the rear wall, top edge 12 cm from the house wall (were long edge down the slope, mid-roof). `extTop(c)`; R7/R9/R10 unchanged.
+  - **R11** (appended) = R8 with a flat roof: deck top `EXT_FLAT` 262 cm, two flat rooflights in the same spots on 15 cm kerbs (glass on top, zone `e`), master full-height sill raise 13 cm (was 41 over the lean-to). `extFlat(c)`; R11 added to rules, kitchen options, costs (4.2), notes.
+  - Plaster skin on the house wall above the goalpost inside the extension (it rendered as brick, all R7–R11).
+  - Tested headless: 4 boards × R7–R11 build (no errors/NaN), outside + inside views of R8/R11.
+- v69 (29 Nov): **VR fixes after Daren's first Quest 3S test.**
   - Cause of the missing wrist menu and walls/fittings vanishing up close: three r149 `setProjectionFromUnion` uses the eye distance in world units, so with the rig scaled ×100 the culling frustum's near plane sat ~2.5 m out and anything wholly inside it was frustum-culled (confirmed headless: menu outside the union frustum). Fix: `xrCull(false)` on entry (and after `w3Build` in VR), `xrCull(true)` on exit; menu/rays/controller boxes never culled.
   - Real (room-scale) walking can no longer put the head through walls: `XR.lh` = last clear head spot; if the head moves into `w3Blocked`, the rig shifts back (one axis first, so you slide along walls). `XR.placed` skips it after teleports/turns.
   - Eye height (`xrSeatCal`/`xrOff`/`xrAdj`): calibrates after 36 frames (was 3, pose may not be ready). Seated = eyes at 1.6 m; Standing = real height, but if the headset reports eye height < 1 m (no floor level → the "on the ground" view) it also lifts to 1.6 m. Menu shows eye height, −10 cm / Reset / +10 cm (offset kept in localStorage `lindensEyeAdj`), plus **Exit VR**. Menu canvas 512×930 (`XR_MH`), sits 12 cm above the left controller.
