@@ -1,10 +1,15 @@
 # Lindens Planner — state
 
-_Last updated: 28 Nov 2026 · app version v68_
+_Last updated: 29 Nov 2026 · app version v69_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v68** (28 Nov): **Doors & windows** per opening.
+- Latest release **v69** (29 Nov): **VR fixes after Daren's first Quest 3S test.**
+  - Cause of the missing wrist menu and walls/fittings vanishing up close: three r149 `setProjectionFromUnion` uses the eye distance in world units, so with the rig scaled ×100 the culling frustum's near plane sat ~2.5 m out and anything wholly inside it was frustum-culled (confirmed headless: menu outside the union frustum). Fix: `xrCull(false)` on entry (and after `w3Build` in VR), `xrCull(true)` on exit; menu/rays/controller boxes never culled.
+  - Real (room-scale) walking can no longer put the head through walls: `XR.lh` = last clear head spot; if the head moves into `w3Blocked`, the rig shifts back (one axis first, so you slide along walls). `XR.placed` skips it after teleports/turns.
+  - Eye height (`xrSeatCal`/`xrOff`/`xrAdj`): calibrates after 36 frames (was 3, pose may not be ready). Seated = eyes at 1.6 m; Standing = real height, but if the headset reports eye height < 1 m (no floor level → the "on the ground" view) it also lifts to 1.6 m. Menu shows eye height, −10 cm / Reset / +10 cm (offset kept in localStorage `lindensEyeAdj`), plus **Exit VR**. Menu canvas 512×930 (`XR_MH`), sits 12 cm above the left controller.
+  - Tested headless (IWER Quest 3): menu visible, no culled meshes in VR / all culled again after exit, no-floor case → 1.60 m, ±10 cm, room-scale walking into walls (0 frames with the head inside), Exit VR.
+- v68 (28 Nov): **Doors & windows** per opening.
   - Page 2 bar **🚪 Doors & windows** (`DWMODE`, `DSEL`): labels D1…/W1… on the plan (`dwSvg`, ordered by floor, rear→front, west→east; blue = has own settings), chips list + editor in `#fsel` (`dwBar`, `dwClick`, change handler for material/colour). Door swings, sliders and fold stacks are always drawn on the page-2 plan (layer `#dwS` under the fittings).
   - Door: type Auto / Single / Double-French / Sliding / Pocket / Bifold / Slide & fold / Open (`DTY`), hinge or park end (`hg` 1 low = west/rear end, 2 high), opens to (`sw` 1 low = rear/west side, 2 high; a forced side may open outside), leaf Solid / Glazed / Half glazed / Glazed with bars (`LFS`, bars default black), panels (`np`), own finish (`m`, `col`). Wide openings (>1.5 m) get doors only when a type is set.
   - Full-height glazing (window with sill 0, ≥0.9 m, kind `glz`, e.g. the R7/R8 garden opening): Fixed / Sliders / Bifold / Slide & fold / French with side lights (`GTY`). Windows: panes across (`cols`) × up (`rows`), opening panes (`OPS`, drawn as sash frames), frame finish.
@@ -78,7 +83,8 @@ _Last updated: 28 Nov 2026 · app version v68_
 - Budgets: Quest 3S browser ~150–200 draw calls, ~300k triangles at 72 Hz (shadows count twice). v61 is ~20k tris, ~130 meshes; if VR stutters, first merge colours per material (fewer buckets) or drop outlines in VR.
 
 ## VR — still to do
-- First real-headset test: menu position/tilt on the wrist (`XR.menu` position 0,0.1,-0.02, rotation.x −0.55), walk speed, comfort on stairs, frame rate with sun shadows (drop to 1024 / `PCFShadowMap` if it stutters).
+- Daren to retest v69 on the Quest: wrist menu on the left controller (Y toggles), Exit VR, Standing/Seated heights and the eye-height readout, walking into walls.
+- First real-headset test (v57, partly done 29 Nov): menu position/tilt on the wrist (`XR.menu` position 0,0.1,-0.02, rotation.x −0.55), walk speed, comfort on stairs, frame rate with sun shadows (drop to 1024 / `PCFShadowMap` if it stutters).
 - Maybe later: teleport, controller models, passthrough tabletop model.
 
 ## Next steps

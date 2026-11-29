@@ -196,7 +196,7 @@ body.nosteel .rsj{display:none}
   <div>
     <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v68 · 28 Nov 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v68';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v69';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2745,8 +2745,12 @@ function w3SunUI(){
    The camera sits in W3.rig, scaled x100 (headset metres -> model cm). Left stick walks (w3Blocked / w3Ground at the head), right stick snap-turns 30°,
    A / B next / previous floor, X sun on/off, Y shows the wrist menu. The wrist menu (canvas texture on the left controller) has sun, time, date,
    Velux zones, daylight map, floors and standing / seated; point with the right controller and pull the trigger (hold it on the time bar to drag). */
-const XR={on:false,seated:false,off:0,ctl:[],menu:null,cv:null,tex:null,btns:[],hover:null,show:true,prev:{},snapArm:{left:true,right:true},last:''};
-try{ XR.seated=localStorage.getItem('lindensSeated')==='1'; }catch(e){}
+const XR_MH=930;   /* wrist-menu canvas height (px, 512 wide) */
+const XR={on:false,seated:false,off:0,base:0,adj:0,real:0,lh:null,placed:false,ctl:[],menu:null,cv:null,tex:null,btns:[],hover:null,show:true,prev:{},snapArm:{left:true,right:true},last:''};
+try{ XR.seated=localStorage.getItem('lindensSeated')==='1'; XR.adj=+localStorage.getItem('lindensEyeAdj')||0; }catch(e){}
+/* v69: three r149 builds the culling frustum for the two eyes from the eye distance in WORLD units; with the rig scaled x100 that pushes its near plane
+   ~2.5 m out, so anything wholly within ~2.5 m (wrist menu, controllers, a small wall-colour mesh) was culled. In VR nothing is frustum-culled. */
+function xrCull(on){ if(W3.scene) W3.scene.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints) o.frustumCulled=on; }); }
 function xrUI(){ const el=$('w3vr'); if(!el||!navigator.xr||!navigator.xr.isSessionSupported) return; xrPostureUI();
   navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ el.hidden=!ok; }).catch(()=>{}); }
 function xrInit(T){
@@ -2754,14 +2758,14 @@ function xrInit(T){
   W3.rig=new T.Group(); W3.rig.add(W3.camera);
   const rayG=new T.BufferGeometry().setFromPoints([new T.Vector3(0,0,0),new T.Vector3(0,0,-1)]);
   for(let i=0;i<2;i++){ const c=r.xr.getController(i), g=r.xr.getControllerGrip(i);
-    const ray=new T.Line(rayG,new T.LineBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.7})); ray.scale.z=1.5; ray.visible=false; c.add(ray); c.userData.ray=ray;
-    const hand=new T.Mesh(new T.BoxGeometry(0.035,0.035,0.11),new T.MeshLambertMaterial({color:0x3D3A35})); hand.position.z=0.03; g.add(hand);
+    const ray=new T.Line(rayG,new T.LineBasicMaterial({color:0xFFFFFF,transparent:true,opacity:.7})); ray.scale.z=1.5; ray.visible=false; ray.frustumCulled=false; c.add(ray); c.userData.ray=ray;
+    const hand=new T.Mesh(new T.BoxGeometry(0.035,0.035,0.11),new T.MeshLambertMaterial({color:0x3D3A35})); hand.position.z=0.03; hand.frustumCulled=false; g.add(hand);
     c.addEventListener('connected',e=>{ c.userData.src=e.data; c.userData.hand=e.data.handedness; g.userData.hand=e.data.handedness; xrAttachMenu(); });
     c.addEventListener('disconnected',()=>{ c.userData.src=null; c.userData.hand=null; g.userData.hand=null; });
     W3.rig.add(c,g); XR.ctl.push({c,g}); }
-  const cv=document.createElement('canvas'); cv.width=512; cv.height=800; XR.cv=cv; XR.tex=new T.CanvasTexture(cv);
-  const m=new T.Mesh(new T.PlaneGeometry(0.2,0.2*800/512),new T.MeshBasicMaterial({map:XR.tex,transparent:true,depthTest:false,side:T.DoubleSide,toneMapped:false}));
-  m.renderOrder=999; m.position.set(0,0.1,-0.02); m.rotation.x=-0.55; m.visible=false; XR.menu=m;
+  const cv=document.createElement('canvas'); cv.width=512; cv.height=XR_MH; XR.cv=cv; XR.tex=new T.CanvasTexture(cv);
+  const m=new T.Mesh(new T.PlaneGeometry(0.2,0.2*XR_MH/512),new T.MeshBasicMaterial({map:XR.tex,transparent:true,depthTest:false,side:T.DoubleSide,toneMapped:false}));
+  m.renderOrder=999; m.frustumCulled=false; m.position.set(0,0.12,-0.02); m.rotation.x=-0.55; m.visible=false; XR.menu=m;
   r.xr.addEventListener('sessionstart',xrStart); r.xr.addEventListener('sessionend',xrEnd);
 }
 function xrAttachMenu(){ const L=XR.ctl.find(q=>q.g.userData.hand==='left'); if(L&&XR.menu.parent!==L.g) L.g.add(XR.menu); }
@@ -2769,12 +2773,16 @@ function xrHead(){ const cam=W3.renderer.xr.getCamera(), T=THREE;
   const p=new T.Vector3().setFromMatrixPosition(cam.matrixWorld), d=new T.Vector3(0,0,-1).transformDirection(cam.matrixWorld);
   return {p, yaw:Math.atan2(d.x,-d.z)};   /* model yaw: 0 looks along -y (north side of the plan), as in walk mode */ }
 /* put the head at model (x,y) facing model yaw, feet at W3.feet */
-function xrPlace(x,y,yaw){ const R=W3.rig, h=xrHead(), T=THREE; R.updateMatrixWorld(true);
+function xrPlace(x,y,yaw){ const R=W3.rig, h=xrHead(), T=THREE; R.updateMatrixWorld(true); XR.placed=true;
   const hl=R.worldToLocal(h.p.clone()), phiL=-h.yaw-R.rotation.y;   /* head yaw inside the rig */
   R.rotation.y=-yaw-phiL; R.position.set(x,W3.feet+XR.off,y); R.updateMatrixWorld(true);
   const hw=R.localToWorld(hl); R.position.x+=x-hw.x; R.position.z+=y-hw.z; R.updateMatrixWorld(true); }
-function xrSeatCal(){ const h=xrHead(); const eye=h.p.y-W3.rig.position.y;   /* head height above the rig floor, cm */
-  XR.off=XR.seated?Math.max(0,Math.min(90,W3.eye-eye)):0; W3.rig.position.y=W3.feet+XR.off; }
+/* v69 eye height: Seated = eyes put at 1.6 m whatever your real height; Standing = your real height, unless the headset gives no floor level
+   (real eye height under 1 m, which put the view on the ground), then also 1.6 m. XR.adj (menu -/+ 10 cm) is added on top and remembered. */
+function xrSeatCal(){ const h=xrHead(); const eye=h.p.y-W3.rig.position.y;   /* head height above the headset's floor, cm */
+  XR.real=eye; XR.base=XR.seated||eye<100?Math.max(-60,Math.min(180,W3.eye-eye)):0; xrOff(); }
+function xrOff(){ XR.off=XR.base+XR.adj; W3.rig.position.y=W3.feet+XR.off; XR.last=''; }
+function xrAdj(d){ XR.adj=d?Math.max(-80,Math.min(80,XR.adj+d)):0; try{ localStorage.setItem('lindensEyeAdj',XR.adj); }catch(e){} if(!d) xrSeatCal(); else xrOff(); }
 function xrSetSeated(s){ XR.seated=s; try{ localStorage.setItem('lindensSeated',s?'1':'0'); }catch(e){} xrPostureUI(); if(XR.on) xrSeatCal(); XR.last=''; }
 function xrPostureUI(){ document.querySelectorAll('[data-w3s]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.w3s==='seat')===XR.seated)); }
 async function xrEnter(){
@@ -2782,10 +2790,10 @@ async function xrEnter(){
   try{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}); await W3.renderer.xr.setSession(s); }
   catch(e){ $('w3msg').textContent='Could not start VR: '+e.message; console.error(e); }
 }
-function xrStart(){ XR.on=true; XR.calib=3; XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
+function xrStart(){ XR.on=true; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
   if(W3.mode!=='walk') w3Mode('walk'); W3.rig.scale.setScalar(100); XR.show=true; XR.last='';
   xrShadow(2048); W3.rig.rotation.y=-W3.yaw; W3.rig.position.set(W3.pos.x,W3.feet,W3.pos.y); }
-function xrEnd(){ XR.on=false; const cam=W3.camera, R=W3.rig;
+function xrEnd(){ XR.on=false; xrCull(true); const cam=W3.camera, R=W3.rig;
   R.scale.setScalar(1); R.position.set(0,0,0); R.rotation.set(0,0,0); cam.near=5; cam.far=20000; cam.scale.set(1,1,1); cam.updateProjectionMatrix();
   XR.menu.visible=false; xrShadow(4096); w3Resize(); if(SHOT.vr){ $('w3msg').textContent=SHOT.vr+' VR photo'+(SHOT.vr>1?'s':'')+' ready below: tap Save all or Share.'; SHOT.vr=0; } }
 function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer.capabilities.maxTextureSize||2048);
@@ -2794,8 +2802,8 @@ function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer
 function xrMenuDraw(){
   const S=W3.sun, p=sunPos(S.doy,S.min), hm=String(Math.floor(S.min/60)).padStart(2,'0')+':'+String(S.min%60).padStart(2,'0');
   const zn={p:'Porch',e:'Extension',r:'Roof rooms',d:'Front dormer'}, zs=['p','e','r','d'].filter(z=>W3.vxn[z]);
-  const key=[S.on,S.doy,S.min,S.trees,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,XR.seated,SHOT.vr,XR.hover&&XR.hover.id].join('|'); if(key===XR.last) return; XR.last=key;
-  const c=XR.cv.getContext('2d'), W=512; c.clearRect(0,0,W,800); c.fillStyle='rgba(250,248,244,.94)'; c.beginPath(); c.roundRect?c.roundRect(0,0,W,800,28):c.rect(0,0,W,800); c.fill();
+  const key=[S.on,S.doy,S.min,S.trees,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id].join('|'); if(key===XR.last) return; XR.last=key;
+  const c=XR.cv.getContext('2d'), W=512; const MH=XR_MH; c.clearRect(0,0,W,MH); c.fillStyle='rgba(250,248,244,.94)'; c.beginPath(); c.roundRect?c.roundRect(0,0,W,MH,28):c.rect(0,0,W,MH); c.fill();
   const B=[]; let y=24;
   const txt=(s,yy,sz,bold,col)=>{ c.fillStyle=col||'#3D3A35'; c.font=(bold?'700 ':'500 ')+sz+'px system-ui,sans-serif'; c.textAlign='left'; c.fillText(s,24,yy); };
   const row=(items,h)=>{ const gap=10, w=(W-48-gap*(items.length-1))/items.length; items.forEach((it,i)=>B.push(Object.assign({x:24+i*(w+gap),y,w,h},it))); y+=h+12; };
@@ -2812,6 +2820,9 @@ function xrMenuDraw(){
   row([{id:'dl',t:'Daylight map',on:!!(W3.dl&&W3.dl.on)},{id:'snap',t:'📷 Photo'+(SHOT.vr?' ('+SHOT.vr+')':'')}],52);
   row([{id:'f0',t:'Ground'},{id:'f1',t:'First'},{id:'f2',t:'Loft'}],52);
   row([{id:'stand',t:'Standing',on:!XR.seated},{id:'seat',t:'Seated',on:XR.seated}],52);
+  txt('Eye height '+((XR.real+XR.off)/100).toFixed(2)+' m'+(XR.adj?' ('+(XR.adj>0?'+':'')+XR.adj+' cm)':''),y+22,22,1); y+=34;
+  row([{id:'h-10',t:'−10 cm'},{id:'h0',t:'Reset'},{id:'h+10',t:'+10 cm'}],52);
+  row([{id:'exit',t:'Exit VR'}],52);
   txt('Stick: walk · turn   A / B: floor   X: sun   Y: menu',y+20,19,0,'#6B645B');
   B.forEach(b=>{ const hv=XR.hover&&XR.hover.id===b.id; c.fillStyle=b.slider?'#E8E2D8':b.on?'#E8743B':hv?'#D9D2C6':'#ECE7DF'; c.beginPath(); c.roundRect?c.roundRect(b.x,b.y,b.w,b.h,12):c.rect(b.x,b.y,b.w,b.h); c.fill();
     if(hv){ c.strokeStyle='#3D3A35'; c.lineWidth=3; c.stroke(); }
@@ -2829,6 +2840,8 @@ function xrPress(b,u){ const S=W3.sun;
   else if(id==='dl'){ W3.dl.on=!W3.dl.on; const db=document.querySelector('[data-w3a="dl"]'); if(db) db.setAttribute('aria-pressed',W3.dl.on); w3DlRefresh(); }
   else if(id[0]==='f'){ xrFloor(+id[1]); }
   else if(id==='stand'||id==='seat') xrSetSeated(id==='seat');
+  else if(id[0]==='h') xrAdj(+id.slice(1));
+  else if(id==='exit'){ const ss=W3.renderer.xr.getSession&&W3.renderer.xr.getSession(); if(ss) ss.end(); }
   else if(id==='snap') SHOT.want=true;
   XR.last=''; }
 function xrFloor(f){ const s=W3.spots[f]||W3.spots[0]; if(!s) return; w3Goto(f); xrPlace(s.x,s.y,s.yaw); }
@@ -2839,12 +2852,18 @@ function xrFrame(dt){
   const edge=(hand,i)=>{ const gp=pads[hand]&&pads[hand].gp, k=hand+i, on=!!(gp&&gp.buttons[i]&&gp.buttons[i].pressed), was=XR.prev[k]; XR.prev[k]=on; return on&&!was; };
   const held=(hand,i)=>{ const gp=pads[hand]&&pads[hand].gp; return !!(gp&&gp.buttons[i]&&gp.buttons[i].pressed); };
   const ax=(hand,i)=>{ const gp=pads[hand]&&pads[hand].gp; if(!gp) return 0; const a=gp.axes.length>=4?gp.axes[i+2]:gp.axes[i]||0; return Math.abs(a)<0.15?0:a; };
-  const h=xrHead();
+  const h=xrHead(), r0x=R.position.x, r0z=R.position.z;
+  /* v69: walking for real (room-scale) let the head go through walls. If the head moves into something solid from a clear spot,
+     shift the rig back by that step (one axis if that clears it, so you slide along the wall). */
+  if(XR.lh&&w3Blocked(h.p.x,h.p.z,W3.feet)&&!w3Blocked(XR.lh.x,XR.lh.y,W3.feet)){
+    const ox=XR.lh.x-h.p.x, oy=XR.lh.y-h.p.z;
+    if(!w3Blocked(h.p.x,XR.lh.y,W3.feet)) R.position.z+=oy; else if(!w3Blocked(XR.lh.x,h.p.z,W3.feet)) R.position.x+=ox; else { R.position.x+=ox; R.position.z+=oy; }
+    h.p.x+=R.position.x-r0x; h.p.z+=R.position.z-r0z; }
   /* walk with the left stick, in the direction the head faces */
   const fx=Math.sin(h.yaw), fy=-Math.cos(h.yaw), fwd=-ax('left',1), str=ax('left',0);
   if(fwd||str){ const sp=(held('left',3)?2:1)*140*dt; const dx=(fx*fwd-fy*str)*sp, dy=(fy*fwd+fx*str)*sp, x=h.p.x, y=h.p.z;
     let mx=0,my=0; if(!w3Blocked(x+dx,y+dy,W3.feet)){ mx=dx; my=dy; } else if(!w3Blocked(x+dx,y,W3.feet)) mx=dx; else if(!w3Blocked(x,y+dy,W3.feet)) my=dy;
-    R.position.x+=mx; R.position.z+=my; }
+    R.position.x+=mx; R.position.z+=my; h.p.x+=mx; h.p.z+=my; }
   const g=w3Ground(h.p.x,h.p.z,W3.feet); if(g>W3.feet) W3.feet=g; else W3.feet=Math.max(g,W3.feet-500*dt);
   R.position.y+=(W3.feet+XR.off-R.position.y)*Math.min(1,dt*12);
   /* snap turn 30° on the right stick */
@@ -2859,12 +2878,13 @@ function xrFrame(dt){
   let hit=null; const rc=XR.ctl.find(q=>q.c.userData.hand==='right');
   if(menuOn&&rc){ const o=new T.Vector3().setFromMatrixPosition(rc.c.matrixWorld), d=new T.Vector3(0,0,-1).transformDirection(rc.c.matrixWorld);
     const ray=new T.Raycaster(o,d,0,500); const I=ray.intersectObject(M)[0];
-    if(I&&I.uv){ const px=I.uv.x*512, py=(1-I.uv.y)*800; hit=XR.btns.find(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h)||null; if(hit) hit.u=I.uv.x;
+    if(I&&I.uv){ const px=I.uv.x*512, py=(1-I.uv.y)*XR_MH; hit=XR.btns.find(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h)||null; if(hit) hit.u=I.uv.x;
       rc.c.userData.ray.scale.z=I.distance/100; } else rc.c.userData.ray.scale.z=1.5; }
   XR.hover=hit; const trig=edge('right',0);
   if(hit&&(trig||(hit.slider&&held('right',0)))) xrPress(hit,hit.u);
   if(menuOn) xrMenuDraw();
   W3.pos.x=h.p.x; W3.pos.y=h.p.z; W3.pos.z=h.p.y; W3.yaw=h.yaw;
+  XR.lh=XR.placed?null:{x:h.p.x,y:h.p.z}; XR.placed=false;
 }
 
 /* ---------- snapshot (v60): save the current view as a PNG, e.g. to hand to an AI for an interior render ----------
@@ -3256,7 +3276,7 @@ function w3Build(c,items,paint,fin,dw){
     const o={p,walk:!!p.walk,solid:!p.walk&&p.n!=='rug'&&p.n!=='top',b:{x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys),z1:p.a0,z2:p.a1}};
     add(o,o.b.x1,o.b.y1,o.b.x2,o.b.y2); });
   W3.D=M.dl; W3.dl.data=null; W3.dl.mesh={}; W3.hash=hash; W3.vxInfo=M.vx; W3.vxn={p:0,e:0,r:0,d:0}; M.vx.list.forEach(q=>W3.vxn[q.z]++);
-  w3VxUI(); w3Goto(0); w3Resize(); w3SunApply();
+  w3VxUI(); w3Goto(0); w3Resize(); w3SunApply(); if(XR.on) xrCull(false);
 }
 function w3Near(x,y){ const k=Math.floor(x/100)+','+Math.floor(y/100); return W3.hash.get(k)||[]; }
 function w3Ground(x,y,feet){ let best=-1; /* the outside ground is at -1 */
