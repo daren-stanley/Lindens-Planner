@@ -1,10 +1,18 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v73_
+_Last updated: 29 Nov 2026 · app version v74_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v73** (29 Nov): **VR board switcher.** Wrist menu: `Boards…` (beside Exit VR) opens a page listing Original house + every shared board (9 per page, Prev / Back / Next, refreshes the list from Supabase on open; warns in red when the current design has unsaved changes). Picking one runs `bdLoad` (or the Original-house path) with `W3.keepView`, the model rebuilds around the rig, so you stay at the same spot, facing and floor. After a rebuild in VR: `xrCull(false)` + `xrShadow(2048)`. Switches the 3D source to Your current design if a pasted link was showing. Tested headless (menu drawn, board load rebuilds, position kept); **not yet tried on the Quest**.
+- Latest release **v74** (29 Nov): **VR wrist menu in tabs** + **live sun "Now"**.
+  - Tab row on every page (`XR_TABS`; `XR.page` home/sun/velux/fin/save/eye, `boards` is a sub-page of Home). `xrMenuDraw` draws the panel background only as tall as the content (`XR.ch`; ray hits below it are ignored).
+  - **Home**: Ground/First/Loft (current floor lit, `xrFloorNow`), Fittings on/off (`W3.fit`, syncs the page button), 📷 Photo (kept here — not in Daren's list), current board, Load board…, Exit VR, controls hint.
+  - **Sun**: as before + **Now** (`sunNow()`: today's date + UK clock time from UTC with sunPos's BST rule, `S.live`); a 20 s interval keeps it live; any manual time/date change clears live. Desktop sun panel got the same Now button; `#w3st` shows "· 29 Nov · live".
+  - **Velux**: zone toggles + Daylight map. **Eye**: Standing/Seated, height, −10/Reset/+10.
+  - **Finish**: entering the tab turns finishes mode on (`XR.finOwn`, off again on leaving/exit). Right-controller trigger anywhere off the menu raycasts the scene (`finHit(ray)`, split out of `finTap`; ray drawn 6 m). Panel: target title, materials (3 per row), Material's own + 20 swatches, Same on all… (`finInfo`), Back to default, Done. Highlight meshes not frustum-culled in VR. No worktop/body switch or leaf-style row in VR (tap picks the part hit).
+  - **Save**: board name/version, Saved / Unsaved, Save (overwrite) and Save as new (auto-named "<board> · VR 29 Nov 16:05", `xrNewName`; `bdSave(asNew,force,{name})`). Conflict → Overwrite / Save as new / Load theirs. Needs the passcode already remembered in that browser (no keyboard in VR) — otherwise says to save once from the board bar outside VR.
+  - Tested headless (IWER Quest 3, mocked Supabase): every tab drawn, Now/live, fittings toggle, controller-ray wall pick → material + colour change rebuilds in VR, Save as new, eye ±, exit. **Not yet tried on the Quest.**
+- v73 (29 Nov): **VR board switcher.** Wrist menu: `Boards…` (beside Exit VR) opens a page listing Original house + every shared board (9 per page, Prev / Back / Next, refreshes the list from Supabase on open; warns in red when the current design has unsaved changes). Picking one runs `bdLoad` (or the Original-house path) with `W3.keepView`, the model rebuilds around the rig, so you stay at the same spot, facing and floor. After a rebuild in VR: `xrCull(false)` + `xrShadow(2048)`. Switches the 3D source to Your current design if a pasted link was showing. Tested headless (menu drawn, board load rebuilds, position kept); **not yet tried on the Quest**.
 - v72 (29 Nov): **flicker fix** (Daren: Velux panes and stair/wall junctions flickering). Cause: every material is DoubleSide, so faces touching back to back (tread/stringer ends against walls, Velux glass ends against the roof reveal, R11 kerb inside the deck) z-fought, and outlines fought their own faces. `w3Build`: buckets carry `po` (1 = wall/slab/roof source, 2 = everything else); materials get polygonOffset (walls/roof 1/1, others 2/6, glass 4/16) so lines always win and walls/roofs win ties. R11 kerbs now sit on the deck, glass inset 0.5 cm under the kerb top. Not seen headless (swiftshader shows no fight) — **Daren to confirm on the phone/Quest**. If any remains: cull touching faces in `w3Build` instead.
 - v71 (29 Nov): R8/R11 extension panes now **180 × 50 cm** (long edge along the rear wall, top edge 12 cm from the house), spaced evenly across the 6.48 m inside width (centres x 212 / 488, ~96 cm gaps). R7/R9/R10 unchanged.
 - v70 (29 Nov): **R8 Velux turned + new R11 flat roof.**
@@ -91,6 +99,7 @@ _Last updated: 29 Nov 2026 · app version v73_
 - Budgets: Quest 3S browser ~150–200 draw calls, ~300k triangles at 72 Hz (shadows count twice). v61 is ~20k tris, ~130 meshes; if VR stutters, first merge colours per material (fewer buckets) or drop outlines in VR.
 
 ## VR — still to do
+- Daren to try v74 on the Quest: tabs readable/reachable, Finish tab pointing (ray length, picking far walls), Save from VR (passcode must be remembered on the Quest browser first), Sun → Now.
 - Daren to retest v69 on the Quest: wrist menu on the left controller (Y toggles), Exit VR, Standing/Seated heights and the eye-height readout, walking into walls.
 - First real-headset test (v57, partly done 29 Nov): menu position/tilt on the wrist (`XR.menu` position 0,0.1,-0.02, rotation.x −0.55), walk speed, comfort on stairs, frame rate with sun shadows (drop to 1024 / `PCFShadowMap` if it stutters).
 - Maybe later: teleport, controller models, passthrough tabletop model.
