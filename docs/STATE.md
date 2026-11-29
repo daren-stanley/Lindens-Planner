@@ -1,10 +1,11 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v71_
+_Last updated: 29 Nov 2026 · app version v72_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v71** (29 Nov): R8/R11 extension panes now **180 × 50 cm** (long edge along the rear wall, top edge 12 cm from the house), spaced evenly across the 6.48 m inside width (centres x 212 / 488, ~96 cm gaps). R7/R9/R10 unchanged.
+- Latest release **v72** (29 Nov): **flicker fix** (Daren: Velux panes and stair/wall junctions flickering). Cause: every material is DoubleSide, so faces touching back to back (tread/stringer ends against walls, Velux glass ends against the roof reveal, R11 kerb inside the deck) z-fought, and outlines fought their own faces. `w3Build`: buckets carry `po` (1 = wall/slab/roof source, 2 = everything else); materials get polygonOffset (walls/roof 1/1, others 2/6, glass 4/16) so lines always win and walls/roofs win ties. R11 kerbs now sit on the deck, glass inset 0.5 cm under the kerb top. Not seen headless (swiftshader shows no fight) — **Daren to confirm on the phone/Quest**. If any remains: cull touching faces in `w3Build` instead.
+- v71 (29 Nov): R8/R11 extension panes now **180 × 50 cm** (long edge along the rear wall, top edge 12 cm from the house), spaced evenly across the 6.48 m inside width (centres x 212 / 488, ~96 cm gaps). R7/R9/R10 unchanged.
 - v70 (29 Nov): **R8 Velux turned + new R11 flat roof.**
   - R8: the two extension Velux panes (98 × 78 cm then; 180 × 50 from v71) now lie long edge along the rear wall, top edge 12 cm from the house wall (were long edge down the slope, mid-roof). `extTop(c)`; R7/R9/R10 unchanged.
   - **R11** (appended) = R8 with a flat roof: deck top `EXT_FLAT` 262 cm, two flat rooflights in the same spots on 15 cm kerbs (glass on top, zone `e`), master full-height sill raise 13 cm (was 41 over the lean-to). `extFlat(c)`; R11 added to rules, kitchen options, costs (4.2), notes.

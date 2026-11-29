@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v71 · 29 Nov 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v72 · 29 Nov 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v71';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v72';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2442,9 +2442,9 @@ function gen3d(c,items,paint,fin,dw){
     if(flat){ const K=15, kt=8, Z=EXT_FLAT;   /* flat rooflights: kerb upstand + glass on top (Velux on), roof plug (off) */
       box('wall','g','wall',X0,Y0,240,X1,e.y1+26,Z-TH);   /* wall top / fascia up to the deck along the garden side */
       holes.forEach(h=>{ box('roof','eOff','roof',h.xa,h.ya,Z-TH,h.xb,h.yb,Z);
-        box('kerb','eOn','frame',h.xa-kt,h.ya-kt,Z-TH,h.xb+kt,h.ya,Z+K); box('kerb','eOn','frame',h.xa-kt,h.yb,Z-TH,h.xb+kt,h.yb+kt,Z+K);
-        box('kerb','eOn','frame',h.xa-kt,h.ya,Z-TH,h.xa,h.yb,Z+K); box('kerb','eOn','frame',h.xb,h.ya,Z-TH,h.xb+kt,h.yb,Z+K);
-        box('glassX','eOn','glass',h.xa-kt,h.ya-kt,Z+K,h.xb+kt,h.yb+kt,Z+K+3); }); }
+        box('kerb','eOn','frame',h.xa-kt,h.ya-kt,Z,h.xb+kt,h.ya,Z+K); box('kerb','eOn','frame',h.xa-kt,h.yb,Z,h.xb+kt,h.yb+kt,Z+K);
+        box('kerb','eOn','frame',h.xa-kt,h.ya,Z,h.xa,h.yb,Z+K); box('kerb','eOn','frame',h.xb,h.ya,Z,h.xb+kt,h.yb,Z+K);
+        box('glassX','eOn','glass',h.xa+0.5,h.ya+0.5,Z+K-4,h.xb-0.5,h.yb-0.5,Z+K-1); }); }   /* v72: kerb on the deck, glass inset (no coincident faces) */
     holes.forEach((h,i)=>vxPane('e',(flat?'Extension, flat rooflight ':'Extension, pane ')+(i+1),(h.xa+h.xb)/2,yc,flat?EXT_FLAT+15:zt(yc)-7,w,L,0,-tn,1));
     vxMeta.ext={deg:flat?0:EXT_DEG,wall:Math.round(zt(0)),sill:extSill}; };
   els.filter(e=>e.f===0&&e.t==='sh'&&e.x1<1110).forEach(e=>{
@@ -3237,7 +3237,7 @@ function w3Build(c,items,paint,fin,dw){
   /* merge everything per layer, material and colour. v61: each face picks its own surface (floor/ceiling/brick/plaster/roof tiles…)
      from its source material and which way it faces, and gets world-scale UVs in cm so a texture lies true across every surface */
   const TX=w3Tex(T), buckets={}, LAYF={g:0,gF:0,f:1,fF:1,l:2,lF:2,r:2,pOn:0,pOff:0,eOn:0,eOff:0,rOn:2,rOff:2,dOn:2,dOff:2};
-  const bucket=(lay,m,col)=>{ const key=lay+'|'+m+'|'+(col||''); return buckets[key]||(buckets[key]={lay,m,col,p:[],n:[],uv:[],s:[]}); };
+  const bucket=(lay,m,col,po)=>{ const key=lay+'|'+m+'|'+(col||'')+'|'+po; return buckets[key]||(buckets[key]={lay,m,col,po,p:[],n:[],uv:[],s:[]}); };
   const DM=M.dorm, inDorm=(x,y)=>DM&&x>DM.ix1&&x<DM.ix2&&y>DM.y1&&y<DM.y2;
   /* outside face = open air on one side and building on the other (tested both ways, as some prism faces are wound inwards) */
   const outFace=(lay,cx,cz,nx,nz)=>{ const f=LAYF[lay]||0, a=M.isOut(f,cx+nx*3,cz+nz*3), b=M.isOut(f,cx-nx*3,cz-nz*3); return a!==b||(a&&b); };
@@ -3259,7 +3259,7 @@ function w3Build(c,items,paint,fin,dw){
     let sm=surf(src,nx,ny,nz,cx,cy,cz), col=src.col; if(sm==='brick'&&EXT){ sm=EXT.tx; col=EXT.col; }
     let DF=src.n==='leaf'?DOORF:src.m==='stair'?STAIRF:null; if(src.df) DF={tx:src.df.tx||(DF&&DF.tx),col:src.df.col||(src.df.tx?null:DF&&DF.col)};   /* v68: a door's or window's own finish */
     if(DF){ if(DF.tx) sm=DF.tx; col=DF.col; }
-    const B=bucket(src.lay,sm,col);
+    const B=bucket(src.lay,sm,col,['wall','slab','roof'].includes(src.m)?1:2);   /* v72: depth-offset role, see the material below */
     for(let i=1;i+1<k;i++){ tri(B,pts[0],pts[i],pts[i+1],nx,ny,nz); B.s.push(src); } };
   const P3=(x,y,z)=>[x,z,y];
   M.boxes.forEach(b=>{ const x1=b.x1,x2=b.x2,y1=b.y1,y2=b.y2,z1=b.z1,z2=b.z2;
@@ -3276,6 +3276,10 @@ function w3Build(c,items,paint,fin,dw){
     const tx=TX[B.m], col=B.col?new T.Color(B.col):new T.Color((tx&&tx.col)||MCOL[B.m]||0xCCCCCC);
     const glass=B.m==='glass'||B.m==='balu';
     const mat=new T.MeshLambertMaterial({color:col,side:T.DoubleSide,transparent:glass,opacity:B.m==='balu'?0.42:glass?0.28:1,depthWrite:!glass,map:tx?tx.map:null});
+    /* v72 flicker fix: everything is DoubleSide, so a face that touches another face back to back (tread ends against a wall, glass against a roof-light reveal)
+       fought it for the pixel, and the outlines fought their own faces. Faces are pushed back a little (lines now always win); walls/slabs/roofs least,
+       other things more, glass most, so where two surfaces coincide the wall or roof is the one you see. */
+    mat.polygonOffset=true; mat.polygonOffsetFactor=glass?4:B.po; mat.polygonOffsetUnits=glass?16:B.po===1?1:6;
     if(B.m==='ceil'||B.m==='plaster') mat.emissive=col.clone().multiplyScalar(B.m==='ceil'?0.24:0.08);   /* stand-in for light bounced off the floor and walls */
     const mesh=new T.Mesh(g,mat); mesh.castShadow=!glass; mesh.receiveShadow=!glass; mesh.userData.src=B.s; groups[B.lay].add(mesh);
     if(!glass&&!B.m.startsWith('_')){ const eg=new T.EdgesGeometry(g,25), a=eg.attributes.position.array; (lines[B.lay]||(lines[B.lay]=[])).push(a); eg.dispose(); } });
