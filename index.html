@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v70 · 29 Nov 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v71 · 29 Nov 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v70';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v71';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2432,10 +2432,10 @@ function gen3d(c,items,paint,fin,dw){
     prisms.push({n:'gable',lay:'g',m:'wall',ax:'y',pts:[[e.x1,240],[e.x1,zt(e.x1)-TH],[xm,zt(xm)-TH],[e.x2,zt(e.x2)-TH],[e.x2,240]],a0:e.y2-12,a1:e.y2});
     vxMeta.porch={deg:Math.round(deg),ridge:Math.round(252+rise),capped:rise<want-0.5}; };
   /* rear extension: shallow lean-to falling away from the house (or flat for R11), two small fixed panes.
-     R8/R11: panes turned so the long edge runs along the rear wall, set at the top of the roof by the house wall */
+     R8/R11: two 180 × 50 cm panes, long edge along the rear wall, at the top by the house wall, spaced evenly across the inside width (v71) */
   const extRoof=e=>{ const d=-e.y1, X0=e.x1-8, X1=e.x2+8, Y0=e.y1-12, TH=14, big=d>=200, flat=extFlat(c), top=extTop(c)&&big, tn=flat?0:Math.tan(EXT_DEG*RAD);
-    const w=top?98:big?78:55, L=top?78:big?98:78, Lh=L*Math.cos(flat?0:EXT_DEG*RAD), yc=top?-12-Lh/2:-d/2;
-    const zt=flat?(()=>EXT_FLAT):(y=>252+(y-Y0)*tn), holes=[195,505].map(xc=>({xa:xc-w/2,xb:xc+w/2,ya:yc-Lh/2,yb:yc+Lh/2,open:flat}));
+    const w=top?180:big?78:55, L=top?50:big?98:78, Lh=L*Math.cos(flat?0:EXT_DEG*RAD), yc=top?-12-Lh/2:-d/2;
+    const zt=flat?(()=>EXT_FLAT):(y=>252+(y-Y0)*tn), gap=top?(e.x2-e.x1-52-2*w)/3:0, xcs=top?[e.x1+26+gap+w/2,e.x2-26-gap-w/2]:[195,505], holes=xcs.map(xc=>({xa:xc-w/2,xb:xc+w/2,ya:yc-Lh/2,yb:yc+Lh/2,open:flat}));
     slabHoles('y',X0,X1,Y0,0,zt,TH,'g','e',holes);
     [[e.x1,e.x1+26],[e.x2-26,e.x2]].forEach(([a,b])=>prisms.push({n:'gable',lay:'g',m:'wall',ax:'x',pts:[[-d,240],[-d,zt(-d)-TH],[0,zt(0)-TH],[0,240]],a0:a,a1:b}));
     box('wall','g','wall',e.x1+26,-2,240,e.x2-26,0,zt(0)-TH);   /* v70: plaster skin on the house wall above the goalpost, inside the extension (showed as brick) */

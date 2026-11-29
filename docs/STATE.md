@@ -1,11 +1,12 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v70_
+_Last updated: 29 Nov 2026 · app version v71_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v70** (29 Nov): **R8 Velux turned + new R11 flat roof.**
-  - R8: the two extension Velux panes (98 × 78 cm) now lie long edge along the rear wall, top edge 12 cm from the house wall (were long edge down the slope, mid-roof). `extTop(c)`; R7/R9/R10 unchanged.
+- Latest release **v71** (29 Nov): R8/R11 extension panes now **180 × 50 cm** (long edge along the rear wall, top edge 12 cm from the house), spaced evenly across the 6.48 m inside width (centres x 212 / 488, ~96 cm gaps). R7/R9/R10 unchanged.
+- v70 (29 Nov): **R8 Velux turned + new R11 flat roof.**
+  - R8: the two extension Velux panes (98 × 78 cm then; 180 × 50 from v71) now lie long edge along the rear wall, top edge 12 cm from the house wall (were long edge down the slope, mid-roof). `extTop(c)`; R7/R9/R10 unchanged.
   - **R11** (appended) = R8 with a flat roof: deck top `EXT_FLAT` 262 cm, two flat rooflights in the same spots on 15 cm kerbs (glass on top, zone `e`), master full-height sill raise 13 cm (was 41 over the lean-to). `extFlat(c)`; R11 added to rules, kitchen options, costs (4.2), notes.
   - Plaster skin on the house wall above the goalpost inside the extension (it rendered as brick, all R7–R11).
   - Tested headless: 4 boards × R7–R11 build (no errors/NaN), outside + inside views of R8/R11.
