@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v72 · 29 Nov 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v73 · 29 Nov 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v72';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v73';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2760,7 +2760,7 @@ function w3SunUI(){
    A / B next / previous floor, X sun on/off, Y shows the wrist menu. The wrist menu (canvas texture on the left controller) has sun, time, date,
    Velux zones, daylight map, floors and standing / seated; point with the right controller and pull the trigger (hold it on the time bar to drag). */
 const XR_MH=930;   /* wrist-menu canvas height (px, 512 wide) */
-const XR={on:false,seated:false,off:0,base:0,adj:0,real:0,lh:null,placed:false,ctl:[],menu:null,cv:null,tex:null,btns:[],hover:null,show:true,prev:{},snapArm:{left:true,right:true},last:''};
+const XR={page:'main',bpage:0,on:false,seated:false,off:0,base:0,adj:0,real:0,lh:null,placed:false,ctl:[],menu:null,cv:null,tex:null,btns:[],hover:null,show:true,prev:{},snapArm:{left:true,right:true},last:''};
 try{ XR.seated=localStorage.getItem('lindensSeated')==='1'; XR.adj=+localStorage.getItem('lindensEyeAdj')||0; }catch(e){}
 /* v69: three r149 builds the culling frustum for the two eyes from the eye distance in WORLD units; with the rig scaled x100 that pushes its near plane
    ~2.5 m out, so anything wholly within ~2.5 m (wrist menu, controllers, a small wall-colour mesh) was culled. In VR nothing is frustum-culled. */
@@ -2804,7 +2804,7 @@ async function xrEnter(){
   try{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}); await W3.renderer.xr.setSession(s); }
   catch(e){ $('w3msg').textContent='Could not start VR: '+e.message; console.error(e); }
 }
-function xrStart(){ XR.on=true; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
+function xrStart(){ XR.on=true; XR.page='main'; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
   if(W3.mode!=='walk') w3Mode('walk'); W3.rig.scale.setScalar(100); XR.show=true; XR.last='';
   xrShadow(2048); W3.rig.rotation.y=-W3.yaw; W3.rig.position.set(W3.pos.x,W3.feet,W3.pos.y); }
 function xrEnd(){ XR.on=false; xrCull(true); const cam=W3.camera, R=W3.rig;
@@ -2816,11 +2816,13 @@ function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer
 function xrMenuDraw(){
   const S=W3.sun, p=sunPos(S.doy,S.min), hm=String(Math.floor(S.min/60)).padStart(2,'0')+':'+String(S.min%60).padStart(2,'0');
   const zn={p:'Porch',e:'Extension',r:'Roof rooms',d:'Front dormer'}, zs=['p','e','r','d'].filter(z=>W3.vxn[z]);
-  const key=[S.on,S.doy,S.min,S.trees,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id].join('|'); if(key===XR.last) return; XR.last=key;
+  const key=[S.on,S.doy,S.min,S.trees,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id,XR.page,XR.bpage,BD.list.length,BD.ok,BD.cur&&BD.cur.id,W3.key].join('|'); if(key===XR.last) return; XR.last=key;
   const c=XR.cv.getContext('2d'), W=512; const MH=XR_MH; c.clearRect(0,0,W,MH); c.fillStyle='rgba(250,248,244,.94)'; c.beginPath(); c.roundRect?c.roundRect(0,0,W,MH,28):c.rect(0,0,W,MH); c.fill();
   const B=[]; let y=24;
   const txt=(s,yy,sz,bold,col)=>{ c.fillStyle=col||'#3D3A35'; c.font=(bold?'700 ':'500 ')+sz+'px system-ui,sans-serif'; c.textAlign='left'; c.fillText(s,24,yy); };
   const row=(items,h)=>{ const gap=10, w=(W-48-gap*(items.length-1))/items.length; items.forEach((it,i)=>B.push(Object.assign({x:24+i*(w+gap),y,w,h},it))); y+=h+12; };
+  if(XR.page==='boards'){ xrBoardsDraw(c,B,txt,row,()=>y,v=>{y=v;}); }
+  else {
   const dn={355:'21 Dec',80:'21 Mar',172:'21 Jun'}[S.doy]||'day '+S.doy;
   txt(hm+(p.bst?' BST':' GMT')+' · '+dn,y+30,32,1); y+=44;
   const dirs=['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
@@ -2836,14 +2838,32 @@ function xrMenuDraw(){
   row([{id:'stand',t:'Standing',on:!XR.seated},{id:'seat',t:'Seated',on:XR.seated}],52);
   txt('Eye height '+((XR.real+XR.off)/100).toFixed(2)+' m'+(XR.adj?' ('+(XR.adj>0?'+':'')+XR.adj+' cm)':''),y+22,22,1); y+=34;
   row([{id:'h-10',t:'−10 cm'},{id:'h0',t:'Reset'},{id:'h+10',t:'+10 cm'}],52);
-  row([{id:'exit',t:'Exit VR'}],52);
-  txt('Stick: walk · turn   A / B: floor   X: sun   Y: menu',y+20,19,0,'#6B645B');
+  row([{id:'boards',t:'Boards…'},{id:'exit',t:'Exit VR'}],52);
+  txt('Stick: walk · turn   A / B: floor   X: sun   Y: menu',y+20,19,0,'#6B645B'); }
   B.forEach(b=>{ const hv=XR.hover&&XR.hover.id===b.id; c.fillStyle=b.slider?'#E8E2D8':b.on?'#E8743B':hv?'#D9D2C6':'#ECE7DF'; c.beginPath(); c.roundRect?c.roundRect(b.x,b.y,b.w,b.h,12):c.rect(b.x,b.y,b.w,b.h); c.fill();
     if(hv){ c.strokeStyle='#3D3A35'; c.lineWidth=3; c.stroke(); }
     if(b.slider){ const f=(S.min-240)/1080; c.fillStyle='#F2C14E'; c.fillRect(b.x+8,b.y+20,(b.w-16)*f,10); c.fillStyle='#3D3A35'; c.beginPath(); c.arc(b.x+8+(b.w-16)*f,b.y+25,13,0,7); c.fill();
       c.font='500 16px system-ui'; c.fillStyle='#6B645B'; c.textAlign='left'; c.fillText('04:00',b.x+8,b.y+48); c.textAlign='right'; c.fillText('22:00',b.x+b.w-8,b.y+48); return; }
     c.fillStyle=b.on?'#fff':'#3D3A35'; c.font='600 22px system-ui,sans-serif'; c.textAlign='center'; c.fillText(b.t,b.x+b.w/2,b.y+b.h/2+8); });
   XR.btns=B; XR.tex.needsUpdate=true; }
+/* v73: board switcher page in the wrist menu. Loading a board rebuilds the model around you: the rig (your position, facing and floor) is kept. */
+const XR_BPP=9;   /* boards per page */
+function xrBoards(){ const o=DRAWN.find(d=>d[0]==='0'); return [{id:'orig',name:'Original house',o}].concat(BD.list.map(b=>({id:'db:'+b.id,name:b.name,b}))); }
+function xrBoardsDraw(c,B,txt,row,gy,sy){ const L=xrBoards(), np=Math.max(1,Math.ceil(L.length/XR_BPP)); XR.bpage=Math.min(XR.bpage,np-1); let y=gy();
+  txt('Boards',y+30,32,1); y+=44;
+  const cur=BD.cur?BD.cur.name:'unsaved design', dirty=!BD.cur||bdDirty();
+  txt('Now: '+cur+(dirty?' · unsaved changes will be lost':''),y+22,20,0,dirty?'#B5482A':'#6B645B'); y+=40;
+  if(BD.ok===null){ txt('Loading shared boards…',y+20,20,0,'#6B645B'); y+=34; } else if(BD.ok===false){ txt('Shared boards could not be loaded',y+20,20,0,'#B5482A'); y+=34; }
+  sy(y); L.slice(XR.bpage*XR_BPP,(XR.bpage+1)*XR_BPP).forEach(q=>{ const on=q.b?BD.cur&&BD.cur.id===q.b.id:false; let t=q.name; c.font='600 22px system-ui,sans-serif'; while(t.length>3&&c.measureText(t).width>W3VR_TW) t=t.slice(0,-2); if(t!==q.name) t=t.trim()+'…';
+    row([{id:'b:'+q.id,t,on}],52); }); y=gy();
+  y=Math.max(y,24+44+40+XR_BPP*64); sy(y);
+  row([{id:'bp-',t:'◀ Prev'},{id:'bback',t:'Back'},{id:'bp+',t:'Next ▶'}],52); y=gy();
+  txt('Page '+(XR.bpage+1)+' of '+np+' · you stay where you are',y+20,19,0,'#6B645B'); }
+const W3VR_TW=440;
+function xrLoadBoard(id){ const q=xrBoards().find(b=>b.id===id); if(!q) return;
+  W3.keepView=true; if(W3.src!=='cur'){ W3.src='cur'; const sel=$('w3src'); if(sel) sel.value='cur'; const pz=$('w3paste'); if(pz) pz.hidden=true; }
+  if(q.b) bdLoad(q.b); else { BD.cur=null; lsSet('lindens-board',''); applyPicks(Object.assign({},q.o[1]),true,readFit(q.o[2])); bdBar(); }
+  XR.page='main'; }
 function xrPress(b,u){ const S=W3.sun;
   if(b.slider){ S.min=Math.round((240+Math.max(0,Math.min(1,(u*512-b.x-8)/(b.w-16)))*1080)/5)*5; if(!S.on){ S.on=true; } w3SunUI(); return; }
   const id=b.id;
@@ -2857,6 +2877,10 @@ function xrPress(b,u){ const S=W3.sun;
   else if(id[0]==='h') xrAdj(+id.slice(1));
   else if(id==='exit'){ const ss=W3.renderer.xr.getSession&&W3.renderer.xr.getSession(); if(ss) ss.end(); }
   else if(id==='snap') SHOT.want=true;
+  else if(id==='boards'){ XR.page='boards'; XR.bpage=0; bdRefresh(); }
+  else if(id==='bback') XR.page='main';
+  else if(id==='bp-'||id==='bp+'){ const np=Math.max(1,Math.ceil(xrBoards().length/XR_BPP)); XR.bpage=(XR.bpage+(id==='bp+'?1:np-1))%np; }
+  else if(id.startsWith('b:')) xrLoadBoard(id.slice(2));
   XR.last=''; }
 function xrFloor(f){ const s=W3.spots[f]||W3.spots[0]; if(!s) return; w3Goto(f); xrPlace(s.x,s.y,s.yaw); }
 /* --- per-frame VR controls --- */
@@ -3347,7 +3371,7 @@ function w3Start(){
   msg.textContent='Loading 3D…';
   load3js(()=>{ const key=makeCode(src.c)+'~'+fitCode(src.items,src.paint,src.fin,src.dw);
     try{ if(key!==W3.key){ const keep=W3.keepView&&W3.groups?{pos:Object.assign({},W3.pos),yaw:W3.yaw,pitch:W3.pitch,feet:W3.feet,orb:Object.assign({},W3.orb)}:null; W3.keepView=false;
-      w3Build(src.c,src.items,src.paint,src.fin,src.dw); W3.key=key; if(keep){ Object.assign(W3.pos,keep.pos); W3.yaw=keep.yaw; W3.pitch=keep.pitch; W3.feet=keep.feet; Object.assign(W3.orb,keep.orb); } finAfterBuild(); } }catch(e){ msg.textContent='Could not build the 3D model: '+e.message; console.error(e); return; }
+      w3Build(src.c,src.items,src.paint,src.fin,src.dw); W3.key=key; if(XR.on){ xrCull(false); xrShadow(2048); XR.last=''; } if(keep){ Object.assign(W3.pos,keep.pos); W3.yaw=keep.yaw; W3.pitch=keep.pitch; W3.feet=keep.feet; Object.assign(W3.orb,keep.orb); } finAfterBuild(); } }catch(e){ msg.textContent='Could not build the 3D model: '+e.message; console.error(e); return; }
     msg.textContent=(W3.src==='link'?'Pasted design ':'Your current design ')+makeCode(src.c)+' · '+src.items.length+' fittings';
     w3Resize(); if(!W3.running){ W3.running=true; W3.last=0; W3.renderer.setAnimationLoop(w3Frame); } xrUI(); });
 }
