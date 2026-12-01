@@ -1,19 +1,15 @@
 # Lindens Planner — state
 
-_Last updated: 1 Dec 2026 · app version v78_
+_Last updated: 1 Dec 2026 · app version v79_
 
 ## Current state
-- Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v78** (1 Dec): Room anchor diagnostics. Daren got "spots must be 30 cm apart" with spots >1 m apart on the Quest; cause not found by reading the code (three r149 decomposes the controller matrix, units look right). Now: the error says which pair failed and by how much (model vs room); a short room pair keeps the model spots and goes back to step 3; steps 3–4 show the model distance, step 4 a live "controller to first spot" readout (5 cm steps, `XR.al.live`, in the menu key).
+- Single-file app: `index.html` (~3,930 lines). Plus `.nojekyll`. No build step.
+- Latest release **v79** (1 Dec): **Lighting, phase 1.** New page **4 · Lighting** (reuses the page-2 plan UI: `body.p4`, `buildPal()`; page 2 hides lights, page 4 shows only lights with furniture dimmed). 19 light types appended to `CAT` as group `'Lighting'` (keys `ldl`…`lbsl`; ceiling, pendants, wall, picture/mirror, LED strips, step, floor/table/bedside lamps); `LGT` table = circuit, default height/drop (stored in the item's `e` byte, `lightE(it)`), real-light intensity/range. No Supabase change (lights ride in the fit code; `fitCode` always writes `e` for lights). Block `v79: lighting` sits just before the page-3 section.
+  - 3D: `w3Lights` builds instanced fixtures per floor (body Lambert, lit parts Basic, floor glow pools additive) in the floor's `…F` group, plus a pool of 6 `PointLight`s (`w3LightsPool`, nearest *on* emitters to the camera, 5 times a second). `gen3d` skips lights and returns `ceilAt(f,x,y)` (loft uses `under`). **💡 Lights** button + circuit buttons (Ceiling / Pendants / Wall & strips / Lamps) in the 3D bar; VR wrist menu Home tab has the same. **Independent of the sun**: use ☀ Sun and the time slider to see how dark it is, then switch lights on. Switched-off fixtures follow the daylight level (`w3LightsApply` from `w3SunApply`).
+  - Tested headless (Chrome + three 0.149 via puppeteer): page 4 add/select, page 2 hides lights, fit-code round trip, 3D build, on/off, circuits, night view screenshots. **Not tried on the Quest or phone yet.** Lights do not block through walls (short ranges only).
+- v78 (1 Dec): Room anchor diagnostics (which pair too close, live distance readout, short room pair keeps model spots).
 - v77 (1 Dec): boundary fence lowered to 1.2 m (boards 110 cm on a 10 cm gap, posts 125 cm).
-- v76 (1 Dec), from Daren's first Quest test of v74/v75:
-  - **Quest keyboard**: in the Quest Browser the board bar's passcode/name boxes opened the keyboard but typed nothing (couldn't reproduce in Chrome; nothing re-renders the bar). Fallback: a ⌨ button beside Board name / Your name / Family passcode (`data-bdk`) opens a `prompt()` box and fills the field. Once a save succeeds the passcode is remembered, so VR Save works.
-  - **Scale**: checked headless — rig ×100, eye separation 6.3 cm in model units, eyes at 1.60 m: the model is 1:1. The Room anchor shows model vs real wall length as a check.
-  - **Passthrough**: VR now starts as `immersive-ar` when offered (`XR.ar` from `isSessionSupported`), else `immersive-vr`; renderer has `alpha:true`. **B** (right) = `xrPass()`: hides every scene child except the rig, background null, clear alpha 0 → real room; B again restores. (B no longer = previous floor; A cycles floors.)
-  - **Room anchor** (new wrist tab **Room**, tabs now 7 at font 15): Start → ray-pick a model corner + a second spot along a wall (orange markers), then touch the real corner and the real second spot with the right controller front (`rc.c.position`, room metres) → `xrAncStep` sets rig yaw/position (scale kept). Anchored: stick walk, snap turn and wall push-back off; `xrOff` uses the real floor; `xrFloor` changes floor only (same spot). Shows "Model x m · your room y m". Cleared on exit (session origin changes each time).
-  - **Fireplace finish**: the fire's stone parts (plinth + pier above for FP2–FP5, the FP1 hearth box) are now a finish target `{k:'fire'}` (wall materials, "Fireplace · plinth and chimney pier"); fin code kind 3 with f 2; `FIREF` in `w3Build`.
-  - **Site boundary + fences**: `SITE_BND` (5 corners, model metres) scaled off MB's site plan screenshot (11.2 px/m, house centre + `SITE.bx` bearing); the Jordans side moved 0.6 m out to run along the garage's outer wall. `w3Site()` (called after the ground plane): red ground line all round + boarded fence (1.8 m in v76, 1.2 m from v77) with posts (`SITE_FENCE`) on all sides except the road front and the Jordans side from the road to the back of the garage. 3 InstancedMeshes (3 draw calls), no collision.
-  - Tested headless (IWER Quest 3, forced runtime): AR session, B passthrough on/off, anchor maths (3.00 vs 2.90 m), floor change anchored, exit; fire finish pick + fin-code round trip; prompt fallback. **Not yet tried on the Quest.**
+- v76 (1 Dec): Quest keyboard fallback (⌨ button, `prompt()`), VR passthrough (**B**, `xrPass()`, `immersive-ar`), Room anchor tab (`xrAncStep`), fireplace finish target `{k:'fire'}`, site boundary + fences (`SITE_BND`, `w3Site`, fence 1.2 m from v77). Scale checked: model is 1:1 in VR.
 - v75 (29 Nov): fitting **Corner walk-in larder** (`larder`, 114 × 114 × 197 cm, pentagon, doors on the cut corner — check against the real unit).
 - v74 (29 Nov): VR wrist menu in tabs (`XR_TABS`, `XR.page`), live sun "Now", VR Finish tab (controller ray `finHit`), VR Save tab (needs the passcode remembered).
 - v73: VR board switcher (Boards… page, `bdLoad` with `W3.keepView`).
@@ -54,6 +50,7 @@ _Last updated: 1 Dec 2026 · app version v78_
 | 1945 | `W3` state, `MCOL`, `MATS` ~1956; `FCOL` + `fitParts` ~1981 |
 | 2066 | `gen3d` (walls + skirting, trim, slabs, room floors, Velux roofs, stairs, wardrobes, fx, placed fittings `emit`, roof/dormers) |
 | ~2630 | site boundary (`SITE_BND`, `w3Site`); sun simulator; daylight map; `w3VxUI` |
+| 2100–2247 | v79 lighting block (`LGT`, `lightBody`, `buildPal`, `w3Lights`, `w3LightsApply/Pool/Set`), before the page-3 section |
 | ~2810 | VR (`XR`, `xrInit`, `xrPass`, `xrAncStep`, `xrFrame`, wrist menu) |
 | 2680 | snapshot (`SHOT`, `SNAPQ` shaders, `w3Snap`, strip) |
 | 2771 | `w3Tex` textures (v62 lazy library) |
@@ -66,6 +63,7 @@ _Last updated: 1 Dec 2026 · app version v78_
 - Budgets: Quest 3S browser ~150–200 draw calls, ~300k triangles at 72 Hz (shadows count twice). v61 is ~20k tris, ~130 meshes; if VR stutters, first merge colours per material (fewer buckets) or drop outlines in VR.
 
 ## VR — still to do
+- Daren to try v79 lights on the phone (page 4 placing, 💡 in 3D at night) and the Quest (Home tab 💡, frame rate with 6 point lights; drop the pool to 4 in `w3Lights` if it stutters).
 - Daren to retry the Room anchor on v78 and report the numbers: which pair is short, and does the live readout grow as he walks to the second spot? If it stays ~0, the controller position isn't updating (tracking at floor level / rc.c); if the model pair is short, the ray is hitting something near the first spot.
 - Daren to try v76 on the Quest: ⌨ passcode box, B passthrough (does the Quest Browser give immersive-ar?), Room anchor in a real room (model vs real length — is the house still "small"?), fireplace colours, fence/boundary.
 - If the house still feels small with matching lengths: perception (FOV/empty rooms); otherwise look for a units bug. Possible extra: persist the anchor with WebXR anchors (`anchors` feature) so it survives a new session.
@@ -74,6 +72,7 @@ _Last updated: 1 Dec 2026 · app version v78_
 - Maybe later: teleport, controller models, passthrough tabletop model.
 
 ## Next steps
+- Lighting phase 2 (agreed 1 Dec): wall-wash glow for wall/cove/picture lights, strips as several emitters, room auto-layouts ("downlight grid" for a room), per-light warmth/brightness, exterior lights (porch, path); VR Light tab + ray-tap a lamp to toggle it; snapshots already include lights. Idea: show room darkness from the daylight map so you can read off "lights needed by hh:mm".
 - Daren to try v68 on the phone: page 2 → 🚪 Doors & windows (porch D7/D9 separately, garden opening types on the R7/R8 opening, window splits), then page 3. Ideas next: show-open/closed toggle, door widths, glass types (obscured), real sash opening.
 - MB Board 2 left out on purpose (Daren: reuse close options): porch 3.0 × 2.0 m with door + window and 2 Velux (P4 used), flat parapet roof with flat rooflights on the extension (lean-to used), full-height sandblasted fixed glazing each side of the living-room chimney, Matt's exact rear openings (≈1.6 m window + 2.9 m sliders; R8 is 2.4 + 3.0), kitchen run on the rear wall / island in the extension / tall units on the hall wall (fittings only, page 2). House-to-garage door is A3 (garage → utility); Matt's base drawing also had A2's kitchen-corner door.
 - Daren to try v62 on the phone: 🎨 Finishes → tap walls/floors/units, check the panel scrolls into view, rebuild speed after each change, and that Save in the board bar picks the finishes up.
