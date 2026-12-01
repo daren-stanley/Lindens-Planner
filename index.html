@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v75 · 29 Nov 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v76 · 1 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v75';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v76';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -1382,7 +1382,7 @@ function fitCode(items,paint,fin,dw){
     if(it.sc) b.push(it.sc);
     if(it.m!=null||it.m2!=null){ b.push(252,(it.m!=null?1:0)|(it.m2!=null?2:0)); if(it.m!=null) b.push(it.m); if(it.m2!=null) b.push(it.m2); } });
   paint.forEach(q=>{ b.push(q.k==='wall'?254:255,q.f); u16(q.x); u16(q.y); const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); });
-  fin.forEach(q=>{ const kd={floor:0,wall:1,ext:2,door:3,stair:3}[q.k], qf=q.k==='door'?0:q.k==='stair'?1:(q.f||0); b.push(253,kd|(qf<<2)|((q.s||0)<<4)|(q.col?64:0)); u16(q.x||0); u16(q.y||0); b.push(q.m==null?255:q.m);
+  fin.forEach(q=>{ const kd={floor:0,wall:1,ext:2,door:3,stair:3,fire:3}[q.k], qf=q.k==='door'?0:q.k==='stair'?1:q.k==='fire'?2:(q.f||0); b.push(253,kd|(qf<<2)|((q.s||0)<<4)|(q.col?64:0)); u16(q.x||0); u16(q.y||0); b.push(q.m==null?255:q.m);
     if(q.col){ const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); } });
   dw.forEach(q=>{ b.push(251,q.col?1:0,(q.f&3)|((q.o&1)<<2)); u16(q.x); u16(q.y); b.push(q.ty||0,(q.hg||0)|((q.sw||0)<<2),q.lf||0,q.np||0,q.cols||0,q.rows||0,q.op||0,q.m==null?255:q.m);
     if(q.col){ const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); } });
@@ -1396,7 +1396,7 @@ function readFit(code){
   const paint=[], fin=[], dw=[]; out.paint=paint; out.fin=fin; out.dw=dw; const hex=()=>'#'+[b[i++],b[i++],b[i++]].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
   try{ while(i<b.length){ const t=b[i++], fl=b[i++];
       if(t===252){ const it=out[out.length-1]; if(fl&1){ const v=b[i++]; if(it) it.m=v; } if(fl&2){ const v=b[i++]; if(it) it.m2=v; } if(i>b.length) return null; continue; }
-      if(t===253){ const q={k:(fl&3)===3?(((fl>>2)&3)===1?'stair':'door'):['floor','wall','ext'][fl&3],f:(fl&3)===3?0:(fl>>2)&3,x:u16(),y:u16()}; if(q.k==='wall') q.s=(fl>>4)&3; const m=b[i++]; if(m!==255) q.m=m; if(fl&64) q.col=hex();
+      if(t===253){ const q={k:(fl&3)===3?(['door','stair','fire','door'][(fl>>2)&3]):['floor','wall','ext'][fl&3],f:(fl&3)===3?0:(fl>>2)&3,x:u16(),y:u16()}; if(q.k==='wall') q.s=(fl>>4)&3; const m=b[i++]; if(m!==255) q.m=m; if(fl&64) q.col=hex();
         if(i>b.length) return null; fin.push(q); continue; }
       if(t===251){ const fo=b[i++], q={f:fo&3,o:(fo>>2)&1,x:u16(),y:u16()}, v=b.slice(i,i+8); i+=8;
         ['ty','hg','sw','lf','np','cols','rows','op'].forEach((k,j)=>{ const x=k==='hg'?v[1]&3:k==='sw'?(v[1]>>2)&3:v[j<1?0:j-1]; if(x) q[k]=x; });
@@ -2639,6 +2639,26 @@ const SUN_ENV={
   /* blocks: [height m, plan outline]. The second is next door's garage: a mirror of our original garage (3.28 x 5.84 m, 2.55 m high) across the west boundary */
   blocks:[[7.5,[[-7.7,0.5],[-8.1,7.8],[-18.7,7.9],[-18.9,-2.6]]],[2.55,[[-7.62,0.78],[-7.62,6.62],[-4.34,6.62],[-4.34,0.78]]]]
 };
+/* v76 plot boundary, scaled off MB Architecture's site plan (Oct 2026, 11.2 px/m on Daren's screenshot), model metres.
+   Order: rear corner by White Gables/Beeches, NW side corner, driveway corner, road corner by Jordans, rear corner by Jordans.
+   The Jordans side is moved 0.6 m out so it runs along the garage's outer wall (as the survey has it). Fences (1.8 m timber boarded) on
+   every side except the road front and the Jordans side from the road to the back of the garage (the garage wall is the boundary there). */
+const SITE_BND=[[7.72,-26.06],[13.64,6.28],[11.32,15.52],[-3.95,14.32],[-6.05,-25.3]];
+const SITE_FENCE=[[[-6.05,-25.3],[7.72,-26.06]],[[7.72,-26.06],[13.64,6.28]],[[13.64,6.28],[11.32,15.52]],[[-4.67,0.78],[-6.05,-25.3]]];
+function w3Site(T,sc){ const g=new T.Group(), Z=-16, o=new T.Object3D();
+  const seg=(a,b,fn)=>{ const dx=(b[0]-a[0])*100, dz=(b[1]-a[1])*100, L=Math.hypot(dx,dz); fn(a[0]*100,a[1]*100,dx/L,dz/L,L); };
+  const inst=(geo,col,n,fill)=>{ const m=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:col}),n); let i=0; fill((x,y,z,ang,sx,sy,sz)=>{ o.position.set(x,y,z); o.rotation.set(0,ang,0); o.scale.set(sx,sy,sz); o.updateMatrix(); m.setMatrixAt(i++,o.matrix); });
+    m.count=i; m.frustumCulled=false; m.castShadow=true; m.receiveShadow=true; g.add(m); return m; };
+  const box=new T.BoxGeometry(1,1,1); box.translate(0,0.5,0);
+  /* boundary line on the ground, all the way round */
+  inst(box,0xB5482A,SITE_BND.length,put=>SITE_BND.forEach((a,i)=>seg(a,SITE_BND[(i+1)%SITE_BND.length],(x,z,ux,uz,L)=>put(x+ux*L/2,Z,z+uz*L/2,-Math.atan2(uz,ux),L,1.2,6))));
+  /* fence: boards between posts about every 1.8 m */
+  let np=0; SITE_FENCE.forEach(([a,b])=>{ np+=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.8)+1; });
+  inst(box,0x8A6A4A,SITE_FENCE.length*40,put=>SITE_FENCE.forEach(([a,b])=>seg(a,b,(x,z,ux,uz,L)=>{ const n=Math.ceil(L/180), d=L/n;
+    for(let k=0;k<n;k++){ const c=(k+0.5)*d; put(x+ux*c,Z+10,z+uz*c,-Math.atan2(uz,ux),d-10,170,2.5); } })));
+  inst(box,0x6B5038,np,put=>SITE_FENCE.forEach(([a,b])=>seg(a,b,(x,z,ux,uz,L)=>{ const n=Math.ceil(L/180), d=L/n;
+    for(let k=0;k<=n;k++) put(x+ux*k*d,Z,z+uz*k*d,-Math.atan2(uz,ux),10,185,10); })));
+  sc.add(g); W3.site=g; }
 function sunPos(doy,min){
   const R=Math.PI/180, bst=(doy>=86&&doy<=299)?1:0, utc=min/60-bst;
   const B=360/365*(doy-81)*R, eot=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B), dec=23.44*Math.sin(B)*R;
@@ -2785,7 +2805,8 @@ try{ XR.seated=localStorage.getItem('lindensSeated')==='1'; XR.adj=+localStorage
    ~2.5 m out, so anything wholly within ~2.5 m (wrist menu, controllers, a small wall-colour mesh) was culled. In VR nothing is frustum-culled. */
 function xrCull(on){ if(W3.scene) W3.scene.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints) o.frustumCulled=on; }); }
 function xrUI(){ const el=$('w3vr'); if(!el||!navigator.xr||!navigator.xr.isSessionSupported) return; xrPostureUI();
-  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ el.hidden=!ok; }).catch(()=>{}); }
+  navigator.xr.isSessionSupported('immersive-vr').then(ok=>{ el.hidden=!ok; }).catch(()=>{});
+  navigator.xr.isSessionSupported('immersive-ar').then(ok=>{ XR.ar=ok; }).catch(()=>{}); }
 function xrInit(T){
   const r=W3.renderer; r.xr.enabled=true; r.xr.setReferenceSpaceType('local-floor'); if(r.xr.setFoveation) r.xr.setFoveation(1);
   W3.rig=new T.Group(); W3.rig.add(W3.camera);
@@ -2814,19 +2835,22 @@ function xrPlace(x,y,yaw){ const R=W3.rig, h=xrHead(), T=THREE; R.updateMatrixWo
    (real eye height under 1 m, which put the view on the ground), then also 1.6 m. XR.adj (menu -/+ 10 cm) is added on top and remembered. */
 function xrSeatCal(){ const h=xrHead(); const eye=h.p.y-W3.rig.position.y;   /* head height above the headset's floor, cm */
   XR.real=eye; XR.base=XR.seated||eye<100?Math.max(-60,Math.min(180,W3.eye-eye)):0; xrOff(); }
-function xrOff(){ XR.off=XR.base+XR.adj; W3.rig.position.y=W3.feet+XR.off; XR.last=''; }
+function xrOff(){ XR.off=XR.anc?(XR.real<100?XR.base:0):XR.base+XR.adj;   /* anchored: real floor = model floor */ W3.rig.position.y=W3.feet+XR.off; XR.last=''; }
 function xrAdj(d){ XR.adj=d?Math.max(-80,Math.min(80,XR.adj+d)):0; try{ localStorage.setItem('lindensEyeAdj',XR.adj); }catch(e){} if(!d) xrSeatCal(); else xrOff(); }
 function xrSetSeated(s){ XR.seated=s; try{ localStorage.setItem('lindensSeated',s?'1':'0'); }catch(e){} xrPostureUI(); if(XR.on) xrSeatCal(); XR.last=''; }
 function xrPostureUI(){ document.querySelectorAll('[data-w3s]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.w3s==='seat')===XR.seated)); }
 async function xrEnter(){
   if(!navigator.xr||!W3.renderer){ return; }
-  try{ const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']}); await W3.renderer.xr.setSession(s); }
+  /* v76: start as immersive-ar where the headset offers it (Quest): the model is drawn opaque as before, but B can switch to the real room (passthrough) */
+  const opt={optionalFeatures:['local-floor','bounded-floor']};
+  try{ let s=null; if(XR.ar){ try{ s=await navigator.xr.requestSession('immersive-ar',opt); }catch(e){ s=null; } }
+    if(!s) s=await navigator.xr.requestSession('immersive-vr',opt); await W3.renderer.xr.setSession(s); }
   catch(e){ $('w3msg').textContent='Could not start VR: '+e.message; console.error(e); }
 }
-function xrStart(){ XR.on=true; XR.page='home'; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
+function xrStart(){ XR.on=true; XR.page='home'; XR.pt=false; XR.al=null; XR.anc=null; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
   if(W3.mode!=='walk') w3Mode('walk'); W3.rig.scale.setScalar(100); XR.show=true; XR.last='';
   xrShadow(2048); W3.rig.rotation.y=-W3.yaw; W3.rig.position.set(W3.pos.x,W3.feet,W3.pos.y); }
-function xrEnd(){ XR.on=false; xrCull(true); if(XR.finOwn){ finToggle(false); XR.finOwn=false; } const cam=W3.camera, R=W3.rig;
+function xrEnd(){ if(XR.pt) xrPass(false); xrAncClear(); XR.on=false; xrCull(true); if(XR.finOwn){ finToggle(false); XR.finOwn=false; } const cam=W3.camera, R=W3.rig;
   R.scale.setScalar(1); R.position.set(0,0,0); R.rotation.set(0,0,0); cam.near=5; cam.far=20000; cam.scale.set(1,1,1); cam.updateProjectionMatrix();
   XR.menu.visible=false; xrShadow(4096); w3Resize(); if(SHOT.vr){ $('w3msg').textContent=SHOT.vr+' VR photo'+(SHOT.vr>1?'s':'')+' ready below: tap Save all or Share.'; SHOT.vr=0; } }
 function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer.capabilities.maxTextureSize||2048);
@@ -2834,7 +2858,7 @@ function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer
 /* --- wrist menu --- */
 /* v74: the wrist menu is split into tabs. Home = floors, fittings on/off, photo, load a board, Exit VR; then Sun (with a live "Now"),
    Velux (+ daylight map), Finish (point the right controller at a surface and pull the trigger), Save (the shared board) and Eye (height). */
-const XR_TABS=[['home','Home'],['sun','Sun'],['velux','Velux'],['fin','Finish'],['save','Save'],['eye','Eye']];
+const XR_TABS=[['home','Home'],['sun','Sun'],['velux','Velux'],['fin','Finish'],['room','Room'],['save','Save'],['eye','Eye']];
 const XR_MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function doyName(doy){ const d=new Date(Date.UTC(2026,0,doy)); return d.getUTCDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]; }
 function xrFloorNow(){ return W3.feet>FB3[2]-60?2:W3.feet>FB3[1]-60?1:0; }
@@ -2844,6 +2868,7 @@ function finInfo(t){ let use=t.k, title, bulk='';
     if((use==='top'?TOPK:BODYK).includes(k)) bulk=use==='top'?'All worktops on this floor':'All units on this floor'; }
   else if(t.k==='ext') title='Outside walls · whole house';
   else if(t.k==='door') title='Doors · every door';
+  else if(t.k==='fire'){ use='wall'; title='Fireplace · plinth and chimney pier'; }
   else if(t.k==='dw'){ use='door'; title=t.lab+' · '+(t.door?'door':'window frame')+' · '+FLOORS[t.f].toLowerCase(); bulk=t.door?'Same on every door':'Same on every window'; }
   else if(t.k==='stair') title='Stairs · every tread and landing';
   else { title=(t.k==='wall'?'Wall':'Floor')+' · '+(t.room.name||'room')+(t.k==='wall'?' · '+SIDEN[t.s]:'')+' · '+FLOORS[t.f].toLowerCase(); if(t.k==='wall') bulk='Same on all 4 walls'; }
@@ -2859,7 +2884,7 @@ function xrMenuDraw(){
   const zn={p:'Porch',e:'Extension',r:'Roof rooms',d:'Front dormer'}, zs=['p','e','r','d'].filter(z=>W3.vxn[z]);
   const fs=FIN_UI.sel, fc=fs?finCur(fs):{};
   const key=[XR.page,S.on,S.doy,S.min,S.trees,S.live,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,W3.fit,xrFloorNow(),XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id,XR.bpage,
-    BD.list.length,BD.ok,BD.cur&&BD.cur.id,BD.cur&&BD.cur.version,BD.msg,BD.busy,BD.mode,W3.key,FIN_UI.msg,fs&&fs.k,fc.m,fc.col].join('|'); if(key===XR.last) return; XR.last=key;
+    BD.list.length,BD.ok,XR.pt,XR.msg,XR.al&&XR.al.step,!!XR.anc,BD.cur&&BD.cur.id,BD.cur&&BD.cur.version,BD.msg,BD.busy,BD.mode,W3.key,FIN_UI.msg,fs&&fs.k,fc.m,fc.col].join('|'); if(key===XR.last) return; XR.last=key;
   const c=XR.cv.getContext('2d'), W=512; c.clearRect(0,0,W,XR_MH);
   const B=[]; let y=18;
   const txt=(s,yy,sz,bold,col)=>{ c.fillStyle=col||'#3D3A35'; c.font=(bold?'700 ':'500 ')+sz+'px system-ui,sans-serif'; c.textAlign='left'; c.fillText(s,24,yy); };
@@ -2869,7 +2894,7 @@ function xrMenuDraw(){
     if(ln){ txt(ln,y+sz,sz,bold,col); y+=sz+8; } y+=6; };
   const head=s=>{ txt(s,y+28,28,1); y+=42; }, grey='#6B645B', red='#B5482A';
   const tp=XR.page==='boards'?'home':XR.page;
-  row(XR_TABS.map(([id,t])=>({id:'tab:'+id,t,tab:1,on:tp===id,fs:19})),48); y+=4;
+  row(XR_TABS.map(([id,t])=>({id:'tab:'+id,t,tab:1,on:tp===id,fs:15})),48); y+=4;
   if(XR.page==='boards'){ xrBoardsDraw(c,B,txt,row,()=>y,v=>{y=v;}); }
   else if(XR.page==='sun'){
     txt(hm+(p.bst?' BST':' GMT')+' · '+(({355:'21 Dec',80:'21 Mar',172:'21 Jun'})[S.doy]||doyName(S.doy))+(S.live?' · live':''),y+30,30,1); y+=44;
@@ -2908,6 +2933,18 @@ function xrMenuDraw(){
     else { const it=[]; if(BD.cur) it.push({id:'ssave',t:BD.busy?'Saving…':'Save',on:dirty&&!BD.busy}); it.push({id:'snew',t:'Save as new'}); row(it,56);
       wrap('Save as new names it “'+xrNewName()+'”. Rename it later from the board bar.',18,grey);
       if(BD.msg) wrap(BD.msg,20,BD.msg==='Saved.'?'#2E7D4F':red); } }
+  else if(XR.page==='room'){
+    head('Room anchor'); const A=XR.al;
+    if(XR.anc){ wrap('Anchored: your room now lines up with the model. Stick walking and turning are off – walk for real. A changes floor in the same spot.',19,'#2E7D4F');
+      const q=XR.anc, d=q.dr-q.dm; txt('Model '+(q.dm/100).toFixed(2)+' m · your room '+(q.dr/100).toFixed(2)+' m',y+24,22,1); y+=36;
+      wrap('Difference '+(d>=0?'+':'')+Math.round(d)+' cm ('+(d>=0?'+':'')+(100*d/q.dm).toFixed(1)+' %). If you used the same wall length in both, this is a scale check.',18,grey);
+      row([{id:'aredo',t:'Do it again'},{id:'aclear',t:'Clear anchor'}],56); }
+    else if(A){ const st=['Point at a corner of the model (where the walls meet the floor) and pull the trigger.','Point at a second spot along one of those walls – the next corner is best – and pull the trigger.',
+        'Now in your real room: touch the front of the right controller to the matching corner, at floor level, and pull the trigger. B shows the real room.','Touch the second spot along the same real wall and pull the trigger.'];
+      txt('Step '+(A.step+1)+' of 4',y+24,22,1); y+=36; wrap(st[A.step],20); row([{id:'aclear',t:'Cancel'}],52); }
+    else { wrap('Line a corner of your real room up with a corner in the model, so walking for real matches the house.',20,grey); row([{id:'astart',t:'Start'}],56); }
+    if(XR.msg) wrap(XR.msg,19,red);
+    wrap(XR.pt?'Real room showing – press B to bring the model back.':'B (right controller): show the real room / the model.',18,grey); }
   else if(XR.page==='eye'){
     head('Eye height');
     row([{id:'stand',t:'Standing',on:!XR.seated},{id:'seat',t:'Seated',on:XR.seated}],56);
@@ -2921,7 +2958,8 @@ function xrMenuDraw(){
     head('Board'); wrap(BD.cur?BD.cur.name+(bdDirty()?' · unsaved':''):'Unsaved design',20,grey);
     row([{id:'boards',t:'Load board…'}],56);
     row([{id:'exit',t:'Exit VR'}],56);
-    wrap('Stick: walk · turn   A / B: floor   X: sun   Y: menu',19,grey); }
+    if(XR.msg) wrap(XR.msg,19,red);
+    wrap(XR.anc?'Anchored to your room (Room tab)   A: floor   B: real room   X: sun   Y: menu':'Stick: walk · turn   A: floor   B: real room   X: sun   Y: menu',19,grey); }
   B.forEach(b=>{ const hv=XR.hover&&XR.hover.id===b.id; c.fillStyle=b.slider?'#E8E2D8':b.sw?b.sw:b.on?(b.tab?'#3D3A35':'#E8743B'):hv?'#D9D2C6':b.tab?'#DED7CC':'#ECE7DF';
     c.beginPath(); c.roundRect?c.roundRect(b.x,b.y,b.w,b.h,b.sw?8:12):c.rect(b.x,b.y,b.w,b.h); c.fill();
     if(b.sw){ c.strokeStyle=b.on?'#E8743B':hv?'#3D3A35':'rgba(0,0,0,.25)'; c.lineWidth=b.on?6:hv?3:1.5; c.stroke(); return; }
@@ -2975,6 +3013,8 @@ function xrPress(b,u){ const S=W3.sun;
   else if(id[0]==='v'){ const z=id[1]; W3.vx[z]=!W3.vx[z]; w3VxUI(); }
   else if(id==='dl'){ W3.dl.on=!W3.dl.on; const db=document.querySelector('[data-w3a="dl"]'); if(db) db.setAttribute('aria-pressed',W3.dl.on); w3DlRefresh(); }
   else if(id[0]==='f'){ xrFloor(+id[1]); }
+  else if(id==='astart'||id==='aredo'){ xrAncClear(); XR.al={step:0}; XR.msg=''; }
+  else if(id==='aclear'){ xrAncClear(); XR.msg=''; }
   else if(id==='stand'||id==='seat') xrSetSeated(id==='seat');
   else if(id[0]==='h') xrAdj(+id.slice(1));
   else if(id==='exit'){ const ss=W3.renderer.xr.getSession&&W3.renderer.xr.getSession(); if(ss) ss.end(); }
@@ -2984,7 +3024,33 @@ function xrPress(b,u){ const S=W3.sun;
   else if(id==='bp-'||id==='bp+'){ const np=Math.max(1,Math.ceil(xrBoards().length/XR_BPP)); XR.bpage=(XR.bpage+(id==='bp+'?1:np-1))%np; }
   else if(id.startsWith('b:')) xrLoadBoard(id.slice(2));
   XR.last=''; }
-function xrFloor(f){ const s=W3.spots[f]||W3.spots[0]; if(!s) return; w3Goto(f); xrPlace(s.x,s.y,s.yaw); }
+function xrFloor(f){ if(XR.anc){ W3.feet=FB3[f]; XR.last=''; return; }   /* anchored: same spot in the room, other floor */
+  const s=W3.spots[f]||W3.spots[0]; if(!s) return; w3Goto(f); xrPlace(s.x,s.y,s.yaw); }
+/* v76 passthrough: B on the right controller hides the model and shows the real room (immersive-ar sessions only), B again brings it back */
+function xrPass(on){ const sc=W3.scene, r=W3.renderer; if(!sc) return;
+  if(on){ if(!XR.ar||!(r.xr.getSession()||{}).environmentBlendMode||r.xr.getSession().environmentBlendMode==='opaque'){ XR.msg='Real-room view needs passthrough; this headset session doesn’t offer it.'; XR.last=''; return; }
+    XR.pt=true; XR.ptBg=sc.background; sc.background=null; r.setClearColor(0x000000,0); XR.ptHid=[];
+    sc.children.forEach(o=>{ if(o!==W3.rig&&o.visible&&!o.isLight){ o.visible=false; XR.ptHid.push(o); } }); }
+  else { XR.pt=false; if(XR.ptBg) sc.background=XR.ptBg; (XR.ptHid||[]).forEach(o=>o.visible=true); XR.ptHid=[]; }
+  XR.msg=''; XR.last=''; }
+/* v76 room anchor: pick a model corner + a second spot along a wall with the ray, then touch the same two spots in the real room with the
+   right controller. The rig is turned/moved so they match (scale stays 1:1); walking with the stick and snap turn are then off.
+   Model and real wall lengths are shown, as a scale check. The session's floor origin changes each time, so it's redone per session. */
+function xrAncClear(){ XR.al=null; XR.anc=null; (XR.mk||[]).forEach(m=>{ if(m.parent) m.parent.remove(m); }); XR.mk=[]; if(XR.on) xrOff(); XR.last=''; }
+function xrMark(p){ const T=THREE, m=new T.Mesh(new T.SphereGeometry(4,12,8),new T.MeshBasicMaterial({color:0xE8743B,depthTest:false})); m.renderOrder=998; m.frustumCulled=false;
+  m.position.copy(p); W3.scene.add(m); (XR.mk=XR.mk||[]).push(m); }
+function xrAncStep(ray,rc){ const A=XR.al; if(!A) return;
+  if(A.step<2){ const vis=o=>{ for(let q=o;q;q=q.parent){ if(!q.visible||q===W3.rig) return false; } return true; };
+    const h=ray.intersectObjects(W3.scene.children,true).find(q=>q.object.isMesh&&!q.object.material.transparent&&vis(q.object)&&!(XR.mk||[]).includes(q.object));
+    if(!h){ XR.msg='Nothing there – point at the model.'; return; }
+    const p=h.point.clone(); if(A.step===0) A.mA=p; else A.mB=p; xrMark(p); A.step++; XR.msg=''; return; }
+  const p=rc.c.position.clone();   /* front of the right controller, in room metres (rig space) */
+  if(A.step===2){ A.rA=p; A.step=3; XR.msg=''; return; }
+  A.rB=p; const dm=Math.hypot(A.mB.x-A.mA.x,A.mB.z-A.mA.z), dr=100*Math.hypot(A.rB.x-A.rA.x,A.rB.z-A.rA.z);
+  if(dm<30||dr<30){ XR.msg='The two spots must be at least 30 cm apart. Start again.'; xrAncClear(); return; }
+  const phi=Math.atan2(A.rB.z-A.rA.z,A.rB.x-A.rA.x)-Math.atan2(A.mB.z-A.mA.z,A.mB.x-A.mA.x), R=W3.rig, c=Math.cos(phi), s=Math.sin(phi);
+  R.rotation.y=phi; R.position.x=A.mA.x-(c*100*A.rA.x+s*100*A.rA.z); R.position.z=A.mA.z-(-s*100*A.rA.x+c*100*A.rA.z);
+  XR.anc={dm,dr}; XR.al=null; XR.placed=true; xrOff(); R.updateMatrixWorld(true); XR.msg=''; }
 /* --- per-frame VR controls --- */
 function xrFrame(dt){
   const T=THREE, R=W3.rig; if(XR.calib>0){ XR.calib--; if(!XR.calib){ xrSeatCal(); const s=XR.start; xrPlace(s.x,s.y,s.yaw); } return; }
@@ -2995,33 +3061,34 @@ function xrFrame(dt){
   const h=xrHead(), r0x=R.position.x, r0z=R.position.z;
   /* v69: walking for real (room-scale) let the head go through walls. If the head moves into something solid from a clear spot,
      shift the rig back by that step (one axis if that clears it, so you slide along the wall). */
-  if(XR.lh&&w3Blocked(h.p.x,h.p.z,W3.feet)&&!w3Blocked(XR.lh.x,XR.lh.y,W3.feet)){
+  if(XR.lh&&!XR.anc&&w3Blocked(h.p.x,h.p.z,W3.feet)&&!w3Blocked(XR.lh.x,XR.lh.y,W3.feet)){
     const ox=XR.lh.x-h.p.x, oy=XR.lh.y-h.p.z;
     if(!w3Blocked(h.p.x,XR.lh.y,W3.feet)) R.position.z+=oy; else if(!w3Blocked(XR.lh.x,h.p.z,W3.feet)) R.position.x+=ox; else { R.position.x+=ox; R.position.z+=oy; }
     h.p.x+=R.position.x-r0x; h.p.z+=R.position.z-r0z; }
   /* walk with the left stick, in the direction the head faces */
   const fx=Math.sin(h.yaw), fy=-Math.cos(h.yaw), fwd=-ax('left',1), str=ax('left',0);
-  if(fwd||str){ const sp=(held('left',3)?2:1)*140*dt; const dx=(fx*fwd-fy*str)*sp, dy=(fy*fwd+fx*str)*sp, x=h.p.x, y=h.p.z;
+  if((fwd||str)&&!XR.anc){ const sp=(held('left',3)?2:1)*140*dt; const dx=(fx*fwd-fy*str)*sp, dy=(fy*fwd+fx*str)*sp, x=h.p.x, y=h.p.z;
     let mx=0,my=0; if(!w3Blocked(x+dx,y+dy,W3.feet)){ mx=dx; my=dy; } else if(!w3Blocked(x+dx,y,W3.feet)) mx=dx; else if(!w3Blocked(x,y+dy,W3.feet)) my=dy;
     R.position.x+=mx; R.position.z+=my; h.p.x+=mx; h.p.z+=my; }
   const g=w3Ground(h.p.x,h.p.z,W3.feet); if(g>W3.feet) W3.feet=g; else W3.feet=Math.max(g,W3.feet-500*dt);
   R.position.y+=(W3.feet+XR.off-R.position.y)*Math.min(1,dt*12);
   /* snap turn 30° on the right stick */
-  const tx=ax('right',0); if(Math.abs(tx)>0.7&&XR.snapArm.right){ XR.snapArm.right=false; xrPlace(h.p.x,h.p.z,h.yaw+(tx>0?1:-1)*Math.PI/6); } else if(Math.abs(tx)<0.3) XR.snapArm.right=true;
-  /* buttons: A next floor, B previous floor, X sun, Y menu */
+  const tx=XR.anc?0:ax('right',0); if(Math.abs(tx)>0.7&&XR.snapArm.right){ XR.snapArm.right=false; xrPlace(h.p.x,h.p.z,h.yaw+(tx>0?1:-1)*Math.PI/6); } else if(Math.abs(tx)<0.3) XR.snapArm.right=true;
+  /* buttons: A next floor, B real room (passthrough) on/off, X sun, Y menu */
   const cur=W3.feet>FB3[2]-60?2:W3.feet>FB3[1]-60?1:0;
-  if(edge('right',4)) xrFloor((cur+1)%3); if(edge('right',5)) xrFloor((cur+2)%3);
+  if(edge('right',4)) xrFloor((cur+1)%3); if(edge('right',5)) xrPass(!XR.pt);
   if(edge('left',4)){ W3.sun.on=!W3.sun.on; w3SunUI(); XR.last=''; } if(edge('left',5)) XR.show=!XR.show;
   /* menu: visible on the left wrist, pointed at with the right controller */
   const M=XR.menu, menuOn=XR.show&&!!M.parent&&!!pads.left; M.visible=menuOn;
   XR.ctl.forEach(q=>{ q.c.userData.ray.visible=menuOn&&q.c.userData.hand==='right'; });
-  let hit=null, onMenu=false, sray=null; const rc=XR.ctl.find(q=>q.c.userData.hand==='right'), finRay=menuOn&&XR.page==='fin';
+  let hit=null, onMenu=false, sray=null; const rc=XR.ctl.find(q=>q.c.userData.hand==='right'), finRay=menuOn&&(XR.page==='fin'||XR.page==='room'&&XR.al&&XR.al.step<2);
   if(menuOn&&rc){ const o=new T.Vector3().setFromMatrixPosition(rc.c.matrixWorld), d=new T.Vector3(0,0,-1).transformDirection(rc.c.matrixWorld);
     const ray=new T.Raycaster(o,d,0,500); const I=ray.intersectObject(M)[0];
     if(I&&I.uv&&(1-I.uv.y)*XR_MH<=XR.ch){ onMenu=true; const px=I.uv.x*512, py=(1-I.uv.y)*XR_MH; hit=XR.btns.find(b=>px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h)||null; if(hit) hit.u=I.uv.x;
       rc.c.userData.ray.scale.z=I.distance/100; } else { rc.c.userData.ray.scale.z=finRay?6:1.5; if(finRay) sray=new T.Raycaster(o,d,0,3000); } }
   XR.hover=hit; const trig=edge('right',0);
   if(hit&&(trig||(hit.slider&&held('right',0)))) xrPress(hit,hit.u);
+  else if(trig&&!onMenu&&XR.page==='room'&&XR.al&&rc){ xrAncStep(sray||new T.Raycaster(new T.Vector3().setFromMatrixPosition(rc.c.matrixWorld),new T.Vector3(0,0,-1).transformDirection(rc.c.matrixWorld),0,3000),rc); XR.last=''; }
   else if(trig&&sray&&!onMenu){ finHit(sray); XR.last=''; }   /* v74: Finish tab - pick a surface with the right controller */
   if(menuOn) xrMenuDraw();
   W3.pos.x=h.p.x; W3.pos.y=h.p.z; W3.pos.z=h.p.y; W3.yaw=h.yaw;
@@ -3236,6 +3303,7 @@ function finHit(ray){
   if((src.n==='leaf'||src.n==='frame')&&src.oi){ const r=(W3.M.dw||[]).find(q=>dwSame(q.key,src.oi)); if(r) return finPick({k:'dw',key:r.key,lab:r.lab,door:dwIsDoor(r),kind:r.kind,f:r.f}); }   /* v68: each door / window on its own */
   if(src.n==='leaf') return finPick({k:'door'});
   if(src.m==='stair') return finPick({k:'stair'});
+  if(src.n==='fire'&&src.m==='stone') return finPick({k:'fire'});   /* v76: the fire's plinth and the flue pier above it */
   const f=finFloorOf(src.lay);
   if(n.y>0.7&&(src.n==='floorpaint'||src.n==='slab')){ const e=roomAt(finRooms(f),px,py); if(e) return finPick({k:'floor',f,x:Math.round(px),y:Math.round(py),room:e}); }
   if(Math.abs(n.y)<0.3&&['wall','slab','brick'].includes(src.m)&&src.n!=='dormer'){
@@ -3247,7 +3315,7 @@ function finHit(ray){
   finPick(null,'That part can’t take a finish. '+(XR.on?'Point at':'Tap')+' a wall, a floor, a door, the stairs, a worktop or a unit.');
 }
 /* the FIN records for a floor/wall/outside target (resolved to the same room rectangle) */
-function finIdx(t){ if(['ext','door','stair'].includes(t.k)) return FIN.map((q,i)=>q.k===t.k?i:-1).filter(i=>i>=0);
+function finIdx(t){ if(['ext','door','stair','fire'].includes(t.k)) return FIN.map((q,i)=>q.k===t.k?i:-1).filter(i=>i>=0);
   const rooms=finRooms(t.f), key=rkey(t.room);
   return FIN.map((q,i)=>q.k===t.k&&q.f===t.f&&(t.k!=='wall'||(q.s||0)===t.s)&&rkey(roomAt(rooms,q.x,q.y))===key?i:-1).filter(i=>i>=0); }
 function finCur(t){ if(t.k==='dw'){ const q=dwFind(DWO,t.key)||{}; return {m:q.m,col:q.col}; }
@@ -3260,7 +3328,7 @@ function finSetOn(t,patch){
     if(patch===null){ delete it[mk]; delete it[ck]; return; }
     if('m' in patch){ if(patch.m==null) delete it[mk]; else it[mk]=patch.m; } if('col' in patch){ if(patch.col) it[ck]=patch.col; else delete it[ck]; } return; }
   const ix=finIdx(t), old=ix.length?FIN[ix[0]]:null; FIN=FIN.filter((q,i)=>!ix.includes(i)); if(patch===null) return;
-  const q=old?Object.assign({},old):(['ext','door','stair'].includes(t.k)?{k:t.k,f:0,x:0,y:0}:Object.assign({k:t.k,f:t.f,x:t.x,y:t.y},t.k==='wall'?{s:t.s}:{}));
+  const q=old?Object.assign({},old):(['ext','door','stair','fire'].includes(t.k)?{k:t.k,f:0,x:0,y:0}:Object.assign({k:t.k,f:t.f,x:t.x,y:t.y},t.k==='wall'?{s:t.s}:{}));
   if('m' in patch){ if(patch.m==null) delete q.m; else q.m=patch.m; } if('col' in patch){ if(patch.col) q.col=patch.col; else delete q.col; }
   if(q.m!=null||q.col) FIN.push(q); }
 function finCommit(){ saveFit(); syncHash(); W3.keepView=true; w3Start(); finPanel(); }
@@ -3286,6 +3354,7 @@ function finHL(){
     b=t.part==='top'?[x1-1,y1-1,z0+86,x2+1,y2+1,z0+92]:[x1-1,y1-1,z0,x2+1,y2+1,z0+Math.max(h,6)+1]; }
   let L=b?[b]:[];
   if(t.k==='dw'&&W3.M) L=W3.M.boxes.filter(q=>q.oi&&dwSame(q.oi,t.key)&&q.n!=='glass').map(q=>[q.x1,q.y1,q.z1,q.x2,q.y2,q.z2]);
+  if(t.k==='fire'&&W3.M) L=W3.M.boxes.filter(q=>q.n==='fire'&&q.m==='stone').map(q=>[q.x1,q.y1,q.z1,q.x2,q.y2,q.z2]);
   if((t.k==='door'||t.k==='stair')&&W3.M){ const M=W3.M, pz=p=>[Math.min(...p.pts.map(q=>q[0])),Math.min(...p.pts.map(q=>q[1])),p.a0,Math.max(...p.pts.map(q=>q[0])),Math.max(...p.pts.map(q=>q[1])),p.a1];   /* v67: every leaf / tread */
     L=t.k==='door'?M.boxes.filter(q=>q.n==='leaf').map(q=>[q.x1,q.y1,q.z1,q.x2,q.y2,q.z2])
       :M.boxes.filter(q=>q.m==='stair').map(q=>[q.x1,q.y1,q.z1,q.x2,q.y2,q.z2]).concat(M.prisms.filter(p=>p.m==='stair'&&p.ax==='z').map(pz)); }
@@ -3310,6 +3379,7 @@ function finPanel(){
   else if(t.k==='dw'){ use='door'; title=`${t.lab} · ${t.door?'door':'window frame'} · ${FLOORS[t.f].toLowerCase()}`; const q=dwFind(DWO,t.key)||{};
     if(t.door) extra=`<span class="seg">${LFS.map((n,i)=>`<button type="button" class="btn" data-flf="${i}" aria-pressed="${(q.lf||0)===i}">${n}</button>`).join('')}</span>`; }
   else if(t.k==='stair') title='Stairs · every tread and landing';
+  else if(t.k==='fire'){ use='wall'; title='Fireplace · plinth and chimney pier'; }
   else title=(t.k==='wall'?'Wall':'Floor')+' · '+esc(t.room.name||'room')+(t.k==='wall'?' · '+SIDEN[t.s]:'')+' · '+FLOORS[t.f].toLowerCase();
   const cur=finCur(t), dm=finDefM(t), curM=cur.m!=null?cur.m:(use==='top'||use==='body'?0:dm);
   const mats=MATS.map((m,i)=>[m,i]).filter(([m])=>m.use.split(' ').includes(use));
@@ -3347,10 +3417,10 @@ function w3Build(c,items,paint,fin,dw){
   fin=fin||[]; const T=THREE, M=gen3d(c,items,paint,fin,dw);
   W3.M=M; W3.bItems=items; W3.bc=c;
   const fx=fin.find(q=>q.k==='ext'), fxm=fx&&matOf(fx.m), EXT=fx?{tx:fxm?fxm.tx:'brick',col:fx.col||(fxm?fxm.col:null)}:null;   /* v62: outside-wall finish replaces brick */
-  const fsx=k=>{ const q=fin.find(q=>q.k===k), mt=q&&matOf(q.m); return q?{tx:mt?mt.tx:null,col:q.col||(mt?mt.col:null)}:null; }, DOORF=fsx('door'), STAIRF=fsx('stair');   /* v67 */
+  const fsx=k=>{ const q=fin.find(q=>q.k===k), mt=q&&matOf(q.m); return q?{tx:mt?mt.tx:null,col:q.col||(mt?mt.col:null)}:null; }, DOORF=fsx('door'), STAIRF=fsx('stair'), FIREF=fsx('fire');   /* v67 */
   W3.boxes=M.boxes; W3.prisms=M.prisms; W3.spots=M.spots;
   if(!W3.renderer){
-    const r=new T.WebGLRenderer({antialias:true}); r.setPixelRatio(Math.min(devicePixelRatio||1,2)); W3.renderer=r; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; $('w3view').appendChild(r.domElement);
+    const r=new T.WebGLRenderer({antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio||1,2)); W3.renderer=r; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; $('w3view').appendChild(r.domElement);
     W3.camera=new T.PerspectiveCamera(70,1,5,20000); xrInit(T);
     new ResizeObserver(w3Resize).observe($('w3view'));
   }
@@ -3362,7 +3432,7 @@ function w3Build(c,items,paint,fin,dw){
   const dl2=new T.DirectionalLight(0xFFFFFF,0.18); dl2.position.set(900,800,-1200); sc.add(dl2);
   W3.hemi=hemi; W3.dl=dl; W3.dl2=dl2; w3SunRig(T,sc);
   const gg=new T.PlaneGeometry(12000,12000), gu=gg.attributes.uv; for(let i=0;i<gu.count;i++) gu.setXY(i,gu.getX(i)*12000,gu.getY(i)*12000);
-  const gnd=new T.Mesh(gg,new T.MeshLambertMaterial({color:MCOL.ground,map:w3Tex(T).grass.map})); gnd.rotation.x=-Math.PI/2; gnd.position.set(555,-16,331); gnd.receiveShadow=true; sc.add(gnd);
+  const gnd=new T.Mesh(gg,new T.MeshLambertMaterial({color:MCOL.ground,map:w3Tex(T).grass.map})); gnd.rotation.x=-Math.PI/2; gnd.position.set(555,-16,331); gnd.receiveShadow=true; sc.add(gnd); w3Site(T,sc);
   const groups={}; ['g','gF','f','fF','l','lF','r','pOn','pOff','eOn','eOff','rOn','rOff','dOn','dOff'].forEach(k=>{ groups[k]=new T.Group(); sc.add(groups[k]); }); W3.groups=groups;
   /* merge everything per layer, material and colour. v61: each face picks its own surface (floor/ceiling/brick/plaster/roof tiles…)
      from its source material and which way it faces, and gets world-scale UVs in cm so a texture lies true across every surface */
@@ -3387,7 +3457,7 @@ function w3Build(c,items,paint,fin,dw){
     let nx=uy*vz-uz*vy, ny=uz*vx-ux*vz, nz=ux*vy-uy*vx; const l=Math.hypot(nx,ny,nz); if(l<1e-9) return; nx/=l;ny/=l;nz/=l;
     const k=pts.length, cx=pts.reduce((s,q)=>s+q[0],0)/k, cy=pts.reduce((s,q)=>s+q[1],0)/k, cz=pts.reduce((s,q)=>s+q[2],0)/k;
     let sm=surf(src,nx,ny,nz,cx,cy,cz), col=src.col; if(sm==='brick'&&EXT){ sm=EXT.tx; col=EXT.col; }
-    let DF=src.n==='leaf'?DOORF:src.m==='stair'?STAIRF:null; if(src.df) DF={tx:src.df.tx||(DF&&DF.tx),col:src.df.col||(src.df.tx?null:DF&&DF.col)};   /* v68: a door's or window's own finish */
+    let DF=src.n==='leaf'?DOORF:src.m==='stair'?STAIRF:src.n==='fire'&&src.m==='stone'?FIREF:null; if(src.df) DF={tx:src.df.tx||(DF&&DF.tx),col:src.df.col||(src.df.tx?null:DF&&DF.col)};   /* v68: a door's or window's own finish */
     if(DF){ if(DF.tx) sm=DF.tx; col=DF.col; }
     const B=bucket(src.lay,sm,col,['wall','slab','roof'].includes(src.m)?1:2);   /* v72: depth-offset role, see the material below */
     for(let i=1;i+1<k;i++){ tri(B,pts[0],pts[i],pts[i+1],nx,ny,nz); B.s.push(src); } };
@@ -3581,10 +3651,11 @@ function bdBar(){
 }
 function bdPanel(){
   const c=BD.cur, m=BD.mode, who=esc(lsGet('lindens-author')), pass=lsGet('lindens-pass');
-  const passF=pass?'':`<label>Family passcode <input class="inp" id="bdpass" type="password" autocomplete="off" style="width:11em"></label>`;
+  const kb=(id,l)=>`<button type="button" class="btn" data-bdk="${id}" data-bdl="${l}" title="Type it in a pop-up box (use this if the keyboard won't type here, e.g. on the Quest)">⌨</button>`;   /* v76: Quest Browser keyboard fallback */
+  const passF=pass?'':`<label>Family passcode <input class="inp" id="bdpass" type="password" autocomplete="off" style="width:11em"></label>${kb('bdpass','Family passcode')}`;
   const msg=BD.msg?`<p class="note" role="status" style="flex-basis:100%;margin:0">${esc(BD.msg)}</p>`:'';
-  if(m==='save'||m==='new') return `<label>Board name <input class="inp" id="bdname" maxlength="60" value="${m==='save'&&c?esc(c.name):''}" style="width:14em"></label>
-      <label>Your name <input class="inp" id="bdwho" maxlength="40" value="${who}" style="width:9em"></label>${passF}
+  if(m==='save'||m==='new') return `<label>Board name <input class="inp" id="bdname" maxlength="60" value="${m==='save'&&c?esc(c.name):''}" style="width:14em"></label>${kb('bdname','Board name')}
+      <label>Your name <input class="inp" id="bdwho" maxlength="40" value="${who}" style="width:9em"></label>${kb('bdwho','Your name')}${passF}
       <button class="btn primary" data-bd="${m==='save'?'dosave':'donew'}" ${BD.busy?'disabled':''}>${m==='save'?'Save changes':'Save new board'}</button><button class="btn" data-bd="cancel">Cancel</button>${msg}`;
   if(m==='conflict') return `${msg}<button class="btn primary" data-bd="force">Overwrite with mine</button><button class="btn" data-bd="new">Save mine as a new board</button><button class="btn" data-bd="reload">Load their version</button><button class="btn" data-bd="cancel">Cancel</button>`;
   if(m==='del') return `<span>Delete <b>${esc(c.name)}</b> for everyone? Its history is kept.</span>${passF}<button class="btn" data-bd="dodel" style="border-color:var(--warn);color:var(--warn)">Delete board</button><button class="btn" data-bd="cancel">Cancel</button>${msg}`;
@@ -3622,6 +3693,8 @@ async function bdSave(asNew,force,o){ o=o||{};
     if(v.startsWith('db:')){ const b=BD.list.find(q=>q.id===v.slice(3)); if(b) bdLoad(b); return; }
     const d=DRAWN.find(([n])=>n===v); if(d){ BD.cur=null; lsSet('lindens-board',''); BD.mode=null; BD.msg=''; applyPicks(Object.assign({},d[1]),true,d[2]?readFit(d[2]):undefined); bdBar(); } },true);
   $('bdbar').addEventListener('click',async ev=>{
+    const kb=ev.target.closest('[data-bdk]');
+    if(kb){ const inp=$(kb.dataset.bdk); if(!inp) return; const v=prompt(kb.dataset.bdl, inp.type==='password'?'':inp.value); if(v!=null){ inp.value=v.trim(); } return; }
     const vb=ev.target.closest('[data-bdv]');
     if(vb){ const q=BD.versions.find(x=>x.version===+vb.dataset.bdv); const p=readCode(q.structure), fi=readFit(q.fittings||''); if(p&&fi!==null){ BD.mode=null; BD.msg='Loaded v'+q.version+'. Save to make it the latest version.'; applyPicks(p,true,fi); bdBar(); } return; }
     const b=ev.target.closest('[data-bd]'); if(!b) return; const a=b.dataset.bd;
@@ -3654,7 +3727,7 @@ async function bdSave(asNew,force,o){ o=o||{};
   { const x=$('w3x'); if(x){ x.checked=SHOT.extra; x.addEventListener('change',()=>{ SHOT.extra=x.checked; try{ localStorage.setItem('lindens-snapx',x.checked?'1':'0'); }catch(e){} }); } }
   let p=null, fi;
   try{ const fs=JSON.parse(localStorage.getItem(FKEY)||'[]'); if(Array.isArray(fs)) ITEMS=mergeScreens(fs.filter(it=>it&&CAT[it.t])); const ps=JSON.parse(localStorage.getItem('lindens-paint-v1')||'[]'); if(Array.isArray(ps)) PAINT=ps.filter(q=>q&&/^#[0-9A-F]{6}$/i.test(q.col));
-    const fn=JSON.parse(localStorage.getItem('lindens-fin-v1')||'[]'); if(Array.isArray(fn)) FIN=fn.filter(q=>q&&['floor','wall','ext','door','stair'].includes(q.k));
+    const fn=JSON.parse(localStorage.getItem('lindens-fin-v1')||'[]'); if(Array.isArray(fn)) FIN=fn.filter(q=>q&&['floor','wall','ext','door','stair','fire'].includes(q.k));
     const dw=JSON.parse(localStorage.getItem('lindens-dw-v1')||'[]'); if(Array.isArray(dw)) DWO=dw.filter(q=>q&&typeof q.x==='number'&&dwUsed(q)); }catch(e){}
   try{ if(location.hash.length>1){ const [sc,fc]=decodeURIComponent(location.hash.slice(1)).split('~'); p=readCode(sc); if(p&&fc!=null){ fi=readFit(fc)||undefined; } } }catch(e){}
   if(!p){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&typeof s==='object') splitM(s); if(s&&typeof s==='object'&&exists(s)) p=s; }catch(e){} }

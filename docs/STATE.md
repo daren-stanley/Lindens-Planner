@@ -1,26 +1,22 @@
 # Lindens Planner — state
 
-_Last updated: 29 Nov 2026 · app version v75_
+_Last updated: 1 Dec 2026 · app version v76_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v75** (29 Nov): new fitting **Corner walk-in larder** (CAT key `larder`, appended last, Kitchen group, 114 × 114 × 197 cm, from Daren's DIY-kitchens WIL2-1 screenshot). Pentagon footprint: back on the top edge, side on the left edge, 60 cm returns, two doors on the 45° cut corner (assumed diagonal doors — check against the real unit). 2D `itemBody` case `larder`, 3D `fitParts` `larder` (polys), DEFCOL like `tall`, in `BODYK` for finishes. Not resizable. Tested headless (fit code round-trip, plan, 3D).
-- v74 (29 Nov): **VR wrist menu in tabs** + **live sun "Now"**.
-  - Tab row on every page (`XR_TABS`; `XR.page` home/sun/velux/fin/save/eye, `boards` is a sub-page of Home). `xrMenuDraw` draws the panel background only as tall as the content (`XR.ch`; ray hits below it are ignored).
-  - **Home**: Ground/First/Loft (current floor lit, `xrFloorNow`), Fittings on/off (`W3.fit`, syncs the page button), 📷 Photo (kept here — not in Daren's list), current board, Load board…, Exit VR, controls hint.
-  - **Sun**: as before + **Now** (`sunNow()`: today's date + UK clock time from UTC with sunPos's BST rule, `S.live`); a 20 s interval keeps it live; any manual time/date change clears live. Desktop sun panel got the same Now button; `#w3st` shows "· 29 Nov · live".
-  - **Velux**: zone toggles + Daylight map. **Eye**: Standing/Seated, height, −10/Reset/+10.
-  - **Finish**: entering the tab turns finishes mode on (`XR.finOwn`, off again on leaving/exit). Right-controller trigger anywhere off the menu raycasts the scene (`finHit(ray)`, split out of `finTap`; ray drawn 6 m). Panel: target title, materials (3 per row), Material's own + 20 swatches, Same on all… (`finInfo`), Back to default, Done. Highlight meshes not frustum-culled in VR. No worktop/body switch or leaf-style row in VR (tap picks the part hit).
-  - **Save**: board name/version, Saved / Unsaved, Save (overwrite) and Save as new (auto-named "<board> · VR 29 Nov 16:05", `xrNewName`; `bdSave(asNew,force,{name})`). Conflict → Overwrite / Save as new / Load theirs. Needs the passcode already remembered in that browser (no keyboard in VR) — otherwise says to save once from the board bar outside VR.
-  - Tested headless (IWER Quest 3, mocked Supabase): every tab drawn, Now/live, fittings toggle, controller-ray wall pick → material + colour change rebuilds in VR, Save as new, eye ±, exit. **Not yet tried on the Quest.**
-- v73 (29 Nov): **VR board switcher.** Wrist menu: `Boards…` (beside Exit VR) opens a page listing Original house + every shared board (9 per page, Prev / Back / Next, refreshes the list from Supabase on open; warns in red when the current design has unsaved changes). Picking one runs `bdLoad` (or the Original-house path) with `W3.keepView`, the model rebuilds around the rig, so you stay at the same spot, facing and floor. After a rebuild in VR: `xrCull(false)` + `xrShadow(2048)`. Switches the 3D source to Your current design if a pasted link was showing. Tested headless (menu drawn, board load rebuilds, position kept); **not yet tried on the Quest**.
-- v72 (29 Nov): **flicker fix** (Daren: Velux panes and stair/wall junctions flickering). Cause: every material is DoubleSide, so faces touching back to back (tread/stringer ends against walls, Velux glass ends against the roof reveal, R11 kerb inside the deck) z-fought, and outlines fought their own faces. `w3Build`: buckets carry `po` (1 = wall/slab/roof source, 2 = everything else); materials get polygonOffset (walls/roof 1/1, others 2/6, glass 4/16) so lines always win and walls/roofs win ties. R11 kerbs now sit on the deck, glass inset 0.5 cm under the kerb top. Not seen headless (swiftshader shows no fight) — **Daren to confirm on the phone/Quest**. If any remains: cull touching faces in `w3Build` instead.
-- v71 (29 Nov): R8/R11 extension panes now **180 × 50 cm** (long edge along the rear wall, top edge 12 cm from the house), spaced evenly across the 6.48 m inside width (centres x 212 / 488, ~96 cm gaps). R7/R9/R10 unchanged.
-- v70 (29 Nov): **R8 Velux turned + new R11 flat roof.**
-  - R8: the two extension Velux panes (98 × 78 cm then; 180 × 50 from v71) now lie long edge along the rear wall, top edge 12 cm from the house wall (were long edge down the slope, mid-roof). `extTop(c)`; R7/R9/R10 unchanged.
-  - **R11** (appended) = R8 with a flat roof: deck top `EXT_FLAT` 262 cm, two flat rooflights in the same spots on 15 cm kerbs (glass on top, zone `e`), master full-height sill raise 13 cm (was 41 over the lean-to). `extFlat(c)`; R11 added to rules, kitchen options, costs (4.2), notes.
-  - Plaster skin on the house wall above the goalpost inside the extension (it rendered as brick, all R7–R11).
-  - Tested headless: 4 boards × R7–R11 build (no errors/NaN), outside + inside views of R8/R11.
+- Latest release **v76** (1 Dec), from Daren's first Quest test of v74/v75:
+  - **Quest keyboard**: in the Quest Browser the board bar's passcode/name boxes opened the keyboard but typed nothing (couldn't reproduce in Chrome; nothing re-renders the bar). Fallback: a ⌨ button beside Board name / Your name / Family passcode (`data-bdk`) opens a `prompt()` box and fills the field. Once a save succeeds the passcode is remembered, so VR Save works.
+  - **Scale**: checked headless — rig ×100, eye separation 6.3 cm in model units, eyes at 1.60 m: the model is 1:1. The Room anchor shows model vs real wall length as a check.
+  - **Passthrough**: VR now starts as `immersive-ar` when offered (`XR.ar` from `isSessionSupported`), else `immersive-vr`; renderer has `alpha:true`. **B** (right) = `xrPass()`: hides every scene child except the rig, background null, clear alpha 0 → real room; B again restores. (B no longer = previous floor; A cycles floors.)
+  - **Room anchor** (new wrist tab **Room**, tabs now 7 at font 15): Start → ray-pick a model corner + a second spot along a wall (orange markers), then touch the real corner and the real second spot with the right controller front (`rc.c.position`, room metres) → `xrAncStep` sets rig yaw/position (scale kept). Anchored: stick walk, snap turn and wall push-back off; `xrOff` uses the real floor; `xrFloor` changes floor only (same spot). Shows "Model x m · your room y m". Cleared on exit (session origin changes each time).
+  - **Fireplace finish**: the fire's stone parts (plinth + pier above for FP2–FP5, the FP1 hearth box) are now a finish target `{k:'fire'}` (wall materials, "Fireplace · plinth and chimney pier"); fin code kind 3 with f 2; `FIREF` in `w3Build`.
+  - **Site boundary + fences**: `SITE_BND` (5 corners, model metres) scaled off MB's site plan screenshot (11.2 px/m, house centre + `SITE.bx` bearing); the Jordans side moved 0.6 m out to run along the garage's outer wall. `w3Site()` (called after the ground plane): red ground line all round + 1.8 m boarded fence with posts (`SITE_FENCE`) on all sides except the road front and the Jordans side from the road to the back of the garage. 3 InstancedMeshes (3 draw calls), no collision.
+  - Tested headless (IWER Quest 3, forced runtime): AR session, B passthrough on/off, anchor maths (3.00 vs 2.90 m), floor change anchored, exit; fire finish pick + fin-code round trip; prompt fallback. **Not yet tried on the Quest.**
+- v75 (29 Nov): fitting **Corner walk-in larder** (`larder`, 114 × 114 × 197 cm, pentagon, doors on the cut corner — check against the real unit).
+- v74 (29 Nov): VR wrist menu in tabs (`XR_TABS`, `XR.page`), live sun "Now", VR Finish tab (controller ray `finHit`), VR Save tab (needs the passcode remembered).
+- v73: VR board switcher (Boards… page, `bdLoad` with `W3.keepView`).
+- v72: flicker fix (polygonOffset per role in `w3Build`).
+- v70–v71: R8 Velux turned + R11 flat roof (`EXT_FLAT`), panes 180 × 50 cm.
 - v69 (29 Nov): **VR fixes after Daren's first Quest 3S test.**
   - Cause of the missing wrist menu and walls/fittings vanishing up close: three r149 `setProjectionFromUnion` uses the eye distance in world units, so with the rig scaled ×100 the culling frustum's near plane sat ~2.5 m out and anything wholly inside it was frustum-culled (confirmed headless: menu outside the union frustum). Fix: `xrCull(false)` on entry (and after `w3Build` in VR), `xrCull(true)` on exit; menu/rays/controller boxes never culled.
   - Real (room-scale) walking can no longer put the head through walls: `XR.lh` = last clear head spot; if the head moves into `w3Blocked`, the rig shifts back (one axis first, so you slide along walls). `XR.placed` skips it after teleports/turns.
@@ -55,8 +51,8 @@ _Last updated: 29 Nov 2026 · app version v75_
 | 1100 | `CAT` fittings catalogue, `DEFCOL`; page 2, fit code (`fitCode`/`readFit` ~1320), state, `render`, `setPage` ~1780 |
 | 1945 | `W3` state, `MCOL`, `MATS` ~1956; `FCOL` + `fitParts` ~1981 |
 | 2066 | `gen3d` (walls + skirting, trim, slabs, room floors, Velux roofs, stairs, wardrobes, fx, placed fittings `emit`, roof/dormers) |
-| ~2410 | sun simulator; daylight map; `w3VxUI` |
-| ~2555 | VR (`XR`, `xrInit`, `xrFrame`, wrist menu) |
+| ~2630 | site boundary (`SITE_BND`, `w3Site`); sun simulator; daylight map; `w3VxUI` |
+| ~2810 | VR (`XR`, `xrInit`, `xrPass`, `xrAncStep`, `xrFrame`, wrist menu) |
 | 2680 | snapshot (`SHOT`, `SNAPQ` shaders, `w3Snap`, strip) |
 | 2771 | `w3Tex` textures (v62 lazy library) |
 | 2858 | finishes (`FINC`, `finTap`, `finSetOn`, `finHL`, `finPanel`) |
@@ -68,8 +64,9 @@ _Last updated: 29 Nov 2026 · app version v75_
 - Budgets: Quest 3S browser ~150–200 draw calls, ~300k triangles at 72 Hz (shadows count twice). v61 is ~20k tris, ~130 meshes; if VR stutters, first merge colours per material (fewer buckets) or drop outlines in VR.
 
 ## VR — still to do
-- Daren to try v74 on the Quest: tabs readable/reachable, Finish tab pointing (ray length, picking far walls), Save from VR (passcode must be remembered on the Quest browser first), Sun → Now.
-- Daren to retest v69 on the Quest: wrist menu on the left controller (Y toggles), Exit VR, Standing/Seated heights and the eye-height readout, walking into walls.
+- Daren to try v76 on the Quest: ⌨ passcode box, B passthrough (does the Quest Browser give immersive-ar?), Room anchor in a real room (model vs real length — is the house still "small"?), fireplace colours, fence/boundary.
+- If the house still feels small with matching lengths: perception (FOV/empty rooms); otherwise look for a units bug. Possible extra: persist the anchor with WebXR anchors (`anchors` feature) so it survives a new session.
+- Daren to try v74 on the Quest: tabs readable/reachable, Finish tab pointing (ray length, picking far walls), Save from VR, Sun → Now.
 - First real-headset test (v57, partly done 29 Nov): menu position/tilt on the wrist (`XR.menu` position 0,0.1,-0.02, rotation.x −0.55), walk speed, comfort on stairs, frame rate with sun shadows (drop to 1024 / `PCFShadowMap` if it stutters).
 - Maybe later: teleport, controller models, passthrough tabletop model.
 
