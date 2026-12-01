@@ -1,16 +1,17 @@
 # Lindens Planner — state
 
-_Last updated: 1 Dec 2026 · app version v76_
+_Last updated: 1 Dec 2026 · app version v77_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v76** (1 Dec), from Daren's first Quest test of v74/v75:
+- Latest release **v77** (1 Dec): boundary fence lowered to 1.2 m (boards 110 cm on a 10 cm gap, posts 125 cm).
+- v76 (1 Dec), from Daren's first Quest test of v74/v75:
   - **Quest keyboard**: in the Quest Browser the board bar's passcode/name boxes opened the keyboard but typed nothing (couldn't reproduce in Chrome; nothing re-renders the bar). Fallback: a ⌨ button beside Board name / Your name / Family passcode (`data-bdk`) opens a `prompt()` box and fills the field. Once a save succeeds the passcode is remembered, so VR Save works.
   - **Scale**: checked headless — rig ×100, eye separation 6.3 cm in model units, eyes at 1.60 m: the model is 1:1. The Room anchor shows model vs real wall length as a check.
   - **Passthrough**: VR now starts as `immersive-ar` when offered (`XR.ar` from `isSessionSupported`), else `immersive-vr`; renderer has `alpha:true`. **B** (right) = `xrPass()`: hides every scene child except the rig, background null, clear alpha 0 → real room; B again restores. (B no longer = previous floor; A cycles floors.)
   - **Room anchor** (new wrist tab **Room**, tabs now 7 at font 15): Start → ray-pick a model corner + a second spot along a wall (orange markers), then touch the real corner and the real second spot with the right controller front (`rc.c.position`, room metres) → `xrAncStep` sets rig yaw/position (scale kept). Anchored: stick walk, snap turn and wall push-back off; `xrOff` uses the real floor; `xrFloor` changes floor only (same spot). Shows "Model x m · your room y m". Cleared on exit (session origin changes each time).
   - **Fireplace finish**: the fire's stone parts (plinth + pier above for FP2–FP5, the FP1 hearth box) are now a finish target `{k:'fire'}` (wall materials, "Fireplace · plinth and chimney pier"); fin code kind 3 with f 2; `FIREF` in `w3Build`.
-  - **Site boundary + fences**: `SITE_BND` (5 corners, model metres) scaled off MB's site plan screenshot (11.2 px/m, house centre + `SITE.bx` bearing); the Jordans side moved 0.6 m out to run along the garage's outer wall. `w3Site()` (called after the ground plane): red ground line all round + 1.8 m boarded fence with posts (`SITE_FENCE`) on all sides except the road front and the Jordans side from the road to the back of the garage. 3 InstancedMeshes (3 draw calls), no collision.
+  - **Site boundary + fences**: `SITE_BND` (5 corners, model metres) scaled off MB's site plan screenshot (11.2 px/m, house centre + `SITE.bx` bearing); the Jordans side moved 0.6 m out to run along the garage's outer wall. `w3Site()` (called after the ground plane): red ground line all round + boarded fence (1.8 m in v76, 1.2 m from v77) with posts (`SITE_FENCE`) on all sides except the road front and the Jordans side from the road to the back of the garage. 3 InstancedMeshes (3 draw calls), no collision.
   - Tested headless (IWER Quest 3, forced runtime): AR session, B passthrough on/off, anchor maths (3.00 vs 2.90 m), floor change anchored, exit; fire finish pick + fin-code round trip; prompt fallback. **Not yet tried on the Quest.**
 - v75 (29 Nov): fitting **Corner walk-in larder** (`larder`, 114 × 114 × 197 cm, pentagon, doors on the cut corner — check against the real unit).
 - v74 (29 Nov): VR wrist menu in tabs (`XR_TABS`, `XR.page`), live sun "Now", VR Finish tab (controller ray `finHit`), VR Save tab (needs the passcode remembered).

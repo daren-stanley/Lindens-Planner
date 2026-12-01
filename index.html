@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v76 · 1 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v77 · 1 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v76';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v77';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2641,7 +2641,7 @@ const SUN_ENV={
 };
 /* v76 plot boundary, scaled off MB Architecture's site plan (Oct 2026, 11.2 px/m on Daren's screenshot), model metres.
    Order: rear corner by White Gables/Beeches, NW side corner, driveway corner, road corner by Jordans, rear corner by Jordans.
-   The Jordans side is moved 0.6 m out so it runs along the garage's outer wall (as the survey has it). Fences (1.8 m timber boarded) on
+   The Jordans side is moved 0.6 m out so it runs along the garage's outer wall (as the survey has it). Fences (1.2 m timber boarded, v77) on
    every side except the road front and the Jordans side from the road to the back of the garage (the garage wall is the boundary there). */
 const SITE_BND=[[7.72,-26.06],[13.64,6.28],[11.32,15.52],[-3.95,14.32],[-6.05,-25.3]];
 const SITE_FENCE=[[[-6.05,-25.3],[7.72,-26.06]],[[7.72,-26.06],[13.64,6.28]],[[13.64,6.28],[11.32,15.52]],[[-4.67,0.78],[-6.05,-25.3]]];
@@ -2655,9 +2655,9 @@ function w3Site(T,sc){ const g=new T.Group(), Z=-16, o=new T.Object3D();
   /* fence: boards between posts about every 1.8 m */
   let np=0; SITE_FENCE.forEach(([a,b])=>{ np+=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.8)+1; });
   inst(box,0x8A6A4A,SITE_FENCE.length*40,put=>SITE_FENCE.forEach(([a,b])=>seg(a,b,(x,z,ux,uz,L)=>{ const n=Math.ceil(L/180), d=L/n;
-    for(let k=0;k<n;k++){ const c=(k+0.5)*d; put(x+ux*c,Z+10,z+uz*c,-Math.atan2(uz,ux),d-10,170,2.5); } })));
+    for(let k=0;k<n;k++){ const c=(k+0.5)*d; put(x+ux*c,Z+10,z+uz*c,-Math.atan2(uz,ux),d-10,110,2.5); } })));
   inst(box,0x6B5038,np,put=>SITE_FENCE.forEach(([a,b])=>seg(a,b,(x,z,ux,uz,L)=>{ const n=Math.ceil(L/180), d=L/n;
-    for(let k=0;k<=n;k++) put(x+ux*k*d,Z,z+uz*k*d,-Math.atan2(uz,ux),10,185,10); })));
+    for(let k=0;k<=n;k++) put(x+ux*k*d,Z,z+uz*k*d,-Math.atan2(uz,ux),10,125,10); })));
   sc.add(g); W3.site=g; }
 function sunPos(doy,min){
   const R=Math.PI/180, bst=(doy>=86&&doy<=299)?1:0, utc=min/60-bst;
