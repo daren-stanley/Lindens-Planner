@@ -194,9 +194,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v77 · 1 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v78 · 1 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v77';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v78';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2884,7 +2884,7 @@ function xrMenuDraw(){
   const zn={p:'Porch',e:'Extension',r:'Roof rooms',d:'Front dormer'}, zs=['p','e','r','d'].filter(z=>W3.vxn[z]);
   const fs=FIN_UI.sel, fc=fs?finCur(fs):{};
   const key=[XR.page,S.on,S.doy,S.min,S.trees,S.live,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,W3.fit,xrFloorNow(),XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id,XR.bpage,
-    BD.list.length,BD.ok,XR.pt,XR.msg,XR.al&&XR.al.step,!!XR.anc,BD.cur&&BD.cur.id,BD.cur&&BD.cur.version,BD.msg,BD.busy,BD.mode,W3.key,FIN_UI.msg,fs&&fs.k,fc.m,fc.col].join('|'); if(key===XR.last) return; XR.last=key;
+    BD.list.length,BD.ok,XR.pt,XR.msg,XR.al&&XR.al.step,XR.al&&XR.al.live,!!XR.anc,BD.cur&&BD.cur.id,BD.cur&&BD.cur.version,BD.msg,BD.busy,BD.mode,W3.key,FIN_UI.msg,fs&&fs.k,fc.m,fc.col].join('|'); if(key===XR.last) return; XR.last=key;
   const c=XR.cv.getContext('2d'), W=512; c.clearRect(0,0,W,XR_MH);
   const B=[]; let y=18;
   const txt=(s,yy,sz,bold,col)=>{ c.fillStyle=col||'#3D3A35'; c.font=(bold?'700 ':'500 ')+sz+'px system-ui,sans-serif'; c.textAlign='left'; c.fillText(s,24,yy); };
@@ -2941,7 +2941,10 @@ function xrMenuDraw(){
       row([{id:'aredo',t:'Do it again'},{id:'aclear',t:'Clear anchor'}],56); }
     else if(A){ const st=['Point at a corner of the model (where the walls meet the floor) and pull the trigger.','Point at a second spot along one of those walls – the next corner is best – and pull the trigger.',
         'Now in your real room: touch the front of the right controller to the matching corner, at floor level, and pull the trigger. B shows the real room.','Touch the second spot along the same real wall and pull the trigger.'];
-      txt('Step '+(A.step+1)+' of 4',y+24,22,1); y+=36; wrap(st[A.step],20); row([{id:'aclear',t:'Cancel'}],52); }
+      txt('Step '+(A.step+1)+' of 4',y+24,22,1); y+=36; wrap(st[A.step],20);
+      if(A.step>=2&&A.mA&&A.mB) wrap('Model spots: '+(Math.hypot(A.mB.x-A.mA.x,A.mB.z-A.mA.z)/100).toFixed(2)+' m apart',19,grey);
+      if(A.step===3&&A.live!=null) txt('Controller to first spot: '+(A.live/100).toFixed(2)+' m',y+24,22,1),y+=36;
+      row([{id:'aclear',t:'Cancel'}],52); }
     else { wrap('Line a corner of your real room up with a corner in the model, so walking for real matches the house.',20,grey); row([{id:'astart',t:'Start'}],56); }
     if(XR.msg) wrap(XR.msg,19,red);
     wrap(XR.pt?'Real room showing – press B to bring the model back.':'B (right controller): show the real room / the model.',18,grey); }
@@ -3047,7 +3050,9 @@ function xrAncStep(ray,rc){ const A=XR.al; if(!A) return;
   const p=rc.c.position.clone();   /* front of the right controller, in room metres (rig space) */
   if(A.step===2){ A.rA=p; A.step=3; XR.msg=''; return; }
   A.rB=p; const dm=Math.hypot(A.mB.x-A.mA.x,A.mB.z-A.mA.z), dr=100*Math.hypot(A.rB.x-A.rA.x,A.rB.z-A.rA.z);
-  if(dm<30||dr<30){ XR.msg='The two spots must be at least 30 cm apart. Start again.'; xrAncClear(); return; }
+  /* v78: say which pair was too close (model or room) and by how much; a short room pair keeps the model spots and asks for the touches again */
+  if(dm<30){ XR.msg='The two model spots were only '+Math.round(dm)+' cm apart (need 30 cm+). Start again.'; xrAncClear(); return; }
+  if(dr<30){ A.step=2; A.rA=A.rB=null; A.live=null; XR.msg='Your two touches were only '+Math.round(dr)+' cm apart (need 30 cm+) – the controller may have lost tracking. Touch the first corner again.'; return; }
   const phi=Math.atan2(A.rB.z-A.rA.z,A.rB.x-A.rA.x)-Math.atan2(A.mB.z-A.mA.z,A.mB.x-A.mA.x), R=W3.rig, c=Math.cos(phi), s=Math.sin(phi);
   R.rotation.y=phi; R.position.x=A.mA.x-(c*100*A.rA.x+s*100*A.rA.z); R.position.z=A.mA.z-(-s*100*A.rA.x+c*100*A.rA.z);
   XR.anc={dm,dr}; XR.al=null; XR.placed=true; xrOff(); R.updateMatrixWorld(true); XR.msg=''; }
@@ -3088,7 +3093,8 @@ function xrFrame(dt){
       rc.c.userData.ray.scale.z=I.distance/100; } else { rc.c.userData.ray.scale.z=finRay?6:1.5; if(finRay) sray=new T.Raycaster(o,d,0,3000); } }
   XR.hover=hit; const trig=edge('right',0);
   if(hit&&(trig||(hit.slider&&held('right',0)))) xrPress(hit,hit.u);
-  else if(trig&&!onMenu&&XR.page==='room'&&XR.al&&rc){ xrAncStep(sray||new T.Raycaster(new T.Vector3().setFromMatrixPosition(rc.c.matrixWorld),new T.Vector3(0,0,-1).transformDirection(rc.c.matrixWorld),0,3000),rc); XR.last=''; }
+  if(XR.al&&XR.al.step===3&&XR.al.rA&&rc){ const p=rc.c.position, q=XR.al.rA; XR.al.live=5*Math.round(20*Math.hypot(p.x-q.x,p.z-q.z)); }   /* live check, 5 cm steps */
+  if(trig&&!onMenu&&XR.page==='room'&&XR.al&&rc){ xrAncStep(sray||new T.Raycaster(new T.Vector3().setFromMatrixPosition(rc.c.matrixWorld),new T.Vector3(0,0,-1).transformDirection(rc.c.matrixWorld),0,3000),rc); XR.last=''; }
   else if(trig&&sray&&!onMenu){ finHit(sray); XR.last=''; }   /* v74: Finish tab - pick a surface with the right controller */
   if(menuOn) xrMenuDraw();
   W3.pos.x=h.p.x; W3.pos.y=h.p.z; W3.pos.z=h.p.y; W3.yaw=h.yaw;

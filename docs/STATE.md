@@ -1,10 +1,11 @@
 # Lindens Planner — state
 
-_Last updated: 1 Dec 2026 · app version v77_
+_Last updated: 1 Dec 2026 · app version v78_
 
 ## Current state
 - Single-file app: `index.html` (~3,290 lines). Plus `.nojekyll`. No build step.
-- Latest release **v77** (1 Dec): boundary fence lowered to 1.2 m (boards 110 cm on a 10 cm gap, posts 125 cm).
+- Latest release **v78** (1 Dec): Room anchor diagnostics. Daren got "spots must be 30 cm apart" with spots >1 m apart on the Quest; cause not found by reading the code (three r149 decomposes the controller matrix, units look right). Now: the error says which pair failed and by how much (model vs room); a short room pair keeps the model spots and goes back to step 3; steps 3–4 show the model distance, step 4 a live "controller to first spot" readout (5 cm steps, `XR.al.live`, in the menu key).
+- v77 (1 Dec): boundary fence lowered to 1.2 m (boards 110 cm on a 10 cm gap, posts 125 cm).
 - v76 (1 Dec), from Daren's first Quest test of v74/v75:
   - **Quest keyboard**: in the Quest Browser the board bar's passcode/name boxes opened the keyboard but typed nothing (couldn't reproduce in Chrome; nothing re-renders the bar). Fallback: a ⌨ button beside Board name / Your name / Family passcode (`data-bdk`) opens a `prompt()` box and fills the field. Once a save succeeds the passcode is remembered, so VR Save works.
   - **Scale**: checked headless — rig ×100, eye separation 6.3 cm in model units, eyes at 1.60 m: the model is 1:1. The Room anchor shows model vs real wall length as a check.
@@ -65,6 +66,7 @@ _Last updated: 1 Dec 2026 · app version v77_
 - Budgets: Quest 3S browser ~150–200 draw calls, ~300k triangles at 72 Hz (shadows count twice). v61 is ~20k tris, ~130 meshes; if VR stutters, first merge colours per material (fewer buckets) or drop outlines in VR.
 
 ## VR — still to do
+- Daren to retry the Room anchor on v78 and report the numbers: which pair is short, and does the live readout grow as he walks to the second spot? If it stays ~0, the controller position isn't updating (tracking at floor level / rc.c); if the model pair is short, the ray is hitting something near the first spot.
 - Daren to try v76 on the Quest: ⌨ passcode box, B passthrough (does the Quest Browser give immersive-ar?), Room anchor in a real room (model vs real length — is the house still "small"?), fireplace colours, fence/boundary.
 - If the house still feels small with matching lengths: perception (FOV/empty rooms); otherwise look for a units bug. Possible extra: persist the anchor with WebXR anchors (`anchors` feature) so it survives a new session.
 - Daren to try v74 on the Quest: tabs readable/reachable, Finish tab pointing (ray length, picking far walls), Save from VR, Sun → Now.
