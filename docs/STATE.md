@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 2 Dec 2026 · app version v80_
+_Last updated: 2 Dec 2026 · app version v81_
 
 ## Current state
+- v81 (2 Dec): VR lighting fix. Lamps glowed everywhere because light range is compared in view space (metres, rig x100); `w3LightsPool` now divides it by the rig scale, uses 3 real lights in VR and hides unused ones (jerky menu: suspected frame rate, not measured). VR snapshots restore full range. **Daren to test on the Quest: glow gone? menu smooth with lights on and off?** If still jerky: lower framebuffer scale / VR shadows, then baked lighting.
 - Single-file app: `index.html` (~3,930 lines). Plus `.nojekyll`. No build step.
 - Latest release **v80** (2 Dec): **MB Board 3** from MB's revised drawings (GF/FF/loft "Proposed", 2 Dec). Shared Supabase board `MB Board 3` (id c9550b31…, v1, author Daren): `LND-76D53D16158E53A4-0000000`, fit code holds only door/window types (sliders on the 3.45 m and living 2.0 m openings, double doors on the garage and hall, bifold coat store). No furniture (Daren adds it), FP/PL left unpicked (no pillar drawn).
   - New options (appended): **S7** (S5 moved ~33 cm west: 9 W + 2 winders + 1 N, 13 risers; new 0.85 m landing window, old ones blocked), **H5** (1.45 m double fire doors x 559–705; living side door closed via `livDoor(c)`), **W12** (utility + L-shaped WC under the winders + 0.65 m coat store; S7⇔W12 rule), **P5** (3.0 × 2.0 m porch, window + door, open to hall), **R12** (flat roof, one 1.6 × 1.0 m rooflight, 1.85 m window + 3.45 m sliders, 2 m full-height picture window in the east end, living rear = 2.0 m slider), **F3** (F1 + full-height sandblasted glazing each side of the chimney; uses F1 living layouts), **E14** (E13 with a 2.35 m window), **B4** (2.2 × 2.4 m bathroom, west window blocked; B1 not with S7), **L7** (loft stair over S7 with winders; 3.3 m front dormer `DORM.wx` window 1.8 m), **LO13** (roof space, no rooms, no rear dormer `DSP [0,0]`; L7⇔LO13).

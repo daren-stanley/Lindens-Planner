@@ -197,9 +197,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v80 · 2 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v81 · 2 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v80';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v81';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2279,7 +2279,10 @@ function w3LightsPool(force){
   else { const v=w3LightsPool.v||(w3LightsPool.v=new THREE.Vector3()); W3.camera.getWorldPosition(v); cx=v.x; cy=v.y; cz=v.z; }   /* three: x, up, plan y */
   const on=[]; if(L.on) L.em.forEach(e=>{ if(L.circ[e.c]){ const dx=e.x-cx, dy=e.y-cz, dz=e.z-cy; e.d=dx*dx+dy*dy+2*dz*dz; on.push(e); } });
   on.sort((a,b)=>a.d-b.d);
-  L.pool.forEach((pl,i)=>{ const e=on[i]; if(!e){ pl.intensity=0; return; } pl.position.set(e.x,e.z,e.y); pl.intensity=e.I; pl.distance=e.R; });
+  /* v81: three.js measures lamp range in view space, which in VR is metres (rig x100), so the range is divided by the rig scale.
+     In VR only 3 real lights, and unused ones are hidden so they cost nothing. */
+  const k=XR.on?W3.rig.scale.x:1, n=XR.on?3:L.pool.length;
+  L.pool.forEach((pl,i)=>{ const e=i<n?on[i]:null; pl.visible=!!e; if(!e){ pl.intensity=0; return; } pl.position.set(e.x,e.z,e.y); pl.intensity=e.I; pl.userData.R=e.R; pl.distance=e.R/k; });
 }
 function w3LightsUI(){
   const L=W3.lights, b=document.querySelector('[data-w3a="lights"]'); if(b) b.setAttribute('aria-pressed',L.on);
@@ -3072,10 +3075,10 @@ async function xrEnter(){
 }
 function xrStart(){ XR.on=true; XR.page='home'; XR.pt=false; XR.al=null; XR.anc=null; XR.calib=36; XR.lh=null; xrCull(false); XR.start={x:W3.pos.x,y:W3.pos.y,yaw:W3.yaw}; const cam=W3.camera; cam.near=0.05; cam.far=250;   /* session space is metres; the rig scales x100 */
   if(W3.mode!=='walk') w3Mode('walk'); W3.rig.scale.setScalar(100); XR.show=true; XR.last='';
-  xrShadow(2048); W3.rig.rotation.y=-W3.yaw; W3.rig.position.set(W3.pos.x,W3.feet,W3.pos.y); }
+  xrShadow(2048); W3.rig.rotation.y=-W3.yaw; W3.rig.position.set(W3.pos.x,W3.feet,W3.pos.y); w3LightsPool(true); }
 function xrEnd(){ if(XR.pt) xrPass(false); xrAncClear(); XR.on=false; xrCull(true); if(XR.finOwn){ finToggle(false); XR.finOwn=false; } const cam=W3.camera, R=W3.rig;
   R.scale.setScalar(1); R.position.set(0,0,0); R.rotation.set(0,0,0); cam.near=5; cam.far=20000; cam.scale.set(1,1,1); cam.updateProjectionMatrix();
-  XR.menu.visible=false; xrShadow(4096); w3Resize(); if(SHOT.vr){ $('w3msg').textContent=SHOT.vr+' VR photo'+(SHOT.vr>1?'s':'')+' ready below: tap Save all or Share.'; SHOT.vr=0; } }
+  XR.menu.visible=false; xrShadow(4096); w3Resize(); w3LightsPool(true); if(SHOT.vr){ $('w3msg').textContent=SHOT.vr+' VR photo'+(SHOT.vr>1?'s':'')+' ready below: tap Save all or Share.'; SHOT.vr=0; } }
 function xrShadow(n){ const sl=W3.sunL; if(!sl) return; n=Math.min(n,W3.renderer.capabilities.maxTextureSize||2048);
   if(sl.shadow.mapSize.x===n) return; sl.shadow.mapSize.set(n,n); if(sl.shadow.map){ sl.shadow.map.dispose(); sl.shadow.map=null; } }
 /* --- wrist menu --- */
@@ -3369,6 +3372,8 @@ function w3Snap(){ SHOT.want=false; const T=THREE, r=W3.renderer; if(!r||!W3.sce
     const prev=r.getRenderTarget(), xe=r.xr.enabled, hid=[], sc=W3.scene;
     const hide=n=>{ if(n&&n.visible){ n.visible=false; hid.push(n); } };
     XR.ctl.forEach(o=>[o.c,o.g].forEach(hide)); hide(W3.hl); r.xr.enabled=false;
+    /* v81: the photo camera is not rig-scaled, so give the lamps their full range (cm) for this frame */
+    if(XR.on) (W3.lights.pool||[]).forEach(pl=>{ const d=pl.distance; if(pl.userData.R){ pl.distance=pl.userData.R; tidy.push(()=>{ pl.distance=d; }); } });
     tidy.push(()=>{ r.setRenderTarget(prev); r.xr.enabled=xe; hid.forEach(n=>n.visible=true); });
     /* sharper sun shadows: bigger shadow map for this frame only */
     const sl=W3.sunL; if(sl&&sl.visible&&sl.castShadow){ const old=sl.shadow.mapSize.x, big=Math.min(8192,r.capabilities.maxTextureSize||4096);
