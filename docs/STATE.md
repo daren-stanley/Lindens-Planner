@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 2 Dec 2026 · app version v81_
+_Last updated: 3 Dec 2026 · app version v82_
 
 ## Current state
+- v82 (3 Dec): VR **stepped stick movement, on by default** (`xrStep`, 50 cm hop every 0.3 s, stick click = 1 m; instant height changes). Eye tab → Stick movement: Stepped/Smooth (localStorage `lindensMove`). Daren to try on the Quest, incl. stairs.
 - v81 (2 Dec): VR lighting fix. Lamps glowed everywhere because light range is compared in view space (metres, rig x100); `w3LightsPool` now divides it by the rig scale, uses 3 real lights in VR and hides unused ones (jerky menu: suspected frame rate, not measured). VR snapshots restore full range. **Daren to test on the Quest: glow gone? menu smooth with lights on and off?** If still jerky: lower framebuffer scale / VR shadows, then baked lighting.
 - Single-file app: `index.html` (~3,930 lines). Plus `.nojekyll`. No build step.
 - Latest release **v80** (2 Dec): **MB Board 3** from MB's revised drawings (GF/FF/loft "Proposed", 2 Dec). Shared Supabase board `MB Board 3` (id c9550b31…, v1, author Daren): `LND-76D53D16158E53A4-0000000`, fit code holds only door/window types (sliders on the 3.45 m and living 2.0 m openings, double doors on the garage and hall, bifold coat store). No furniture (Daren adds it), FP/PL left unpicked (no pillar drawn).

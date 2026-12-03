@@ -197,9 +197,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v81 · 2 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v82 · 3 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v81';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v82';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -3026,7 +3026,7 @@ function w3SunUI(){
    Velux zones, daylight map, floors and standing / seated; point with the right controller and pull the trigger (hold it on the time bar to drag). */
 const XR_MH=930;   /* wrist-menu canvas height (px, 512 wide) */
 const XR={page:'home',ch:XR_MH,finOwn:false,bpage:0,on:false,seated:false,off:0,base:0,adj:0,real:0,lh:null,placed:false,ctl:[],menu:null,cv:null,tex:null,btns:[],hover:null,show:true,prev:{},snapArm:{left:true,right:true},last:''};
-try{ XR.seated=localStorage.getItem('lindensSeated')==='1'; XR.adj=+localStorage.getItem('lindensEyeAdj')||0; }catch(e){}
+try{ XR.smooth=localStorage.getItem('lindensMove')==='smooth'; XR.seated=localStorage.getItem('lindensSeated')==='1'; XR.adj=+localStorage.getItem('lindensEyeAdj')||0; }catch(e){}
 /* v69: three r149 builds the culling frustum for the two eyes from the eye distance in WORLD units; with the rig scaled x100 that pushes its near plane
    ~2.5 m out, so anything wholly within ~2.5 m (wrist menu, controllers, a small wall-colour mesh) was culled. In VR nothing is frustum-culled. */
 function xrCull(on){ if(W3.scene) W3.scene.traverse(o=>{ if(o.isMesh||o.isLine||o.isPoints) o.frustumCulled=on; }); }
@@ -3109,7 +3109,7 @@ function xrMenuDraw(){
   const S=W3.sun, p=sunPos(S.doy,S.min), hm=String(Math.floor(S.min/60)).padStart(2,'0')+':'+String(S.min%60).padStart(2,'0');
   const zn={p:'Porch',e:'Extension',r:'Roof rooms',d:'Front dormer'}, zs=['p','e','r','d'].filter(z=>W3.vxn[z]);
   const fs=FIN_UI.sel, fc=fs?finCur(fs):{};
-  const key=[XR.page,S.on,S.doy,S.min,S.trees,S.live,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,W3.fit,W3.lights.on,W3.lights.circ.c,W3.lights.circ.p,W3.lights.circ.s,W3.lights.circ.l,xrFloorNow(),XR.seated,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id,XR.bpage,
+  const key=[XR.page,S.on,S.doy,S.min,S.trees,S.live,zs.map(z=>W3.vx[z]).join(),W3.dl&&W3.dl.on,W3.fit,W3.lights.on,W3.lights.circ.c,W3.lights.circ.p,W3.lights.circ.s,W3.lights.circ.l,xrFloorNow(),XR.seated,XR.smooth,Math.round(XR.real+XR.off),XR.adj,SHOT.vr,XR.hover&&XR.hover.id,XR.bpage,
     BD.list.length,BD.ok,XR.pt,XR.msg,XR.al&&XR.al.step,XR.al&&XR.al.live,!!XR.anc,BD.cur&&BD.cur.id,BD.cur&&BD.cur.version,BD.msg,BD.busy,BD.mode,W3.key,FIN_UI.msg,fs&&fs.k,fc.m,fc.col].join('|'); if(key===XR.last) return; XR.last=key;
   const c=XR.cv.getContext('2d'), W=512; c.clearRect(0,0,W,XR_MH);
   const B=[]; let y=18;
@@ -3179,7 +3179,10 @@ function xrMenuDraw(){
     row([{id:'stand',t:'Standing',on:!XR.seated},{id:'seat',t:'Seated',on:XR.seated}],56);
     txt(((XR.real+XR.off)/100).toFixed(2)+' m'+(XR.adj?' ('+(XR.adj>0?'+':'')+XR.adj+' cm)':''),y+28,28,1); y+=42;
     row([{id:'h-10',t:'−10 cm'},{id:'h0',t:'Reset'},{id:'h+10',t:'+10 cm'}],56);
-    wrap('Seated puts your eyes at 1.6 m. Standing uses your real height. Reset measures again.',19,grey); }
+    wrap('Seated puts your eyes at 1.6 m. Standing uses your real height. Reset measures again.',19,grey);
+    head('Stick movement');
+    row([{id:'mstep',t:'Stepped',on:!XR.smooth},{id:'msmooth',t:'Smooth',on:!!XR.smooth}],56);
+    wrap('Stepped moves in 50 cm hops (less nausea). Click the stick for 1 m hops.',19,grey); }
   else {   /* home */
     head('Go to');
     const fl=xrFloorNow(); row([['f0','Ground'],['f1','First'],['f2','Loft']].map(([id,t],i)=>({id,t,on:fl===i})),56);
@@ -3225,6 +3228,7 @@ function xrPress(b,u){ const S=W3.sun;
   if(b.slider){ S.live=false; S.min=Math.round((240+Math.max(0,Math.min(1,(u*512-b.x-8)/(b.w-16)))*1080)/5)*5; if(!S.on){ S.on=true; } w3SunUI(); return; }
   const id=b.id;
   if(id.startsWith('tab:')){ xrTab(id.slice(4)); XR.last=''; return; }
+  if(id==='mstep'||id==='msmooth'){ XR.smooth=id==='msmooth'; try{ localStorage.setItem('lindensMove',XR.smooth?'smooth':'step'); }catch(e){} XR.last=''; return; }
   if(id==='lights'){ w3LightsSet(!W3.lights.on); return; }
   if(id.startsWith('lc:')){ w3LightsCirc(id[3]); return; }
   if(id==='fit'){ W3.fit=!W3.fit; const fb=document.querySelector('[data-w3a="fit"]'); if(fb) fb.setAttribute('aria-pressed',W3.fit); w3Visibility(); XR.last=''; return; }
@@ -3286,6 +3290,19 @@ function xrAncStep(ray,rc){ const A=XR.al; if(!A) return;
   R.rotation.y=phi; R.position.x=A.mA.x-(c*100*A.rA.x+s*100*A.rA.z); R.position.z=A.mA.z-(-s*100*A.rA.x+c*100*A.rA.z);
   XR.anc={dm,dr}; XR.al=null; XR.placed=true; xrOff(); R.updateMatrixWorld(true); XR.msg=''; }
 /* --- per-frame VR controls --- */
+/* v82: stepped walking (default). A push of the left stick hops XR_HOP cm at once, repeating every XR_HOP_T s while held (stick clicked = double hop).
+   The hop is walked in 5 cm pieces, so walls still stop it and stairs are climbed; height changes are instant too. */
+const XR_HOP=50, XR_HOP_T=0.3;
+function xrStep(h,fx,fy,fwd,str,run,dt){
+  XR.hopT=Math.max(0,(XR.hopT||0)-dt);
+  const m=Math.hypot(fwd,str); if(m<0.3){ XR.hopT=0; return; }   /* stick let go: the next push steps at once */
+  if(m<0.5||XR.hopT>0||XR.anc) return;
+  XR.hopT=XR_HOP_T;
+  const R=W3.rig, ux=(fx*fwd-fy*str)/m, uy=(fy*fwd+fx*str)/m, n=(run?2:1)*XR_HOP/5;
+  for(let i=0;i<n;i++){ const x=h.p.x, y=h.p.z, dx=ux*5, dy=uy*5; let mx=0,my=0;
+    if(!w3Blocked(x+dx,y+dy,W3.feet)){ mx=dx; my=dy; } else if(!w3Blocked(x+dx,y,W3.feet)) mx=dx; else if(!w3Blocked(x,y+dy,W3.feet)) my=dy; else break;
+    R.position.x+=mx; R.position.z+=my; h.p.x+=mx; h.p.z+=my; W3.feet=Math.max(-1,w3Ground(h.p.x,h.p.z,W3.feet)); }
+}
 function xrFrame(dt){
   const T=THREE, R=W3.rig; if(XR.calib>0){ XR.calib--; if(!XR.calib){ xrSeatCal(); const s=XR.start; xrPlace(s.x,s.y,s.yaw); } return; }
   const pads={}; XR.ctl.forEach(q=>{ const s=q.c.userData.src; if(s&&s.gamepad) pads[s.handedness]={gp:s.gamepad,c:q.c}; });
@@ -3301,11 +3318,12 @@ function xrFrame(dt){
     h.p.x+=R.position.x-r0x; h.p.z+=R.position.z-r0z; }
   /* walk with the left stick, in the direction the head faces */
   const fx=Math.sin(h.yaw), fy=-Math.cos(h.yaw), fwd=-ax('left',1), str=ax('left',0);
-  if((fwd||str)&&!XR.anc){ const sp=(held('left',3)?2:1)*140*dt; const dx=(fx*fwd-fy*str)*sp, dy=(fy*fwd+fx*str)*sp, x=h.p.x, y=h.p.z;
+  if(!XR.smooth) xrStep(h,fx,fy,fwd,str,held('left',3),dt);
+  else if((fwd||str)&&!XR.anc){ const sp=(held('left',3)?2:1)*140*dt; const dx=(fx*fwd-fy*str)*sp, dy=(fy*fwd+fx*str)*sp, x=h.p.x, y=h.p.z;
     let mx=0,my=0; if(!w3Blocked(x+dx,y+dy,W3.feet)){ mx=dx; my=dy; } else if(!w3Blocked(x+dx,y,W3.feet)) mx=dx; else if(!w3Blocked(x,y+dy,W3.feet)) my=dy;
     R.position.x+=mx; R.position.z+=my; h.p.x+=mx; h.p.z+=my; }
   const g=w3Ground(h.p.x,h.p.z,W3.feet); if(g>W3.feet) W3.feet=g; else W3.feet=Math.max(g,W3.feet-500*dt);
-  R.position.y+=(W3.feet+XR.off-R.position.y)*Math.min(1,dt*12);
+  R.position.y+=(W3.feet+XR.off-R.position.y)*(XR.smooth?Math.min(1,dt*12):1);
   /* snap turn 30° on the right stick */
   const tx=XR.anc?0:ax('right',0); if(Math.abs(tx)>0.7&&XR.snapArm.right){ XR.snapArm.right=false; xrPlace(h.p.x,h.p.z,h.yaw+(tx>0?1:-1)*Math.PI/6); } else if(Math.abs(tx)<0.3) XR.snapArm.right=true;
   /* buttons: A next floor, B real room (passthrough) on/off, X sun, Y menu */
