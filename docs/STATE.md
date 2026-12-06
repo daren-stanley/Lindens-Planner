@@ -1,14 +1,15 @@
 # Lindens Planner — state
 
-_Last updated: 6 Dec 2026 · app version v85_
+_Last updated: 6 Dec 2026 · app version v86_
 
 ## Current state
+- v86 (6 Dec): **page 5 · Garden** (build steps 1–3 of `docs/GARDEN.md`). Site plan = `SITE_BND` lawn with 1 m grid, fences, survey trees inside the plot (dashed), north arrow, 5 m scale bar, house ground floor on top (`gardenSvg`, view box `GVB`). 71 garden items appended to `CAT` (group 'Garden', list groups `GSUBS`, 3D role in `GDEF[key].nm`: deck = walkable, rug/top = walk-through, item = solid). Items live on **f = 3** in the same fit code (saved with the board), y stored +3000, height `e` in 5 cm steps (flag `H`, up to 12.75 m). Bar: W/L/H number boxes (`data-gs`), trampoline On legs / Sunk (`it.sc`). Clashes (`gardenClashes`): outside the fence line, on the house (`gv(0,…)`), overlapping (surfaces `f` and overhead `t` — trees, pergolas, gazebo, parasol, washing line — never clash). 3D: `gardenParts` at `FB3[3]=-16`, layer gF; things on decking stand on it (`gardenLift`); lawn mesh got a polygon offset so flat items show. Tested headless: plan, clashes, code round-trip, page 2 unaffected, 3D build + screenshots. **Not seen on the phone/Quest yet.**
 - v85 (6 Dec): **walls under the main stair now rise to the tread underside** instead of being dropped (gen3d block after `run0`, 5 cm strips merged by height; door `e.hd` = custom door height, e.g. `Object.assign(D(…),{hd:160})`). Side effect on S5 boards with W4/W5/W11: the x 380 wall under the bottom flight now shows (closes the under-stair room). W13 keeps its store with S7 too (low 1.6 m cupboard door; store x 298–350 with S7, east wall x 350 under the flight).
 - v84 (6 Dec): **W13 also goes with S7** (rule now W12→S7, S7→W12 or W13); hall extended with `R(0,406,400,467,546,'ci')` up to the WC wall.
 - v83 (6 Dec): new WC/utility option **W13** (appended, from Daren's sketch on W10): one 2.6 × 2.4 m utility (corridor + old WC walls gone, both old windows kept: `WE` 202–286 and `WN` 60–160), entered by the old kitchen door; 1.0 × 1.4 m WC (x 298–396, y 400–536) built into the hall corner, door on its west wall near the kitchen wall; WC west wall x 288 (just clear of the utility window) runs down to the front wall, closing off a low store under the winders (door from the utility). Hall starts x 406 (H2 `ci`/`RS` too). Rules: as W10 (S4/S5, not H4) but A3 or A4. Tested headless: rules, plan, 3D build, code round-trip. Daren to move his hall wardrobe fitting east on page 2 and check W13 in 3D.
 - v82 (3 Dec): VR **stepped stick movement, on by default** (`xrStep`, 50 cm hop every 0.3 s, stick click = 1 m; instant height changes). Eye tab → Stick movement: Stepped/Smooth (localStorage `lindensMove`). Daren to try on the Quest, incl. stairs.
 - v81 (2 Dec): VR lighting fix. Lamps glowed everywhere because light range is compared in view space (metres, rig x100); `w3LightsPool` now divides it by the rig scale, uses 3 real lights in VR and hides unused ones (jerky menu: suspected frame rate, not measured). VR snapshots restore full range. **Daren to test on the Quest: glow gone? menu smooth with lights on and off?** If still jerky: lower framebuffer scale / VR shadows, then baked lighting.
-- Single-file app: `index.html` (~3,930 lines). Plus `.nojekyll`. No build step.
+- Single-file app: `index.html` (~4,280 lines). Plus `.nojekyll`. No build step.
 - Latest release **v80** (2 Dec): **MB Board 3** from MB's revised drawings (GF/FF/loft "Proposed", 2 Dec). Shared Supabase board `MB Board 3` (id c9550b31…, v1, author Daren): `LND-76D53D16158E53A4-0000000`, fit code holds only door/window types (sliders on the 3.45 m and living 2.0 m openings, double doors on the garage and hall, bifold coat store). No furniture (Daren adds it), FP/PL left unpicked (no pillar drawn).
   - New options (appended): **S7** (S5 moved ~33 cm west: 9 W + 2 winders + 1 N, 13 risers; new 0.85 m landing window, old ones blocked), **H5** (1.45 m double fire doors x 559–705; living side door closed via `livDoor(c)`), **W12** (utility + L-shaped WC under the winders + 0.65 m coat store; S7⇔W12 rule), **P5** (3.0 × 2.0 m porch, window + door, open to hall), **R12** (flat roof, one 1.6 × 1.0 m rooflight, 1.85 m window + 3.45 m sliders, 2 m full-height picture window in the east end, living rear = 2.0 m slider), **F3** (F1 + full-height sandblasted glazing each side of the chimney; uses F1 living layouts), **E14** (E13 with a 2.35 m window), **B4** (2.2 × 2.4 m bathroom, west window blocked; B1 not with S7), **L7** (loft stair over S7 with winders; 3.3 m front dormer `DORM.wx` window 1.8 m), **LO13** (roof space, no rooms, no rear dormer `DSP [0,0]`; L7⇔LO13).
   - Changed: **D4** wall now y 316 (rear bedroom 2.9 m), lobby to 505 (`eastBlock(x0,yw,ly)`); **G4** rear window x −306…−185, 2.4 m double front doors.
@@ -35,7 +36,7 @@ _Last updated: 6 Dec 2026 · app version v85_
 - v61: 3D realism pass (items 1–4 of the 26 Nov plan).
 - v42–v62 (details in git history; v55–v60 incl. S1 landing, LO12, snapshot, VR): L4 loft stair + LO11 (v42); W10 utility/WC (v43); FP5 three-sided fire + DS telescopic slider, 7-char fit code (v44–45); floor areas + stairs cards (v46); sun simulator, `SUN_ENV`, `SITE.bx` (v47); Velux zones + daylight map… (details in git history)
 - Gotcha: share codes store each option's list position, so append new options to the END of a slot's `opts`.
-- Three pages work: structure (1), fittings (2, unlocked once every structure slot is picked), 3D walk-through (3).
+- Pages: structure (1), fittings (2), 3D walk-through (3), lighting (4), garden (5); 2, 4 and 5 unlock once every structure slot is picked.
 - Shared boards live on Supabase "lindens" (`boards`, `board_versions`, RPCs `save_board` / `delete_board`). Publishable key is in the page (fine — RLS/RPC guarded).
 - Share codes: structure code + fittings code (base64url per item), both synced to the URL hash.
 
@@ -45,6 +46,7 @@ _Last updated: 6 Dec 2026 · app version v85_
 | 1–180 | CSS (two `<style>` blocks; `#w3sun,#w3dl,#w3shots` styles) |
 | 181–280 | HTML shell; `APP_VERSION` ~195; page-3 bar (Finishes, Sun, Daylight map, Velux, Snapshot) ~238–250; `#w3fin` inside `#w3wrap` |
 | 285 | catalogue (`SLOTS`; M/ME/MD ~353), rules ~430 |
+| 1266–1530 | v86 garden block: `GSUBS`/`GDEF` + CAT push (before `CK`), then (after `DEFCOL`) `pondPts`, `gardenBody` ~1333, `gardenParts` ~1397, `gardenSvg` ~1485, `gardenClashes`, `gardenLift`, `gardenBar`, `gardenCodeBar` |
 | 480 | geometry (cm; x east from west outer corner, y south from rear face); svg floor plans `floorSvg` ~1075 |
 | 1100 | `CAT` fittings catalogue, `DEFCOL`; page 2, fit code (`fitCode`/`readFit` ~1320), state, `render`, `setPage` ~1780 |
 | 1945 | `W3` state, `MCOL`, `MATS` ~1956; `FCOL` + `fitParts` ~1981 |
@@ -67,7 +69,6 @@ _Last updated: 6 Dec 2026 · app version v85_
 - Daren to retry the Room anchor on v78 and report the numbers: which pair is short, and does the live readout grow as he walks to the second spot? If it stays ~0, the controller position isn't updating (tracking at floor level / rc.c); if the model pair is short, the ray is hitting something near the first spot.
 - Daren to try v76 on the Quest: ⌨ passcode box, B passthrough (does the Quest Browser give immersive-ar?), Room anchor in a real room (model vs real length — is the house still "small"?), fireplace colours, fence/boundary.
 - If the house still feels small with matching lengths: perception (FOV/empty rooms); otherwise look for a units bug. Possible extra: persist the anchor with WebXR anchors (`anchors` feature) so it survives a new session.
-- Daren to try v74 on the Quest: tabs readable/reachable, Finish tab pointing (ray length, picking far walls), Save from VR, Sun → Now.
 - First real-headset test (v57, partly done 29 Nov): menu position/tilt on the wrist (`XR.menu` position 0,0.1,-0.02, rotation.x −0.55), walk speed, comfort on stairs, frame rate with sun shadows (drop to 1024 / `PCFShadowMap` if it stutters).
 - Maybe later: teleport, controller models, passthrough tabletop model.
 
@@ -89,12 +90,11 @@ _Last updated: 6 Dec 2026 · app version v85_
 - Daylight map ignores trees/neighbours and the sun disc; could add `SUN_ENV` obstruction and a sunlight-hours view.
 - Check the sun simulator on the phone (slider drag on a touch screen, compass, performance with shadows). Refine tree heights/positions if the shading looks wrong; consider a "bare winter trees" toggle.
 - Confirm the grey garage-like block next to the SSE end is a neighbour's (it is modelled as a 3 m neighbour block at x −1…−7 m).
-- VR: Daren to try v57 on the Quest 3S (Quest Browser → the GitHub Pages link → page 3 → Enter VR) and report what needs fixing.
 - Review LO12 in 3D with the family (v58: 3.2 m open-plan office at the stair top, 4.9 m bedroom).
 - H2 with a loft stair: the fire screen round the main stair top is now only the door + short pane at x 380–386; the real fire enclosure round L5/L6 needs detailing with the architect.
 - Decide whether the stairwell openings should be redrawn so headroom reaches 2.0 m.
 - Check FP5 and DS1 in plan and 3D (leaf look, fire facing, clearances); W10 too in the 3D walk-through (corridor, slider, WC) and confirm dimensions/fixtures look right.
 - Review v42 loft stair (L4 + LO11) with the family/architect in the 3D walk-through.
 - Continue defining and refining the fittings list.
-- **Garden page scoped** in `docs/GARDEN.md` (not built): decisions made (fence outline, flat, own page 4) — next chat starts build step 1.
+- **Garden**: Daren to try v86 page 5 on the phone (adding/dragging, size boxes, clashes) and in 3D/VR. Next: build step 4 (planting at planting vs mature size, sun shade across the garden) and step 5 (garden lighting) — see `docs/GARDEN.md`.
 - Keep this file and the section map current after each change.

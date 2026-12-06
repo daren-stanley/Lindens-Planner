@@ -7,6 +7,9 @@ body.p2 .layout,body.p2 #sb,body.p2 #fill,body.p2 #clear,body.p2 #orig{display:n
 body.p4 #fitPage{display:block}
 body.p4 .layout,body.p4 #sb,body.p4 #fill,body.p4 #clear,body.p4 #orig{display:none}
 body.p4 #fimp,body.p4 [data-z="paint"],body.p4 [data-z="dw"]{display:none}
+body.p5 #fitPage{display:block}
+body.p5 .layout,body.p5 #sb,body.p5 #fill,body.p5 #clear,body.p5 #orig{display:none}
+body.p5 #fimp,body.p5 [data-z="paint"],body.p5 [data-z="dw"],body.p5 #fbar .seg:has([data-ff]){display:none}
 .fbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
 .seg{display:inline-flex}.seg .btn{border-radius:0;margin-left:-1px}.seg .btn:first-child{border-radius:6px 0 0 6px}.seg .btn:last-child{border-radius:0 6px 6px 0}
 .fgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
@@ -197,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v85 · 6 Dec 2026</small></h1>
-    <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v85';document.title='Lindens house picker '+APP_VERSION;</script>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v86 · 6 Dec 2026</small></h1>
+    <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v86';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -1260,7 +1263,46 @@ const CAT=[
  ['ltbl','Lighting','Table lamp',30,30,40,'ltbl','n'],
  ['lbsl','Lighting','Bedside lamp',24,24,30,'lbsl','n']
 ];
+/* ================= v86: page 5 · Garden ================= */
+/* Garden items are catalogue items in the group 'Garden' (appended, so old codes still read), placed with f = 3 (the garden "floor").
+   Plan frame = house frame (cm, x east from the west outer corner, y south from the rear face): the rear garden is at negative y.
+   Code: as other fittings, but y is stored +3000 (u16 only reaches -1000) and the height e in 5 cm steps (up to 12.75 m).
+   GDEF: s = list group, nm = 3D role (deck: walkable top, rug: flat and walk-through, top: walk-through, item: solid). Flags as CAT, plus H: height editable. */
+const GSUBS=['Surfaces','Structures','Water','Planting','Furniture','Fire & cooking','Play','Practical'];
+const GDEF={};
+[['Surfaces','deck',[
+  ['gDeck','Decking (set size and height)',400,300,15,'gdeck','nzfH'],['gPatio','Patio / paving',400,300,4,'gpave','nzf'],['gGravel','Gravel',300,200,3,'ggrav','nzf'],
+  ['gPath','Path',400,90,3,'gpath','nzf'],['gAstro','Artificial grass',400,300,3,'gastro','nzf'],['gBark','Play bark area',400,400,5,'gbark','nzf']]],
+ ['Surfaces','rug',[['gStones','Stepping stones (stretch length)',300,50,3,'gstep','nxf']]],
+ ['Structures','item',[
+  ['gPerg','Pergola, open slats (set W, L, H)',400,300,250,'gperg','nztH'],['gPergL','Pergola, louvred roof (set W, L, H)',400,300,260,'gpergL','nztH'],
+  ['gGaz','Gazebo',300,300,280,'ggaz','nztH'],['gShed','Shed 8 × 6 ft',244,183,220,'gshed','nzH'],['gOffice','Summerhouse / garden office',400,300,250,'goff','nzH'],
+  ['gGreen','Greenhouse 8 × 6 ft',244,183,220,'ggreen','nzH'],['gStoreB','Bin store',150,80,130,'gstore','nz'],['gStoreL','Log store',120,60,150,'glog','nz'],
+  ['gStoreK','Bike store',200,100,140,'gstore','nz'],['gPlanter','Raised planter',200,60,45,'gplant','nzH'],['gTrellis','Trellis / screen panel (stretch)',180,5,180,'gtrel','nxH'],
+  ['gWall','Garden wall (stretch)',300,23,90,'gwall','nxH'],['gFence','Fence panels (stretch)',300,8,180,'gfence','nxH'],['gGate','Gate',100,8,180,'ggate','nxH']]],
+ ['Water','rug',[['gPondR','Pond, round',200,200,0,'gpond','nz'],['gPondO','Pond, oval',300,180,0,'gpond','nz'],['gPondS','Pond, rectangular',300,150,0,'gpond','nz'],
+  ['gPondK','Pond, kidney',320,200,0,'gpond','nz'],['gPondL','Pond, L-shaped',300,250,0,'gpond','nz'],['gPool','Plunge pool',400,250,0,'gpool','nz']]],
+ ['Water','item',[['gTub','Hot tub',210,210,90,'gtub','nz'],['gFeat','Water feature',60,60,90,'gfeat','n']]],
+ ['Planting','top',[['gTreeS','Tree, small ornamental',300,300,400,'gtree','nztH'],['gTreeM','Tree, medium',500,500,700,'gtree','nztH'],['gTreeL','Tree, large',800,800,1200,'gtree','nztH'],
+  ['gTreeF','Fruit tree',300,300,350,'gtreeF','nztH'],['gConif','Conifer',200,200,600,'gconif','nztH']]],
+ ['Planting','item',[['gShrub','Shrub',100,100,120,'gshrub','nzH'],['gHedge','Hedge (set length, width, height)',300,60,150,'ghedge','nzH'],['gVeg','Veg bed, raised',240,120,30,'gveg','nzH'],
+  ['gPot','Planter pot',50,50,60,'gpot','nz'],['gClimb','Climber on a post',40,40,200,'gclimbP','nH']]],
+ ['Planting','rug',[['gBed','Flower bed',300,100,10,'gbed','nzf'],['gBedC','Flower bed, curved front',300,120,10,'gbedc','nzf']]],
+ ['Furniture','item',[['gDin4','Dining set, 4 seats',200,200,75,'gdin','n'],['gDin6','Dining set, 6 seats',280,200,75,'gdin','n'],['gBistro','Bistro set',120,120,75,'gbist','n'],
+  ['gBench','Bench',150,60,85,'gbench','nx'],['gSofa','Outdoor corner sofa',250,250,75,'gsofa','nz'],['gLounge','Sun lounger',200,70,40,'glounge','n'],
+  ['gSwingS','Swing seat',200,130,190,'gswseat','n'],['gHam','Hammock on a stand',330,100,120,'gham','n']]],
+ ['Furniture','top',[['gPara','Parasol',300,300,250,'gpara','nt']]],
+ ['Fire & cooking','item',[['gFireR','Fire pit, round',90,90,35,'gfire','n'],['gFireS','Fire pit, square',90,90,35,'gfireS','n'],['gChim','Chiminea',60,60,120,'gchim','n'],
+  ['gBbqK','BBQ, kettle',60,60,100,'gbbqK','n'],['gBbqG','BBQ, gas',140,60,115,'gbbqG','n'],['gPizza','Pizza oven on a stand',100,90,160,'gpizza','n'],['gKitch','Outdoor kitchen run (stretch)',300,65,90,'gkitch','nx']]],
+ ['Play','item',[['gTr8','Trampoline 8 ft',244,244,250,'gtramp','n'],['gTr10','Trampoline 10 ft',305,305,260,'gtramp','n'],['gTr12','Trampoline 12 ft',366,366,270,'gtramp','n'],
+  ['gTr14','Trampoline 14 ft',427,427,280,'gtramp','n'],['gTrR','Trampoline, rectangular 14 × 8 ft',427,244,270,'gtrampR','n'],['gSwing','Swing set',330,180,200,'gswing','nz'],
+  ['gClimbF','Climbing frame',300,300,250,'gclimbF','nz'],['gSlide','Slide',350,70,150,'gslide','n'],['gPlayH','Playhouse',150,150,170,'gplayH','nz'],['gGoal','Football goal',240,90,170,'ggoal','nx']]],
+ ['Play','rug',[['gSand','Sandpit',150,150,20,'gsand','nz']]],
+ ['Practical','item',[['gButt','Water butt',60,60,100,'gbutt','n'],['gComp','Compost bin',75,75,90,'gcomp','n']]],
+ ['Practical','top',[['gLine','Rotary washing line',300,300,200,'gline','nt']]]
+].forEach(([s,nm,rows])=>rows.forEach(r=>{ GDEF[r[0]]={s,nm}; CAT.push([r[0],'Garden',r[1],r[2],r[3],r[4],r[5],r[6]]); }));
 const CK={}; CAT.forEach((c,i)=>CK[c[0]]=i);
+
 const CGROUPS=['Living','Dining','Bedroom','Bathroom','Kitchen','Utility','Extras'];
 const has=(t,fl)=>CAT[t][7].includes(fl);
 /* colour schemes, from the 20-combination board */
@@ -1272,6 +1314,218 @@ const SCHEMES=[['Warm neutrals','F5EDE2 D9C7B8 A68B73 6B5E4E'],['Sage & wood','E
 const PAL=SCHEMES.flatMap(s=>s[1].split(' ').map(h=>'#'+h));
 const DEFCOL={sofa0:'#E9E3D6',sofa1:'#E9E3D6',sofa2:'#E9E3D6',arm:'#E9E3D6',box:'#FFFFFF',table:'#FFFFFF',chair:'#FFFFFF',stool:'#FFFFFF',bed:'#FFFFFF',drawers:'#FFFFFF',
   wardrobe:'#E2D8C6',bar:'#D8D2C6',books:'#E2D8C6',unit:'#ECE7DC',tall:'#D4CAB8',larder:'#D4CAB8',sinkU:'#ECE7DC',fridge:'#DCE3E8',fridgeA:'#DCE3E8',washer:'#FFFFFF',dryer:'#FFFFFF',vanity:'#FFFFFF',vanity2:'#FFFFFF',rug:'#EFE9DD'};
+
+Object.assign(DEFCOL,{gdeck:'#9C7A55',gpave:'#C9C3B8',ggrav:'#D8CFBE',gpath:'#BDB5A8',gstep:'#B8B1A6',gastro:'#7FA65A',gbark:'#7A5A3E',gperg:'#8A6A4A',gpergL:'#5E5A55',ggaz:'#EDEAE3',
+  gshed:'#8A6A4A',goff:'#6E7B6A',ggreen:'#4E5A52',gstore:'#6E7B6A',glog:'#8A6A4A',gplant:'#8A6A4A',gtrel:'#9C7A55',gwall:'#B5634A',gfence:'#8A6A4A',ggate:'#8A6A4A',gpond:'#4F7E95',gpool:'#5AA0C0',
+  gtub:'#5B5550',gfeat:'#B8B1A6',gtree:'#5E8C4A',gtreeF:'#6E9A4E',gconif:'#3F6B45',gshrub:'#6A9455',ghedge:'#3F6B3A',gveg:'#8A6A4A',gpot:'#B86A4A',gclimbP:'#5E8C4A',gbed:'#6B5038',gbedc:'#6B5038',
+  gdin:'#4A4744',gbist:'#4A4744',gbench:'#9C7A55',gsofa:'#5E5A55',glounge:'#EDEAE3',gpara:'#EDE3CF',gswseat:'#4A4744',gham:'#D9C9A8',gfire:'#4A4744',gfireS:'#5E5A55',gchim:'#7A5A3E',
+  gbbqK:'#2E2B28',gbbqG:'#A7ADB3',gpizza:'#B86A4A',gkitch:'#5E5A55',gtramp:'#2F5F8A',gtrampR:'#2F5F8A',gswing:'#8A6A4A',gclimbF:'#8A6A4A',gslide:'#3F8A55',gplayH:'#E2C58A',ggoal:'#FFFFFF',
+  gsand:'#E6D3A3',gbutt:'#3F5B45',gcomp:'#3A3A3A',gline:'#A7ADB3'});
+const isGarden=it=>CAT[it.t][1]==='Garden';
+const gH=it=>it.e!=null&&has(it.t,'H')?it.e:CAT[it.t][5];
+/* pond outlines, item-local (0..w, 0..d) */
+function pondPts(key,w,d){ const P=[], n=28;
+  if(key==='gPondR'||key==='gPondO'){ for(let i=0;i<n;i++){ const t=i/n*2*Math.PI; P.push([w/2+w/2*Math.cos(t),d/2+d/2*Math.sin(t)]); } return P; }
+  if(key==='gPondK'){ for(let i=0;i<n;i++){ const t=i/n*2*Math.PI, sn=Math.sin(t); P.push([w/2+w/2*Math.cos(t),d/2+d/2*sn-0.42*d*Math.max(0,sn)**4]); } return P; }
+  if(key==='gPondL') return [[0,0],[w,0],[w,d*0.45],[w*0.45,d*0.45],[w*0.45,d],[0,d]];
+  return [[0,0],[w,0],[w,d],[0,d]]; }
+/* plan symbols (item-local: 0..w across, 0..d deep) */
+function gardenBody(it,C,w,d){
+  const k=C[6], col=it.col||DEFCOL[k]||'#9C7A55', S='stroke="#5E5A55" stroke-width="2"', R=(x,y,ww,hh,f,ex='')=>`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${f}" ${ex}/>`;
+  const ci=(cx,cy,r,f,ex='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${ex}/>`, ln=(x1,y1,x2,y2,ex)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${ex||S}/>`;
+  const lines=(step,horiz,ex)=>{ let o=''; const n=Math.min(80,Math.floor((horiz?d:w)/step)); for(let i=1;i<=n;i++){ const p=i*step; if(p>=(horiz?d:w)) break; o+=horiz?ln(0,p,w,p,ex):ln(p,0,p,d,ex); } return o; };
+  const cx=w/2, cy=d/2, r=Math.min(w,d)/2;
+  switch(k){
+   case 'gdeck': return R(0,0,w,d,col,S)+lines(15,true,'stroke="#6B5038" stroke-width="1" opacity=".6"');
+   case 'gpave': return R(0,0,w,d,col,S)+lines(60,true,'stroke="#8F887C" stroke-width="1"')+lines(60,false,'stroke="#8F887C" stroke-width="1"');
+   case 'ggrav': return R(0,0,w,d,col,'stroke="#9F9684" stroke-width="2" stroke-dasharray="6 5"');
+   case 'gpath': return R(0,0,w,d,col,S);
+   case 'gastro': return R(0,0,w,d,col,'stroke="#4F7A3A" stroke-width="2"');
+   case 'gbark': return R(0,0,w,d,col,'stroke="#5A4030" stroke-width="2" stroke-dasharray="10 6"');
+   case 'gstep': { let o=R(0,0,w,d,'transparent'); const n=Math.max(1,Math.round(w/65)); for(let i=0;i<n;i++) o+=ci(w*(i+.5)/n,cy,Math.min(d/2,25),col,S); return o; }
+   case 'gperg': case 'gpergL': { let o=R(0,0,w,d,k==='gpergL'?col+'55':'transparent','stroke="'+col+'" stroke-width="6"'); if(k==='gperg') o+=lines(40,false,`stroke="${col}" stroke-width="3"`); else o+=lines(20,true,`stroke="${col}" stroke-width="2"`);
+     const nx=Math.max(1,Math.ceil(w/350)), ny=Math.max(1,Math.ceil(d/350)); for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++) if(i===0||j===0||i===nx||j===ny) o+=R(Math.min(w-12,Math.max(0,w*i/nx-6)),Math.min(d-12,Math.max(0,d*j/ny-6)),12,12,'#3C3530'); return o; }
+   case 'ggaz': return R(0,0,w,d,col,S)+ln(0,0,w,d)+ln(w,0,0,d);
+   case 'gshed': case 'goff': case 'gplayH': return R(0,0,w,d,col,S)+ln(0,cy,w,cy,'stroke="#2E2B28" stroke-width="2"')+R(w*.35,d-4,w*.3,4,'#2E2B28');
+   case 'ggreen': return R(0,0,w,d,'#CFE3E8',`stroke="${col}" stroke-width="3"`)+ln(0,cy,w,cy,`stroke="${col}" stroke-width="2"`);
+   case 'gstore': case 'glog': return R(0,0,w,d,col,S)+lines(Math.max(20,w/3),false,'stroke="#2E2B28" stroke-width="1.5"');
+   case 'gplant': case 'gveg': return R(0,0,w,d,col,S)+R(8,8,w-16,d-16,'#4E3B2C')+(k==='gveg'?lines(25,true,'stroke="#7FA65A" stroke-width="3" stroke-dasharray="4 8"'):'');
+   case 'gtrel': return R(0,0,w,Math.max(d,4),col)+lines(30,false,'stroke="#FFFFFF" stroke-width="1"');
+   case 'gwall': return R(0,0,w,d,col,S);
+   case 'gfence': case 'ggate': return R(0,0,w,Math.max(d,5),col)+(k==='ggate'?`<path d="M0 ${d}A${w} ${w} 0 0 0 ${w} ${d+w}" fill="none" stroke="#5E5A55" stroke-width="1.5" stroke-dasharray="6 4"/>`:'');
+   case 'gpond': return `<path d="M${pondPts(C[0],w,d).map(p=>p.map(v=>v.toFixed(1)).join(' ')).join('L')}Z" fill="${col}" stroke="#A39C90" stroke-width="10" stroke-linejoin="round"/>`;
+   case 'gpool': return R(0,0,w,d,col,'stroke="#E4E0D8" stroke-width="14"');
+   case 'gtub': return R(0,0,w,d,col,'rx="18" '+S)+R(14,14,w-28,d-28,'#6FB3CF','rx="12"');
+   case 'gfeat': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.5,'#6FB3CF');
+   case 'gtree': case 'gtreeF': return ci(cx,cy,r,col+'99',`stroke="${col}" stroke-width="3"`)+(k==='gtreeF'?[0,1,2,3,4].map(i=>ci(cx+r*.55*Math.cos(i*1.26),cy+r*.55*Math.sin(i*1.26),Math.max(4,r*.08),'#C8463A')).join(''):'')+ci(cx,cy,Math.max(6,r*.07),'#6B5038');
+   case 'gconif': { let p=''; for(let i=0;i<16;i++){ const t=i/16*2*Math.PI, rr=i%2?r*.78:r; p+=(i?'L':'M')+(cx+rr*Math.cos(t)).toFixed(1)+' '+(cy+rr*Math.sin(t)).toFixed(1); } return `<path d="${p}Z" fill="${col}aa" stroke="${col}" stroke-width="3"/>`+ci(cx,cy,Math.max(5,r*.08),'#6B5038'); }
+   case 'gshrub': return ci(cx,cy,r,col+'bb',`stroke="${col}" stroke-width="3" stroke-dasharray="7 4"`);
+   case 'ghedge': return R(0,0,w,d,col+'cc',`rx="${Math.min(d/2,30)}" stroke="${col}" stroke-width="3"`);
+   case 'gpot': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.7,'#6A9455');
+   case 'gclimbP': return ci(cx,cy,r,'#6A9455aa',S)+ci(cx,cy,5,'#6B5038');
+   case 'gbed': return R(0,0,w,d,col,'rx="6" '+S)+[...Array(Math.min(40,Math.round(w*d/1500)))].map((_,i)=>ci(10+((i*53)%Math.max(1,w-20)),10+((i*37)%Math.max(1,d-20)),5,['#E08AA0','#F3C623','#B07FD0','#FFFFFF'][i%4])).join('');
+   case 'gbedc': return `<path d="M0 0H${w}V${d*.55}Q${w/2} ${d*1.35} 0 ${d*.55}Z" fill="${col}" ${S}/>`+[...Array(Math.min(30,Math.round(w*d/1800)))].map((_,i)=>ci(15+((i*53)%Math.max(1,w-30)),10+((i*29)%Math.max(1,d*.5)),5,['#E08AA0','#F3C623','#B07FD0','#FFFFFF'][i%4])).join('');
+   case 'gdin': { const six=C[0]==='gDin6', tw=six?180:100, td=90, tx=(w-tw)/2, ty=(d-td)/2; let o=R(tx,ty,tw,td,'#D8D2C6',S); const n=six?3:2;
+     for(let i=0;i<n;i++){ const x=tx+tw*(i+.5)/n-22; o+=R(x,ty-50,44,44,col,'rx="6" '+S)+R(x,ty+td+6,44,44,col,'rx="6" '+S); } if(six){ o+=R(tx-50,cy-22,44,44,col,'rx="6" '+S)+R(tx+tw+6,cy-22,44,44,col,'rx="6" '+S); } return o; }
+   case 'gbist': return ci(cx,cy,32,'#D8D2C6',S)+R(cx-22,0,44,40,col,'rx="6" '+S)+R(cx-22,d-40,44,40,col,'rx="6" '+S);
+   case 'gbench': return R(0,0,w,d,col,S)+R(0,0,w,10,'#6B5038');
+   case 'gsofa': return `<path d="M0 0H${w}V75H75V${d}H0Z" fill="${col}" ${S}/>`+`<path d="M0 0H${w}V20H20V${d}H0Z" fill="${col}" stroke="#2E2B28" stroke-width="1.5"/>`+R(110,110,Math.max(10,w-150),Math.max(10,d-150),'#D8D2C6',S);
+   case 'glounge': return R(0,0,w,d,col,'rx="8" '+S)+R(0,0,w*.35,d,'#D8D2C6','rx="8" '+S);
+   case 'gpara': return ci(cx,cy,r,col+'88','stroke="#8F887C" stroke-width="2" stroke-dasharray="10 6"')+ci(cx,cy,6,'#5E5A55');
+   case 'gswseat': return R(0,0,w,d,'transparent',S)+R(30,d*.3,w-60,d*.4,col,'rx="6"');
+   case 'gham': return R(0,cy-6,w,12,'#5E5A55')+`<path d="M${w*.15} ${cy}Q${cx} ${d} ${w*.85} ${cy}Q${cx} 0 ${w*.15} ${cy}Z" fill="${col}" ${S}/>`;
+   case 'gfire': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.6,'#F0823C');
+   case 'gfireS': return R(0,0,w,d,col,S)+R(w*.2,d*.2,w*.6,d*.6,'#F0823C');
+   case 'gchim': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.4,'#F0823C');
+   case 'gbbqK': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.75,'none','stroke="#A7ADB3" stroke-width="2"');
+   case 'gbbqG': return R(0,0,w,d,col,S)+R(w*.25,6,w*.5,d-12,'#2E2B28');
+   case 'gpizza': return R(0,0,w,d,'#5E5A55',S)+`<path d="M${w*.1} ${d*.9}Q${cx} ${-d*.3} ${w*.9} ${d*.9}Z" fill="${col}" ${S}/>`;
+   case 'gkitch': return R(0,0,w,d,col,S)+R(0,0,w,6,'#2E2B28')+ci(w*.3,cy,12,'none','stroke="#A7ADB3" stroke-width="3"')+R(w*.62,d*.25,w*.2,d*.5,'#A7ADB3','rx="4"');
+   case 'gtramp': return ci(cx,cy,r,'#2F5F8A',S)+ci(cx,cy,r*.86,'#1E1E20');
+   case 'gtrampR': return R(0,0,w,d,'#2F5F8A','rx="10" '+S)+R(w*.07,d*.1,w*.86,d*.8,'#1E1E20','rx="6"');
+   case 'gswing': return R(0,0,8,d,col)+R(w-8,0,8,d,col)+R(0,cy-4,w,8,col)+R(w*.25,cy-6,40,12,'#2E2B28')+R(w*.62,cy-6,40,12,'#2E2B28')+ln(0,0,0,d,`stroke="${col}" stroke-width="6"`);
+   case 'gclimbF': return R(0,0,w*.5,d*.5,col+'66',`stroke="${col}" stroke-width="5"`)+R(w*.5,d*.15,w*.5,d*.2,'#3F8A55')+R(w*.1,d*.5,w*.3,d*.5,'transparent',`stroke="${col}" stroke-width="4" stroke-dasharray="8 6"`);
+   case 'gslide': return R(0,0,w*.25,d,'#8A6A4A',S)+`<path d="M${w*.25} 8H${w}V${d-8}H${w*.25}Z" fill="${col}" ${S}/>`;
+   case 'ggoal': return R(0,0,w,8,'#FFFFFF',S)+R(0,0,w,d,'transparent','stroke="#8F887C" stroke-width="1.5" stroke-dasharray="4 4"');
+   case 'gsand': return R(0,0,w,d,col,'stroke="#8A6A4A" stroke-width="8"');
+   case 'gbutt': return ci(cx,cy,r,col,S)+ci(cx,cy,r*.5,'none','stroke="#2E2B28" stroke-width="2"');
+   case 'gcomp': return R(0,0,w,d,col,'rx="8" '+S)+lines(15,true,'stroke="#5E5A55" stroke-width="1"');
+   case 'gline': return ci(cx,cy,r,'none','stroke="#8F887C" stroke-width="2" stroke-dasharray="6 6"')+ln(cx-r*.7,cy-r*.7,cx+r*.7,cy+r*.7,'stroke="#8F887C" stroke-width="2"')+ln(cx+r*.7,cy-r*.7,cx-r*.7,cy+r*.7,'stroke="#8F887C" stroke-width="2"')+ci(cx,cy,5,'#5E5A55');
+  } return R(0,0,w,d,col,S);
+}
+/* 3D: same part format as fitParts (u 0..w, v 0..d from the back, z up from the ground) */
+function gardenParts(key,k,w,d,h,col,o){
+  o=o||{}; const P=[];
+  const R=(u0,v0,u1,v1,z0,z1,m,c,ns)=>{ if(u1-u0>0.2&&v1-v0>0.2&&z1-z0>0.2) P.push([u0,v0,u1,v1,z0,z1,m,c===undefined?col:c,ns]); };
+  const poly=(pts,z0,z1,m,c,ns)=>{ if(z1-z0>0.2) P.push({poly:pts,z0,z1,m,c:c===undefined?col:c,ns}); };
+  const EL=(cu,cv,ru,rv,z0,z1,m,c,ns,n)=>{ n=n||14; const pts=[]; for(let i=0;i<n;i++){ const t=i/n*2*Math.PI; pts.push([cu+ru*Math.cos(t),cv+rv*Math.sin(t)]); } poly(pts,z0,z1,m,c,ns); };
+  const CY=(cu,cv,r,z0,z1,m,c,ns,n)=>EL(cu,cv,r,r,z0,z1,m,c,ns,n||(r<4?6:12));
+  const post=(u,v,s,z0,z1,c)=>R(u-s/2,v-s/2,u+s/2,v+s/2,z0,z1,'unit',c);
+  const posts=(s,z1,c,step)=>{ const nx=Math.max(1,Math.ceil(w/(step||350))), ny=Math.max(1,Math.ceil(d/(step||350)));
+    for(let i=0;i<=nx;i++) for(let j=0;j<=ny;j++) if(i===0||j===0||i===nx||j===ny) post(Math.min(w-s/2,Math.max(s/2,w*i/nx)),Math.min(d-s/2,Math.max(s/2,d*j/ny)),s,0,z1,c); };
+  const leaves=(cu,cv,ru,rv,z0,z1,c)=>{ const F=[.55,.85,1,.92,.7,.4]; F.forEach((f,i)=>EL(cu,cv,ru*f,rv*f,z0+(z1-z0)*i/F.length,z0+(z1-z0)*(i+1)/F.length,'plant',c,1,14)); };
+  switch(k){
+   case 'gdeck': { const t=Math.max(3,h); R(0,0,w,d,0,t,'unit'); if(t>=20){ const n=Math.ceil(t/18); for(let i=1;i<n;i++) R(w*.35,d+(n-i-1)*28,w*.65,d+(n-i)*28,0,t*i/n,'unit'); } return P; }
+   case 'gpave': R(0,0,w,d,0,Math.max(3,h),'stone',col); return P;
+   case 'ggrav': case 'gpath': case 'gastro': case 'gbark': R(0,0,w,d,0,Math.max(2,h),'unit'); return P;
+   case 'gstep': { const n=Math.max(1,Math.round(w/65)); for(let i=0;i<n;i++) CY(w*(i+.5)/n,d/2,Math.min(d/2,25),0,3,'stone',col); return P; }
+   case 'gperg': case 'gpergL': { const s=12; posts(s,h,col);
+     R(0,0,w,s,h-20,h,'unit'); R(0,d-s,w,d,h-20,h,'unit'); R(0,0,s,d,h-20,h,'unit'); R(w-s,0,w,d,h-20,h,'unit');
+     if(k==='gperg'){ const n=Math.max(2,Math.round(w/40)); for(let i=0;i<=n;i++){ const u=Math.min(w-5,Math.max(0,w*i/n-2.5)); R(u,-10,u+5,d+10,h,h+15,'unit'); } }
+     else { const n=Math.max(2,Math.round(d/20)); for(let i=0;i<n;i++) R(s,d*i/n+2,w-s,d*(i+1)/n-2,h-8,h-4,'unit','#7A746B'); }
+     return P; }
+   case 'ggaz': { posts(10,h-60,'#5E5A55',w); const z=h-60; R(-15,-15,w+15,d+15,z,z+8,'unit','#5E5A55');
+     poly([[-15,-15],[w+15,-15],[w/2,d/2]],z+8,z+10,'unit'); EL(w/2,d/2,w*.55,d*.55,z+8,z+30,'unit',col,0,4); EL(w/2,d/2,w*.3,d*.3,z+30,h-10,'unit',col,0,4); EL(w/2,d/2,6,6,h-10,h,'unit','#5E5A55',0,4); return P; }
+   case 'gshed': case 'goff': case 'gplayH': { const eav=h*(k==='goff'?0.92:0.8), win=k==='goff'?'glass':null;
+     R(0,0,w,d,0,eav,'unit'); if(win){ R(w*.1,d-0.5,w*.9,d+0.5,20,eav-20,'glass',null,1); } else R(w*.38,d-0.5,w*.62,d+1,0,Math.min(190,eav-10),'door','#4A3A2C',1);
+     if(k==='goff') R(-15,-15,w+15,d+30,eav,h,'roof','#3A3A3A');
+     else { const ns=Math.max(4,Math.round(d/20)); for(let i=0;i<ns;i++){ const v=d*i/ns, top=eav+(h-eav)*(1-Math.abs((v+d/ns/2)-d/2)/(d/2)); R(-10,v-(i?0:10),w+10,v+d/ns+(i===ns-1?10:0),eav,top,'roof','#4A4744'); } }
+     return P; }
+   case 'ggreen': { R(0,0,w,d,0,40,'unit'); R(0,0,w,d,40,h*0.75,'glass',null); const ns=4; for(let i=0;i<ns;i++){ const v=d*i/ns, top=h*0.75+h*0.25*(1-Math.abs((v+d/ns/2)-d/2)/(d/2)); R(0,v,w,v+d/ns,h*0.75,top,'glass',null); } posts(5,h*0.75,col,120); return P; }
+   case 'gstore': case 'glog': { R(0,0,w,d,0,h*.85,'unit'); R(-3,-3,w+3,d+5,h*.85,h,'unit'); if(k==='glog') R(6,8,w-6,d,10,h*.8,'unit','#7A5A3E'); return P; }
+   case 'gplant': case 'gveg': { R(0,0,w,d,0,h,'unit'); R(6,6,w-6,d-6,h-3,h-1,'unit','#4E3B2C',1); if(k==='gplant') EL(w/2,d/2,w/2-10,d/2-8,h-2,h+25,'plant','#6A9455',1,10);
+     else for(let i=0;i<Math.max(1,Math.round(w/40));i++) R(w*(i+.3)/Math.max(1,Math.round(w/40)),12,w*(i+.6)/Math.max(1,Math.round(w/40)),d-12,h-1,h+15,'plant','#7FA65A',1); return P; }
+   case 'gtrel': { posts(6,h,col,180); const n=Math.max(2,Math.round(w/15)); for(let i=0;i<=n;i++){ const u=Math.min(w-3,w*i/n); R(u,0,u+3,Math.max(d,4),10,h,'unit'); } for(let z=20;z<h;z+=15) R(0,0,w,Math.max(d,4),z,z+3,'unit'); return P; }
+   case 'gwall': R(0,0,w,d,0,h,'brick',col); R(-3,-3,w+3,d+3,h,h+6,'stone'); return P;
+   case 'gfence': { posts(10,h+5,'#6B5038',180); R(0,1,w,Math.max(d,3),5,h,'unit'); return P; }
+   case 'ggate': { post(5,4,10,0,h+10,'#6B5038'); post(w-5,4,10,0,h+10,'#6B5038'); R(10,1,w-10,Math.max(d,3),5,h,'unit'); return P; }
+   case 'gpond': { const pts=pondPts(key,w,d); poly(pts,0,2,'stone','#A39C90'); const c=[w/2,d/2], ins=pts.map(([u,v])=>[c[0]+(u-c[0])*Math.max(0.5,1-25/Math.max(1,Math.min(w,d)/2)),c[1]+(v-c[1])*Math.max(0.5,1-25/Math.max(1,Math.min(w,d)/2))]); poly(ins,2,2.8,'unit',col,1); return P; }
+   case 'gpool': R(0,0,w,d,0,3,'stone','#E4E0D8'); R(15,15,w-15,d-15,3,3.8,'unit',col,1); return P;
+   case 'gtub': R(0,0,w,d,0,h,'unit'); R(14,14,w-14,d-14,h,h+0.8,'unit','#6FB3CF',1); return P;
+   case 'gfeat': CY(w/2,d/2,w/2,0,h*0.35,'stone',col); CY(w/2,d/2,w*0.2,h*0.35,h,'stone',col); CY(w/2,d/2,w*0.42,h*0.35-2,h*0.35+0.5,'unit','#6FB3CF',1); return P;
+   case 'gtree': case 'gtreeF': { const tr=Math.max(6,Math.min(w,d)*0.04), cz=h*(k==='gtreeF'?0.3:0.35); CY(w/2,d/2,tr,0,cz+20,'unit','#6B5038',0,8); leaves(w/2,d/2,w/2,d/2,cz,h,col); return P; }
+   case 'gconif': { CY(w/2,d/2,8,0,h*0.15,'unit','#6B5038',0,8); const n=4; for(let i=0;i<n;i++){ const f=1-i/n; EL(w/2,d/2,w/2*f,d/2*f,h*0.1+h*0.9*i/n,h*0.1+h*0.9*(i+1)/n,'plant',col,1,10); } return P; }
+   case 'gshrub': leaves(w/2,d/2,w/2,d/2,0,h,col); return P;
+   case 'ghedge': R(0,0,w,d,0,h,'plant',col); return P;
+   case 'gpot': CY(w/2,d/2,w/2,0,h*0.6,'unit',col,0,12); EL(w/2,d/2,w*0.45,d*0.45,h*0.6,h,'plant','#6A9455',1,10); return P;
+   case 'gclimbP': post(w/2,d/2,8,0,h,'#6B5038'); EL(w/2,d/2,w/2,d/2,30,h,'plant','#5E8C4A',1,8); return P;
+   case 'gbed': R(0,0,w,d,0,h,'unit'); R(8,8,w-8,d-8,h,h+30,'plant','#6A9455',1); return P;
+   case 'gbedc': { const pts=[[0,0],[w,0]]; for(let i=0;i<=12;i++){ const t=i/12, u=w*(1-t), v=d*.55+(4*t*(1-t))*d*.4; pts.push([u,v]); } poly(pts,0,h,'unit'); poly(pts.map(([u,v])=>[u*0.92+w*0.04,v*0.85+4]),h,h+30,'plant','#6A9455',1); return P; }
+   case 'gdin': case 'gbist': { const six=key==='gDin6', bist=k==='gbist', tw=bist?64:six?180:100, td=bist?64:90, tu=(w-tw)/2, tv=(d-td)/2;
+     if(bist) CY(w/2,d/2,32,72,75,'unit','#D8D2C6'); else R(tu,tv,tu+tw,tv+td,72,75,'unit','#D8D2C6'); CY(w/2,d/2,3,0,72,'unit',col,0,6);
+     const chair=(u,v,face)=>{ R(u-22,v-22,u+22,v+22,42,46,'unit'); const bu=face==='N'?[u-22,v+18,u+22,v+22]:face==='S'?[u-22,v-22,u+22,v-18]:face==='W'?[u+18,v-22,u+22,v+22]:[u-22,v-22,u-18,v+22]; R(bu[0],bu[1],bu[2],bu[3],46,85,'unit'); [[-18,-18],[18,-18],[-18,18],[18,18]].forEach(([a,b])=>post(u+a,v+b,3,0,42,col)); };
+     if(bist){ chair(w/2,20,'S'); chair(w/2,d-20,'N'); return P; }
+     const n=six?3:2; for(let i=0;i<n;i++){ const u=tu+tw*(i+.5)/n; chair(u,tv-28,'S'); chair(u,tv+td+28,'N'); } if(six){ chair(tu-28,d/2,'E'); chair(tu+tw+28,d/2,'W'); } return P; }
+   case 'gbench': R(0,10,w,d,42,46,'unit'); R(0,0,w,10,46,h,'unit'); [[5,15],[w-5,15],[5,d-5],[w-5,d-5]].forEach(([a,b])=>post(a,b,5,0,42,'#5E5A55')); return P;
+   case 'gsofa': { R(0,0,w,75,0,40,'unit'); R(0,75,75,d,0,40,'unit'); R(0,0,w,20,40,h,'unit'); R(0,20,20,d,40,h,'unit'); R(110,110,Math.max(120,w-40),Math.max(120,d-40),0,35,'unit','#D8D2C6'); return P; }
+   case 'glounge': R(0,0,w,d,25,32,'unit'); R(0,4,10,d-4,32,h+20,'unit'); [[8,6],[w-8,6],[8,d-6],[w-8,d-6]].forEach(([a,b])=>post(a,b,4,0,25,'#5E5A55')); return P;
+   case 'gpara': CY(w/2,d/2,20,0,6,'stone','#5E5A55'); CY(w/2,d/2,2.5,6,h-20,'unit','#5E5A55',0,6); EL(w/2,d/2,w/2,d/2,h-30,h-24,'unit',col,1,8); EL(w/2,d/2,w*.3,d*.3,h-24,h-10,'unit',col,1,8); return P;
+   case 'gswseat': R(0,d/2-4,8,d/2+4,0,h,'unit'); R(w-8,d/2-4,w,d/2+4,0,h,'unit'); R(0,d/2-4,w,d/2+4,h-8,h,'unit'); R(0,0,8,d,0,6,'unit'); R(w-8,0,w,d,0,6,'unit');
+     R(30,d*.3,w-30,d*.7,45,52,'unit','#D9C9A8'); R(30,d*.62,w-30,d*.7,52,100,'unit','#D9C9A8'); return P;
+   case 'gham': R(0,d/2-5,w,d/2+5,0,6,'unit','#5E5A55'); R(0,d/2-3,8,d/2+3,0,h,'unit','#5E5A55'); R(w-8,d/2-3,w,d/2+3,0,h,'unit','#5E5A55'); EL(w/2,d/2,w*.36,d*.4,55,65,'unit',col,1,12); return P;
+   case 'gfire': CY(w/2,d/2,w/2,0,h,'stone',col,0,14); CY(w/2,d/2,w*.32,h-6,h+8,'flame',null,1,8); return P;
+   case 'gfireS': R(0,0,w,d,0,h,'stone',col); R(w*.2,d*.2,w*.8,d*.8,h-6,h+8,'flame',null,1); return P;
+   case 'gchim': CY(w/2,d/2,w/2,0,h*0.5,'unit',col,0,12); CY(w/2,d/2,w*.2,h*.5,h,'unit',col,0,8); return P;
+   case 'gbbqK': [[w*.2,d*.2],[w*.8,d*.2],[w/2,d*.85]].forEach(([a,b])=>post(a,b,3,0,h*.6,'#2E2B28')); EL(w/2,d/2,w/2,d/2,h*.6,h,'unit',col,0,12); return P;
+   case 'gbbqG': R(w*.2,0,w*.8,d,0,90,'unit'); R(0,0,w*.2,d,85,90,'unit'); R(w*.8,0,w,d,85,90,'unit'); R(w*.22,0,w*.78,d*.9,90,h,'unit','#2E2B28'); return P;
+   case 'gpizza': R(0,0,w,d,0,90,'stone','#8F887C'); EL(w/2,d/2,w*.45,d*.45,90,130,'unit',col,0,12); EL(w/2,d/2,w*.28,d*.28,130,h-15,'unit',col,0,10); CY(w*.7,d*.3,6,h-15,h+20,'unit','#2E2B28',0,6); return P;
+   case 'gkitch': R(0,0,w,d,0,86,'unit'); R(0,0,w,d,86,90,'worktop','#2E2B28'); CY(w*.3,d/2,12,90,90.5,'unit','#A7ADB3',1); R(w*.62,d*.25,w*.82,d*.75,89.5,90.3,'unit','#A7ADB3',1); return P;
+   case 'gtramp': case 'gtrampR': { const sunk=!!o.sunk, rd=k==='gtramp', z=sunk?2:88, legs=sunk?[]:rd?[0,1,2,3,4,5].map(i=>[w/2+w*.46*Math.cos(i*Math.PI/3),d/2+d*.46*Math.sin(i*Math.PI/3)]):[[10,10],[w-10,10],[10,d-10],[w-10,d-10],[w/2,10],[w/2,d-10]];
+     legs.forEach(([a,b])=>post(a,b,4,0,z,'#A7ADB3'));
+     if(rd){ EL(w/2,d/2,w/2,d/2,z-2,z,'unit',col,0,24); EL(w/2,d/2,w*.43,d*.43,z,z+0.6,'unit','#1E1E20',1,24); } else { R(0,0,w,d,z-2,z,'unit',col); R(w*.07,d*.1,w*.93,d*.9,z,z+0.6,'unit','#1E1E20',1); }
+     if(!sunk){ const net=h-z, n=8; for(let i=0;i<n;i++){ const t=i/n*2*Math.PI, a=rd?w/2+w*.49*Math.cos(t):Math.max(4,Math.min(w-4,w/2+w*.7*Math.cos(t))), b=rd?d/2+d*.49*Math.sin(t):Math.max(4,Math.min(d-4,d/2+d*.7*Math.sin(t))); post(a,b,3,z,z+net,'#3A3A3E'); }
+       if(rd) for(let i=0;i<24;i++){ const t=i/24*2*Math.PI, a=w/2+w*.49*Math.cos(t), b=d/2+d*.49*Math.sin(t); R(a-6,b-6,a+6,b+6,h-3,h,'unit','#3A3A3E',1); }
+       else { R(0,0,w,3,h-3,h,'unit','#3A3A3E',1); R(0,d-3,w,d,h-3,h,'unit','#3A3A3E',1); R(0,0,3,d,h-3,h,'unit','#3A3A3E',1); R(w-3,0,w,d,h-3,h,'unit','#3A3A3E',1); } }
+     return P; }
+   case 'gswing': { post(5,6,8,0,h,col); post(5,d-6,8,0,h,col); post(w-5,6,8,0,h,col); post(w-5,d-6,8,0,h,col); R(0,d/2-5,w,d/2+5,h-10,h,'unit');
+     [w*.3,w*.7].forEach(u=>{ R(u-20,d/2-8,u+20,d/2+8,40,44,'unit','#2E2B28'); R(u-19,d/2-1,u-17,d/2+1,44,h-10,'unit','#5E5A55',1); R(u+17,d/2-1,u+19,d/2+1,44,h-10,'unit','#5E5A55',1); }); return P; }
+   case 'gclimbF': { const hw=w*.5, hd=d*.5; post(4,4,8,0,h-60,col); post(hw-4,4,8,0,h-60,col); post(4,hd-4,8,0,h-60,col); post(hw-4,hd-4,8,0,h-60,col);
+     R(0,0,hw,hd,120,126,'unit'); poly([[0,0],[hw,0],[hw/2,hd/2]],h-60,h,'roof','#3F8A55'); poly([[0,hd],[hw,hd],[hw/2,hd/2]],h-60,h,'roof','#3F8A55'); R(hw,d*.15,w,d*.35,20,126,'unit','#3F8A55'); return P; }
+   case 'gslide': { R(0,0,w*.25,d,0,h,'unit','#8A6A4A'); const n=8; for(let i=0;i<n;i++){ const u0=w*.25+w*.75*i/n, u1=w*.25+w*.75*(i+1)/n, z=h*(1-(i+.5)/n); R(u0,8,u1,d-8,Math.max(0,z-6),z,'unit'); } return P; }
+   case 'ggoal': post(4,4,8,0,h,col); post(w-4,4,8,0,h,col); R(0,0,w,8,h-8,h,'unit'); R(0,d-4,w,d,0,4,'unit','#DDDDDD'); return P;
+   case 'gsand': R(0,0,w,d,0,h,'unit','#8A6A4A'); R(8,8,w-8,d-8,h-4,h-1,'unit',col,1); return P;
+   case 'gbutt': CY(w/2,d/2,w/2,0,h,'unit',col,0,12); return P;
+   case 'gcomp': R(0,0,w,d,0,h,'unit'); return P;
+   case 'gline': CY(w/2,d/2,2.5,0,h,'unit','#A7ADB3',0,6); [0,1,2,3].forEach(i=>{ const a=i*Math.PI/2+Math.PI/4, cu=w/2+Math.cos(a)*w*.25, cv=d/2+Math.sin(a)*d*.25; R(cu-2,cv-2,cu+2,cv+2,h-25,h-22,'unit','#A7ADB3',1); }); R(w*.15,d/2-1,w*.85,d/2+1,h-22,h-20,'unit','#A7ADB3',1); R(w/2-1,d*.15,w/2+1,d*.85,h-22,h-20,'unit','#A7ADB3',1); return P;
+  }
+  R(0,0,w,d,0,Math.max(2,h),'unit'); return P;
+}
+/* site plan: lawn inside the boundary, fences, survey trees (sun model), north arrow; the house's ground floor on top */
+const GVB='-760 -2760 2280 4480';
+function gardenSvg(c,vb){
+  const B=SITE_BND.map(([x,y])=>[x*100,y*100]), pts=B.map(p=>p.join(' ')).join(' ');
+  const fence=SITE_FENCE.map(([a,b])=>`<line x1="${a[0]*100}" y1="${a[1]*100}" x2="${b[0]*100}" y2="${b[1]*100}" stroke="#6B5038" stroke-width="10"/>`).join('');
+  const trees=SUN_ENV.trees.filter(([x,y])=>inPoly(x*100,y*100,B)).map(([x,y,r])=>`<circle cx="${x*100}" cy="${y*100}" r="${r*100}" fill="none" stroke="#5E8C4A" stroke-width="4" stroke-dasharray="14 10" opacity=".7"/><text x="${x*100}" y="${y*100+8}" font-size="26" text-anchor="middle" fill="#4F7A3A" opacity=".85">tree on survey</text>`).join('');
+  const nx=SUNK.ux[1], ny=SUNK.uy[1], ax=1250, ay=-2500, L=110;
+  const north=`<g><line x1="${ax-nx*L}" y1="${ay-ny*L}" x2="${ax+nx*L}" y2="${ay+ny*L}" stroke="#1E1D1A" stroke-width="6" marker-end="url(#gN)"/><text x="${ax+nx*(L+60)}" y="${ay+ny*(L+60)+14}" font-size="44" font-weight="600" text-anchor="middle" fill="#1E1D1A">N</text></g>`;
+  const scale=`<g transform="translate(-700 1560)"><rect x="0" y="0" width="500" height="14" fill="#fff" stroke="#1E1D1A" stroke-width="3"/>${[0,1,2,3,4].map(i=>`<rect x="${i*100}" y="0" width="100" height="14" fill="${i%2?'#fff':'#1E1D1A'}"/>`).join('')}<text x="0" y="50" font-size="34" fill="#1E1D1A">0</text><text x="500" y="50" font-size="34" text-anchor="middle" fill="#1E1D1A">5 m</text></g>`;
+  const base=`<defs><pattern id="gGrid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#7E9A62" stroke-width="1.5" opacity=".45"/></pattern>
+   <marker id="gN" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1E1D1A"/></marker></defs>
+   <polygon points="${pts}" fill="#CFE0B4"/><polygon points="${pts}" fill="url(#gGrid)"/><polygon points="${pts}" fill="none" stroke="#B5482A" stroke-width="5" stroke-dasharray="20 12"/>${fence}${trees}
+   <text x="300" y="-2650" font-size="40" text-anchor="middle" fill="#625E56">Rear fence</text><text x="400" y="1640" font-size="40" text-anchor="middle" fill="#625E56">Road</text>${north}${scale}`;
+  const svg=floorSvg(0,c,()=>true,vb,'G',true);
+  return svg.replace(/<\/defs>/,'</defs>'+base);   /* the house goes on top of the lawn */
+}
+/* garden clashes: outside the plot, on the house, or overlapping another solid item (surfaces 'f' and overhead 't' never clash with others) */
+function gardenClashes(){
+  const out=new Set(), L=onFloor(3), st=state(); if(!L.length||!st.complete) return out; buildGrid(st.c);
+  const B=SITE_BND.map(([x,y])=>[x*100,y*100]);
+  L.forEach(([it,i])=>{ if(has(it.t,'t')) return; const [w,d]=isz(it), a=(it.r||0)*Math.PI/180, c=Math.cos(a), s=Math.sin(a), su=Math.max(10,w/16), sv=Math.max(10,d/16);
+    for(let u=-w/2+2;u<=w/2-2+0.01;u+=su) for(let v=-d/2+2;v<=d/2-2+0.01;v+=sv){ const x=it.x+u*c-v*s, y=it.y+u*s+v*c; if(!inPoly(x,y,B)||gv(0,x,y)!==0){ out.add(i); return; } } });
+  for(let p=0;p<L.length;p++) for(let q=p+1;q<L.length;q++){ const [A,i]=L[p],[Bq,j]=L[q];
+    if(has(A.t,'t')||has(Bq.t,'t')||has(A.t,'f')||has(Bq.t,'f')) continue;
+    if(overlap(A,Bq)){ out.add(i); out.add(j); } }
+  return out;
+}
+/* surfaces under a point: the highest deck top (cm above the lawn) so things placed on decking stand on it in 3D */
+function gardenLift(it,items){ let top=0; items.forEach(o=>{ if(o===it||o.f!==3||!isGarden(o)||CAT[o.t][6]!=='gdeck') return; if(inPoly(it.x,it.y,corners(o))) top=Math.max(top,gH(o)); }); return top; }
+function gardenBar(it,b){
+  const C=CAT[it.t], [w,d]=isz(it), z=has(it.t,'z'), x=has(it.t,'x'), H=has(it.t,'H'), tr=['gtramp','gtrampR'].includes(C[6]), sw=it.col||DEFCOL[C[6]]||'#FFFFFF';
+  const num=(k,lab,v,lo,hi)=>`<label class="grp">${lab} <input class="inp" type="number" inputmode="numeric" data-gs="${k}" value="${v}" min="${lo}" max="${hi}" step="5" style="width:5.2em"> cm</label>`;
+  b.innerHTML=`<b>${esc(C[2])}</b><span class="dims">${w} × ${d}${gH(it)>5?' × '+gH(it):''} cm</span>
+   <button class="btn" data-a="rl" title="Rotate 90° anticlockwise">⟲ 90°</button><button class="btn" data-a="rr" title="Rotate 90° clockwise">⟳ 90°</button><button class="btn" data-a="r15" title="Rotate 15°">⟳ 15°</button>
+   ${z||x?num('w',z?'Width':'Length',w,20,3000):''}${z?num('d','Length',d,20,3000):''}${H?num('h','Height',gH(it),5,1275):''}
+   ${tr?`<button class="btn" data-a="sunk" aria-pressed="${!!it.sc}">${it.sc?'Sunk into the ground':'On legs'}</button>`:''}
+   <button class="btn" data-a="col"><i class="sw" style="background:${sw};border:1px solid var(--line)"></i> Colour</button>
+   <button class="btn" data-a="dup">Duplicate</button><button class="btn" data-a="del">Delete</button>
+   <div id="fcol" hidden></div>`;
+}
+function gardenCodeBar(){
+  const L=ITEMS.filter(it=>it.f===3), nc=gardenClashes().size, area=L.filter(it=>has(it.t,'f')).reduce((a,it)=>{ const [w,d]=isz(it); return a+w*d/1e4; },0);
+  const plot=(()=>{ let s=0; const B=SITE_BND; for(let i=0;i<B.length;i++){ const [x1,y1]=B[i],[x2,y2]=B[(i+1)%B.length]; s+=x1*y2-x2*y1; } return Math.abs(s/2); })();
+  return `<span class="k">Garden</span><span class="pill">${L.length} item${L.length===1?'':'s'}</span>${nc?`<span class="pill warn">${nc} clash${nc===1?'':'es'}</span>`:L.length?'<span class="pill ok">No clashes</span>':''}
+   <span class="pill">Plot ${plot.toFixed(0)} m² incl. house</span>${area?`<span class="pill">${area.toFixed(1)} m² of surfaces</span>`:''}<span class="note">Red = outside the fence line, on the house, or overlapping something. Saved with the board, like the fittings; shown in the 3D walk-through.</span>`;
+}
 
 let ITEMS=[], SEL=null, FFLOOR=0, SNAP=true, PAGE=1, PAINT=[], FIN=[], DWO=[], DWMODE=false, DSEL=null, PMODE=false; const PST={k:'floor',col:'#E9E3D6',erase:false};
 const FKEY='lindens-fit-v1';
@@ -1290,6 +1544,7 @@ const screenSpan=(it,w)=>[[[0,w]],[[0,w*0.65]],[[w*0.35,w]],[],[[0,w*0.3],[w*0.7
 function itemBody(it){
   const C=CAT[it.t], [w,d]=isz(it), k=C[6], col=it.col||DEFCOL[k]||'#FFFFFF';
   if(C[1]==='Lighting') return lightBody(it,C,w,d);
+  if(C[1]==='Garden') return gardenBody(it,C,w,d);
   const S='stroke="#6F6A60" stroke-width="1.8"', B='stroke="#4F7E95" stroke-width="2"';
   const R=(x,y,ww,hh,f,ex='')=>`<rect x="${x}" y="${y}" width="${ww}" height="${hh}" fill="${f}" ${ex}/>`;
   const dark=c=>{const n=parseInt(c.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)<120;};
@@ -1446,10 +1701,10 @@ function fitCode(items,paint,fin,dw){
   paint=paint||[]; fin=fin||[]; dw=(dw||[]).filter(dwUsed); if(!items.length&&!paint.length&&!fin.length&&!dw.length) return '';
   const b=[]; const u16=v=>{ v=Math.max(0,Math.min(65535,Math.round(v)+1000)); b.push(v>>8,v&255); };
   items.forEach(it=>{ const C=CAT[it.t], sz=(it.w&&it.w!==C[3])||(it.d&&it.d!==C[4]), pi=it.col?PAL.indexOf(it.col.toUpperCase()):-1, cm=it.col?(pi>=0?1:2):0;
-    const he=it.e!=null&&(it.e!==110||CAT[it.t][1]==='Lighting'); b.push(it.t, it.f|(sz?4:0)|(cm<<3)|(he?32:0)|(it.c2?64:0)|(it.sc?128:0)); u16(it.x); u16(it.y); b.push(Math.round(((it.r||0)%360+360)%360/15)%24);
+    const gd=CAT[it.t][1]==='Garden', he=it.e!=null&&(it.e!==110||CAT[it.t][1]==='Lighting'||gd); b.push(it.t, it.f|(sz?4:0)|(cm<<3)|(he?32:0)|(it.c2?64:0)|(it.sc?128:0)); u16(it.x); u16(it.y+(it.f===3?3000:0)); b.push(Math.round(((it.r||0)%360+360)%360/15)%24);
     if(sz){ u16(isz(it)[0]-1000); u16(isz(it)[1]-1000); }
     if(cm===1) b.push(pi); else if(cm===2){ const n=parseInt(it.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); }
-    if(he) b.push(Math.max(0,Math.min(255,Math.round(it.e))));
+    if(he) b.push(Math.max(0,Math.min(255,Math.round(gd?it.e/5:it.e))));
     if(it.c2){ const n=parseInt(it.c2.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); }
     if(it.sc) b.push(it.sc);
     if(it.m!=null||it.m2!=null){ b.push(252,(it.m!=null?1:0)|(it.m2!=null?2:0)); if(it.m!=null) b.push(it.m); if(it.m2!=null) b.push(it.m2); } });
@@ -1474,10 +1729,10 @@ function readFit(code){
         ['ty','hg','sw','lf','np','cols','rows','op'].forEach((k,j)=>{ const x=k==='hg'?v[1]&3:k==='sw'?(v[1]>>2)&3:v[j<1?0:j-1]; if(x) q[k]=x; });
         if(v[7]!==255) q.m=v[7]; if(fl&1) q.col=hex(); if(i>b.length) return null; dw.push(q); continue; }
       if(t>=254){ const q={k:t===254?'wall':'floor',f:fl&3,x:u16(),y:u16()}; q.col='#'+[b[i++],b[i++],b[i++]].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(); if(i>b.length) return null; paint.push(q); continue; }
-      if(!CAT[t]) return null; const it={t,f:fl&3,x:u16(),y:u16(),r:b[i++]*15};
+      if(!CAT[t]) return null; const it={t,f:fl&3,x:u16(),y:u16(),r:b[i++]*15}; if(it.f===3) it.y-=3000;
       if(fl&4){ it.w=u16()+1000; it.d=u16()+1000; }
       const cm=(fl>>3)&3; if(cm===1) it.col=PAL[b[i++]]||null; else if(cm===2){ it.col='#'+[b[i++],b[i++],b[i++]].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase(); }
-      if(fl&32) it.e=b[i++];
+      if(fl&32) it.e=b[i++]*(CAT[t][1]==='Garden'?5:1);
       if(fl&64) it.c2='#'+[b[i++],b[i++],b[i++]].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
       if(fl&128) it.sc=b[i++];
       if(i>b.length) return null; out.push(it); } }catch(e){ return null; }
@@ -1906,17 +2161,17 @@ $('clear').addEventListener('click',()=>{ $('msg').textContent=''; applyPicks({}
 
 
 /* ---------- page 2 controller ---------- */
-const FLOORS=['Ground floor','First floor','Loft'];
+const FLOORS=['Ground floor','First floor','Loft','Garden']; let PF=0;
 let FVB={}, CLASH=new Set();
-function floorBox(c,f){ return f===0?gfBox(c).vb:f===1?'-30 -60 1200 800':'-30 -60 1200 720'; }
+function floorBox(c,f){ return f===3?GVB:f===0?gfBox(c).vb:f===1?'-30 -60 1200 800':'-30 -60 1200 720'; }
 function fitShare(){ const st=state(); return st.complete?makeCode(st.c)+(ITEMS.length||PAINT.length||FIN.length||DWO.length?'~'+fitCode(ITEMS,PAINT,FIN,DWO):''):''; }
 function syncHash(){ if(typeof BD!=='undefined'&&!BD.mode) bdBar(); }   /* v62: the address no longer carries the design (boards do); old links still load once */
 function setPage(p){
-  const st=state(); if((p===2||p===4)&&!st.complete){ $('msg').textContent='Finish the structure first: every part on page 1 needs a pick.'; p=1; }
-  PAGE=p; document.body.classList.toggle('p2',p===2); document.body.classList.toggle('p4',p===4); document.body.classList.toggle('p3',p===3); if(p!==3){ W3.running=false; if(W3.renderer&&!(W3.renderer.xr&&W3.renderer.xr.isPresenting)) W3.renderer.setAnimationLoop(null); }
+  const st=state(); if((p===2||p===4||p===5)&&!st.complete){ $('msg').textContent='Finish the structure first: every part on page 1 needs a pick.'; p=1; }
+  PAGE=p; document.body.classList.toggle('p2',p===2); document.body.classList.toggle('p4',p===4); document.body.classList.toggle('p3',p===3); document.body.classList.toggle('p5',p===5); { const cb=document.querySelector('[data-z="clr"]'); if(cb) cb.textContent=p===5?'Clear garden':'Clear floor'; } if(p===5){ if(FFLOOR!==3) PF=FFLOOR; FFLOOR=3; } else if(FFLOOR===3) FFLOOR=PF||0; if(p!==3){ W3.running=false; if(W3.renderer&&!(W3.renderer.xr&&W3.renderer.xr.isPresenting)) W3.renderer.setAnimationLoop(null); }
   document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.page===p));
   try{ localStorage.setItem('lindens-page',String(p)); }catch(e){}
-  if(p===2||p===4){ if(p===4){ PMODE=false; DWMODE=false; document.querySelectorAll('[data-z="paint"],[data-z="dw"]').forEach(b=>b.setAttribute('aria-pressed',false)); } if(SEL&&isLight(SEL)!==(p===4)) SEL=null; buildPal(); renderFit(true); } else if(p===3) w3Start(); else render();
+  if(p===2||p===4||p===5){ if(p===4||p===5){ PMODE=false; DWMODE=false; document.querySelectorAll('[data-z="paint"],[data-z="dw"]').forEach(b=>b.setAttribute('aria-pressed',false)); } if(SEL&&(isLight(SEL)!==(p===4)||(SEL.f===3)!==(p===5))) SEL=null; buildPal(); renderFit(true); } else if(p===3) w3Start(); else render();
 }
 function renderFit(full){
   const st=state(); if(!st.complete) return setPage(1);
@@ -1924,7 +2179,7 @@ function renderFit(full){
   if(full){
     document.querySelectorAll('[data-ff]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.ff===FFLOOR));
     const vb=FVB[FFLOOR]||floorBox(c,FFLOOR);
-    let svg=floorSvg(FFLOOR,c,()=>true,vb,'X',true);
+    let svg=FFLOOR===3?gardenSvg(c,vb):floorSvg(FFLOOR,c,()=>true,vb,'X',true);
     const [,,vw,vh]=floorBox(c,FFLOOR).split(' ').map(Number); LASTHB=hasBed(FFLOOR);
     const dws=dwSvg(FFLOOR,c,false), dwl=DWMODE?dwSvg(FFLOOR,c,true).slice(dws.length):'';   /* v68 door swings under the fittings, labels on top */
     svg=svg.replace('<svg ',`<svg id="fsvg" style="aspect-ratio:${vw}/${vh}" `).replace(/<\/svg>\s*$/,()=>`<g id="dwS" pointer-events="none">${dws}</g><g id="fitG"></g><g id="dwL">${dwl}</g></svg>`);
@@ -1939,7 +2194,7 @@ let LASTHB=null; const hasBed=f=>onFloor(f).some(([it])=>CAT[it.t][6]==='bed');
 function drawItems(){
   const g=$('fitG'); if(!g) return;
   if(hasBed(FFLOOR)!==LASTHB) return renderFit(true);
-  CLASH=clashes(FFLOOR);
+  CLASH=FFLOOR===3?gardenClashes():clashes(FFLOOR);
   const L4=PAGE===4, list=onFloor(FFLOOR), srt=(a,b)=>(has(b[0].t,'f')-has(a[0].t,'f'))||(has(a[0].t,'t')-has(b[0].t,'t'));
   const ghost=L4?'<g opacity=".3" pointer-events="none">'+list.filter(([it])=>!isLight(it)).sort(srt).map(([it,i])=>itemSvg(it,i,'')).join('')+'</g>':'';   /* page 4: furniture dimmed, not pickable */
   g.innerHTML=ghost+list.filter(([it])=>isLight(it)===L4).sort((a,b)=>srt(a,b)||(a[0]===SEL)-(b[0]===SEL))
@@ -1947,7 +2202,8 @@ function drawItems(){
 }
 function codeBar(){
   if(PAGE===4){ $('fcode').innerHTML=lightCodeBar(); return; }
-  const n=ITEMS.filter(it=>!isLight(it)).length, nc=[0,1,2].reduce((a,f)=>a+clashes(f).size,0);
+  if(PAGE===5){ $('fcode').innerHTML=gardenCodeBar(); return; }
+  const n=ITEMS.filter(it=>!isLight(it)&&it.f!==3).length, nc=[0,1,2].reduce((a,f)=>a+clashes(f).size,0);
   $('fcode').innerHTML=`<span class="k">Fittings</span><span class="pill">${n} item${n===1?'':'s'}</span>${nc?`<span class="pill warn">${nc} clash${nc===1?'':'es'}</span>`:n?'<span class="pill ok">No clashes</span>':''}
    ${PAINT.length?`<span class="pill">${PAINT.length} painted surface${PAINT.length===1?'':'s'}</span>`:''}${FIN.length+ITEMS.filter(it=>it.m!=null||it.m2!=null).length?`<span class="pill">${FIN.length+ITEMS.filter(it=>it.m!=null||it.m2!=null).length} finishes set in 3D</span>`:''}${DWO.length?`<span class="pill">${DWO.length} door/window setting${DWO.length===1?'':'s'}</span>`:''}<span class="note">Save it as a board (bar at the top) to share it with the family.</span>`;
 }
@@ -2021,6 +2277,8 @@ function selBar(){
      <div style="flex-basis:100%">${swatches()}<div class="srow" style="margin-top:4px"><input class="inp" id="phex" placeholder="#RRGGBB" style="width:9em"><button class="btn" data-p="hex">Use hex</button></div></div>`; return; }
   if(DWMODE){ dwBar(b); return; }
   if(it&&isLight(it)){ lightBar(it,b); return; }
+  if(it&&it.f===3){ gardenBar(it,b); return; }
+  if(!it&&PAGE===5){ b.innerHTML='<span class="note">Tap an item in the list to add it, or drag it onto the plan. Drag to move; set sizes and heights in this bar. The plot is the fence line (1 m grid); red items are outside it, on the house or overlapping. Things on decking stand on it in 3D.</span>'; return; }
   if(!it&&PAGE===4){ b.innerHTML='<span class="note">Tap a light in the list to add it, or drag it onto the plan. Ceiling lights hang from this floor’s ceiling; wall lights and strips jump flush to a wall. Your furniture is shown faint so you can place lights round it. Switch them on in the 3D page (💡 Lights).</span>'; return; }
   if(!it){ b.innerHTML=`<span class="note">Tap a fitting in the list to add it, or drag it onto the plan. Drag items to move them; they jump flush to a wall when they get close. Drag empty floor to pan, pinch or use + and − to zoom.</span>`; return; }
   const C=CAT[it.t], [w,d]=isz(it), z=has(it.t,'z'), zx=has(it.t,'x'), tv=C[6]==='tv';
@@ -2096,7 +2354,10 @@ function zoom(k,cx,cy){ const [x,y,w,h]=getVb(); if(cx==null){cx=x+w/2;cy=y+h/2;
     const b=ev.target.closest('[data-cat]'); if(b) addItem(+b.dataset.cat);
     const g=ev.target.closest('[data-cg]'); if(g){ g.parentElement.classList.toggle('shut'); } });
 
-  $('fsel').addEventListener('change',ev=>{ if(!DWMODE) return; const q=ev.target.closest('[data-dk]'), r=dwCur(); if(!q||!r) return;
+  $('fsel').addEventListener('change',ev=>{ const gq=ev.target.closest('[data-gs]'); if(gq&&SEL){ const it=SEL, v=+gq.value, [w,d]=isz(it); if(!isFinite(v)) return;
+      if(gq.dataset.gs==='w'){ it.w=Math.max(20,Math.min(3000,Math.round(v))); it.d=d; } else if(gq.dataset.gs==='d'){ it.d=Math.max(20,Math.min(3000,Math.round(v))); it.w=w; } else it.e=Math.max(5,Math.min(1275,Math.round(v/5)*5));
+      saveFit(); syncHash(); drawItems(); selBar(); codeBar(); return; }
+    if(!DWMODE) return; const q=ev.target.closest('[data-dk]'), r=dwCur(); if(!q||!r) return;
     if(q.dataset.dk==='m') dwSet(r.key,{m:q.value===''?null:+q.value}); else if(q.dataset.dk==='colp') dwSet(r.key,{col:q.value.toUpperCase()}); else return; dwCommit(); });
   $('fsel').addEventListener('click',ev=>{
     if(DWMODE){ dwClick(ev); return; }
@@ -2117,6 +2378,7 @@ function zoom(k,cx,cy){ const [x,y,w,h]=getVb(); if(cx==null){cx=x+w/2;cy=y+h/2;
       case 'col': case 'col2': { const t=b.dataset.a==='col2'?'c2':'col', p=$('fcol'); p.hidden=!(p.hidden||COLT!==t); COLT=t; if(!p.hidden) p.innerHTML=`<div class="note" style="margin-top:6px">${t==='c2'?'Worktop':'Body'} colour</div>`+colPanel(); return; }
       case 'hex': { const v=($('fhex').value||'').trim().replace(/^#?/,'#').toUpperCase(); if(!/^#[0-9A-F]{6}$/.test(v)){ $('fhex').style.borderColor='var(--warn)'; return; } it[COLT]=v; break; }
       case 'nocol': it[COLT]=null; break;
+      case 'sunk': it.sc=it.sc?0:1; break;
       case 'scr': it.sc=SCR_ORDER[(SCR_ORDER.indexOf(it.sc||0)+1)%SCR_ORDER.length]; break;
       case 'le-': case 'le+': { const G=LGT[CAT[it.t][0]]; it.e=Math.max(G.lo,Math.min(G.hi,lightE(it)+(b.dataset.a==='le+'?5:-5))); break; }
       case 'e-': case 'e+': it.e=Math.max(40,Math.min(220,(it.e||110)+(b.dataset.a==='e+'?5:-5))); break;
@@ -2132,6 +2394,7 @@ function zoom(k,cx,cy){ const [x,y,w,h]=getVb(); if(cx==null){cx=x+w/2;cy=y+h/2;
     else if(a.dataset.z==='paint'){ PMODE=!PMODE; a.setAttribute('aria-pressed',PMODE); if(PMODE&&DWMODE){ DWMODE=false; document.querySelector('[data-z="dw"]').setAttribute('aria-pressed',false); renderFit(true); } SEL=null; drawItems(); selBar(); }
     else if(a.dataset.z==='dw'){ DWMODE=!DWMODE; a.setAttribute('aria-pressed',DWMODE); if(DWMODE&&PMODE){ PMODE=false; document.querySelector('[data-z="paint"]').setAttribute('aria-pressed',false); } SEL=null; DSEL=null; renderFit(true); }
     else if(a.dataset.z==='snap'){ SNAP=!SNAP; a.setAttribute('aria-pressed',SNAP); a.textContent=SNAP?'Snap: on':'Snap: off'; }
+    else if(a.dataset.z==='clr'&&PAGE===5){ if(!onFloor(3).length||!confirm('Remove everything from the garden?')) return; ITEMS=ITEMS.filter(it=>it.f!==3); SEL=null; saveFit(); syncHash(); renderFit(false); }
     else if(a.dataset.z==='clr'){ const L4=PAGE===4; if(!onFloor(FFLOOR).some(([it])=>isLight(it)===L4)) return; if(!confirm('Remove every '+(L4?'light':'fitting')+' on the '+FLOORS[FFLOOR].toLowerCase()+'?')) return;
       ITEMS=ITEMS.filter(it=>!(it.f===FFLOOR&&isLight(it)===L4)); SEL=null; saveFit(); syncHash(); renderFit(false); }
   });
@@ -2211,7 +2474,7 @@ function palHtml(names,pick){
   return names.map(g=>`<section class="cgrp"><button type="button" class="cgh" data-cg="${g}">${g}</button><div class="cits">${CAT.map((c,i)=>[c,i]).filter(([c])=>pick(c,g)).map(([c,i])=>{
     const s=Math.max(c[3],c[4])+10; return `<button type="button" class="cit" data-cat="${i}" title="${esc(c[2])}"><svg viewBox="${-s/2} ${-s/2} ${s} ${s}" width="34" height="34">${itemSvg({t:i,x:0,y:0,r:0},-1)}</svg><span>${esc(c[2])}<small>${c[3]} × ${c[4]}${c[5]>5?' × '+c[5]:''}</small></span></button>`; }).join('')}</div></section>`).join('');
 }
-function buildPal(){ $('fpal').innerHTML=PAGE===4?palHtml(LSUBS,(c,g)=>LSUB[c[0]]===g):palHtml(CGROUPS,(c,g)=>c[1]===g); }
+function buildPal(){ $('fpal').innerHTML=PAGE===4?palHtml(LSUBS,(c,g)=>LSUB[c[0]]===g):PAGE===5?palHtml(GSUBS,(c,g)=>c[1]==='Garden'&&GDEF[c[0]].s===g):palHtml(CGROUPS,(c,g)=>c[1]===g); }
 
 /* ---- 3D ---- */
 function lightTex(T){
@@ -2305,7 +2568,7 @@ const W3={scene:null,renderer:null,camera:null,groups:null,key:'',mode:'walk',bo
   pos:{x:555,y:900,z:0},yaw:0,pitch:0,feet:0,eye:160,orb:{tx:555,ty:331,tz:150,r:1700,th:0.6,ph:1.0},
   joy:{x:0,y:0},keys:{},showUpTo:3,fit:true,running:false,last:0,spots:{},src:'cur',srcCode:null,srcItems:null,
   sun:{on:false,doy:80,min:780,trees:true},vx:{p:false,e:false,r:false,d:true},vxn:{p:0,e:0,r:0,d:0},vxInfo:null,D:null,dl:{on:false,data:null,mesh:{}},sunL:null,sunD:null,hemi:null,dl:null,dl2:null,env:null,lights:{on:false,circ:{c:true,p:true,s:true,l:true},inst:[],em:[],pool:[],pt:0}};
-const FB3={0:0,1:264.3,2:517.8}, FT3={0:240.3,1:500,2:752.8}, DX3=246;
+const FB3={0:0,1:264.3,2:517.8,3:-16}, FT3={0:240.3,1:500,2:752.8}, DX3=246;
 /* v48 Velux: porch gable and shallow rear-extension lean-to. Eave tops sit at 252 cm; the lean-to rises towards the house wall, so the first-floor full-height windows over it get a sill 15 cm above the roof there */
 const EXT_DEG=10, PORCH_DEG=30;
 /* v70: R11 = R8 with a flat roof (deck top EXT_FLAT, rooflights on 15 cm kerbs). R8/R11 panes lie long edge along the rear wall, at the top by the house */
@@ -2442,7 +2705,7 @@ function gen3d(c,items,paint,fin,dw){
   const boxes=[], prisms=[];
   const extSill=extSillOf(c);
   const box=(n,lay,m,x1,y1,z1,x2,y2,z2,col)=>{ if(x2>x1&&y2>y1&&z2>z1+0.5){ const o={n,lay,m,x1,y1,z1,x2,y2,z2,col}; boxes.push(o); return o; } return null; };
-  const LAY={0:'g',1:'f',2:'l'}, FITL={0:'gF',1:'fF',2:'lF'};
+  const LAY={0:'g',1:'f',2:'l'}, FITL={0:'gF',1:'fF',2:'lF',3:'gF'};
   /* v61: outside the building on floor f? (main block plus that floor's extensions/porch/garage shells) - picks brick vs plaster, and which side of a window is outside */
   const SHF=[0,1,2].map(f=>[[0,0,1110,662]].concat(els.filter(e=>e.t==='sh'&&e.f===f&&e.x1<1110).map(e=>[e.x1,e.y1,e.x2,e.y2])));
   const isOut=(f,x,y)=>!SHF[Math.max(0,Math.min(2,f))].some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
@@ -2819,7 +3082,9 @@ function gen3d(c,items,paint,fin,dw){
   /* sofa modules get an arm on any open end: look just past each end for another sofa piece */
   const sofaK=['sofa0','sofa1','sofa2','arm'], sofas=items.filter(it=>sofaK.includes(CAT[it.t][6])).map(it=>{ const [w,d]=isz(it), a=(it.r||0)*Math.PI/180, ex=Math.abs(w/2*Math.cos(a))+Math.abs(d/2*Math.sin(a)), ey=Math.abs(w/2*Math.sin(a))+Math.abs(d/2*Math.cos(a)); return {it,x1:it.x-ex,x2:it.x+ex,y1:it.y-ey,y2:it.y+ey}; });
   const sofaAt=(self,f,x,y)=>sofas.some(q=>q.it!==self&&q.it.f===f&&x>q.x1-3&&x<q.x2+3&&y>q.y1-3&&y<q.y2+3);
-  items.forEach((it,ii)=>{ if(CAT[it.t][1]==='Lighting') return; const C=CAT[it.t], [w,d]=isz(it), h=C[5], k=C[6], mb=matOf(it.m), mtp=matOf(it.m2), col=it.col||(mb&&DEFCOL[k]?mb.col:null)||DEFCOL[k]||null, c2=it.c2||(mtp?mtp.col:null), f=it.f, z=FB3[f], L=FITL[f];
+  items.forEach((it,ii)=>{ if(CAT[it.t][1]!=='Garden'||it.f!==3) return; const C=CAT[it.t], [w,d]=isz(it), pk=PK.push({t:'item',i:ii,part:'body'})-1;   /* v86 garden items, on the lawn or on decking */
+    emit(gardenParts(C[0],C[6],w,d,gH(it),it.col||DEFCOL[C[6]]||null,{sunk:!!it.sc}),it.x,it.y,it.r||0,w,d,FB3[3]+(C[6]==='gdeck'?0:gardenLift(it,items)),FITL[3],GDEF[C[0]].nm,()=>({pk})); });
+  items.forEach((it,ii)=>{ if(CAT[it.t][1]==='Lighting'||CAT[it.t][1]==='Garden') return; const C=CAT[it.t], [w,d]=isz(it), h=C[5], k=C[6], mb=matOf(it.m), mtp=matOf(it.m2), col=it.col||(mb&&DEFCOL[k]?mb.col:null)||DEFCOL[k]||null, c2=it.c2||(mtp?mtp.col:null), f=it.f, z=FB3[f], L=FITL[f];
     const pkB=PK.push({t:'item',i:ii,part:'body'})-1, pkT=PK.push({t:'item',i:ii,part:'top'})-1, hasTop=['unit','sinkU','bar'].includes(k);
     const tag=q=>{ const A=Array.isArray(q), m=A?q[6]:q.m, cc=A?q[7]:q.c, z0=A?q[4]:q.z0;
       if(hasTop&&z0===87&&((k==='bar'&&m==='unit')||(k!=='bar'&&m==='worktop'&&cc===(c2||null)))) return {pk:pkT,fm:mtp&&mtp.tx};
@@ -3706,7 +3971,7 @@ function w3Build(c,items,paint,fin,dw){
   const dl2=new T.DirectionalLight(0xFFFFFF,0.18); dl2.position.set(900,800,-1200); sc.add(dl2);
   W3.hemi=hemi; W3.dl=dl; W3.dl2=dl2; w3SunRig(T,sc);
   const gg=new T.PlaneGeometry(12000,12000), gu=gg.attributes.uv; for(let i=0;i<gu.count;i++) gu.setXY(i,gu.getX(i)*12000,gu.getY(i)*12000);
-  const gnd=new T.Mesh(gg,new T.MeshLambertMaterial({color:MCOL.ground,map:w3Tex(T).grass.map})); gnd.rotation.x=-Math.PI/2; gnd.position.set(555,-16,331); gnd.receiveShadow=true; sc.add(gnd); w3Site(T,sc);
+  const gnd=new T.Mesh(gg,new T.MeshLambertMaterial({color:MCOL.ground,map:w3Tex(T).grass.map,polygonOffset:true,polygonOffsetFactor:6,polygonOffsetUnits:24}));   /* v86: pushed back so flat garden items (paving, ponds, beds) win over the lawn */ gnd.rotation.x=-Math.PI/2; gnd.position.set(555,-16,331); gnd.receiveShadow=true; sc.add(gnd); w3Site(T,sc);
   const groups={}; ['g','gF','f','fF','l','lF','r','pOn','pOff','eOn','eOff','rOn','rOff','dOn','dOff'].forEach(k=>{ groups[k]=new T.Group(); sc.add(groups[k]); }); W3.groups=groups;
   /* merge everything per layer, material and colour. v61: each face picks its own surface (floor/ceiling/brick/plaster/roof tiles…)
      from its source material and which way it faces, and gets world-scale UVs in cm so a texture lies true across every surface */
@@ -3762,10 +4027,10 @@ function w3Build(c,items,paint,fin,dw){
     groups[lay].add(new T.LineSegments(g,new T.LineBasicMaterial({color:0x4A4540,transparent:true,opacity:0.35}))); });
   /* collision: solid boxes and walkable tops, hashed in 1 m cells */
   const hash=new Map(); const add=(o,x1,y1,x2,y2)=>{ for(let i=Math.floor(x1/100);i<=Math.floor(x2/100);i++) for(let j=Math.floor(y1/100);j<=Math.floor(y2/100);j++){ const k=i+','+j; (hash.get(k)||hash.set(k,[]).get(k)).push(o); } };
-  M.boxes.forEach(b=>{ const walk=b.n==='slab'||b.n==='tread'||b.n==='floorpaint', solid=!walk&&!['roof','rug','top','glassX','trim','frame','sill','leaf','handle'].includes(b.n)&&b.lay!=='r'||b.n==='chimney';
+  M.boxes.forEach(b=>{ const walk=b.n==='slab'||b.n==='tread'||b.n==='floorpaint'||b.n==='deck', solid=!walk&&!['roof','rug','top','glassX','trim','frame','sill','leaf','handle'].includes(b.n)&&b.lay!=='r'||b.n==='chimney';
     if(walk||solid) add({b,walk,solid},b.x1,b.y1,b.x2,b.y2); });
   M.prisms.forEach(p=>{ if(p.ax!=='z') return; const xs=p.pts.map(q=>q[0]), ys=p.pts.map(q=>q[1]);
-    const o={p,walk:!!p.walk,solid:!p.walk&&p.n!=='rug'&&p.n!=='top',b:{x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys),z1:p.a0,z2:p.a1}};
+    const pw=!!p.walk||p.n==='deck', o={p,walk:pw,solid:!pw&&p.n!=='rug'&&p.n!=='top',b:{x1:Math.min(...xs),y1:Math.min(...ys),x2:Math.max(...xs),y2:Math.max(...ys),z1:p.a0,z2:p.a1}};
     add(o,o.b.x1,o.b.y1,o.b.x2,o.b.y2); });
   W3.D=M.dl; W3.dl.data=null; W3.dl.mesh={}; W3.hash=hash; W3.vxInfo=M.vx; W3.vxn={p:0,e:0,r:0,d:0}; M.vx.list.forEach(q=>W3.vxn[q.z]++);
   w3Lights(T,sc,M,items); w3VxUI(); w3Goto(0); w3Resize(); w3SunApply(); w3LightsUI(); w3LightsPool(true); if(XR.on) xrCull(false);
@@ -4009,7 +4274,7 @@ async function bdSave(asNew,force,o){ o=o||{};
   if(!p){ try{ const s=JSON.parse(localStorage.getItem(KEY)||'null'); if(s&&typeof s==='object') splitM(s); if(s&&typeof s==='object'&&exists(s)) p=s; }catch(e){} }
   applyPicks(p||{},true,fi);
   try{ if(location.hash) history.replaceState(null,'',location.pathname+location.search); }catch(e){}
-  let pg=1; try{ pg=+localStorage.getItem('lindens-page')||1; }catch(e){} if((pg===2||pg===4)&&state().complete) setPage(pg); else if(pg===3) setPage(3);
+  let pg=1; try{ pg=+localStorage.getItem('lindens-page')||1; }catch(e){} if((pg===2||pg===4||pg===5)&&state().complete) setPage(pg); else if(pg===3) setPage(3);
 })();
 </script>
 
