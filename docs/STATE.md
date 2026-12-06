@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 3 Dec 2026 · app version v82_
+_Last updated: 6 Dec 2026 · app version v83_
 
 ## Current state
+- v83 (6 Dec): new WC/utility option **W13** (appended, from Daren's sketch on W10): one 2.6 × 2.4 m utility (corridor + old WC walls gone, both old windows kept: `WE` 202–286 and `WN` 60–160), entered by the old kitchen door; 1.0 × 1.4 m WC (x 298–396, y 400–536) built into the hall corner, door on its west wall near the kitchen wall; WC west wall x 288 (just clear of the utility window) runs down to the front wall, closing off a low store under the winders (door from the utility). Hall starts x 406 (H2 `ci`/`RS` too). Rules: as W10 (S4/S5, not H4) but A3 or A4. Tested headless: rules, plan, 3D build, code round-trip. Daren to move his hall wardrobe fitting east on page 2 and check W13 in 3D.
 - v82 (3 Dec): VR **stepped stick movement, on by default** (`xrStep`, 50 cm hop every 0.3 s, stick click = 1 m; instant height changes). Eye tab → Stick movement: Stepped/Smooth (localStorage `lindensMove`). Daren to try on the Quest, incl. stairs.
 - v81 (2 Dec): VR lighting fix. Lamps glowed everywhere because light range is compared in view space (metres, rig x100); `w3LightsPool` now divides it by the rig scale, uses 3 real lights in VR and hides unused ones (jerky menu: suspected frame rate, not measured). VR snapshots restore full range. **Daren to test on the Quest: glow gone? menu smooth with lights on and off?** If still jerky: lower framebuffer scale / VR shadows, then baked lighting.
 - Single-file app: `index.html` (~3,930 lines). Plus `.nojekyll`. No build step.
