@@ -96,5 +96,5 @@ _Last updated: 6 Dec 2026 · app version v85_
 - Check FP5 and DS1 in plan and 3D (leaf look, fire facing, clearances); W10 too in the 3D walk-through (corridor, slider, WC) and confirm dimensions/fixtures look right.
 - Review v42 loft stair (L4 + LO11) with the family/architect in the 3D walk-through.
 - Continue defining and refining the fittings list.
-- **Garden page scoped** in `docs/GARDEN.md` (not built): waiting on plot size/shape, slope, things to keep, own page vs page-2 group.
+- **Garden page scoped** in `docs/GARDEN.md` (not built): decisions made (fence outline, flat, own page 4) — next chat starts build step 1.
 - Keep this file and the section map current after each change.
