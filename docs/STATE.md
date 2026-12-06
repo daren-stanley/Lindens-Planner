@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 6 Dec 2026 · app version v83_
+_Last updated: 6 Dec 2026 · app version v84_
 
 ## Current state
+- v84 (6 Dec): **W13 also goes with S7** (rule was S7⇔W12; now W12→S7 and S7→W12 or W13). With S7: no store (S7's winders sit low over x 262–350, gen3d would clip the store wall away), the utility runs on under the winders; WC west wall stops at y 546; hall extended with `R(0,406,400,467,546,'ci')` up to the WC wall.
 - v83 (6 Dec): new WC/utility option **W13** (appended, from Daren's sketch on W10): one 2.6 × 2.4 m utility (corridor + old WC walls gone, both old windows kept: `WE` 202–286 and `WN` 60–160), entered by the old kitchen door; 1.0 × 1.4 m WC (x 298–396, y 400–536) built into the hall corner, door on its west wall near the kitchen wall; WC west wall x 288 (just clear of the utility window) runs down to the front wall, closing off a low store under the winders (door from the utility). Hall starts x 406 (H2 `ci`/`RS` too). Rules: as W10 (S4/S5, not H4) but A3 or A4. Tested headless: rules, plan, 3D build, code round-trip. Daren to move his hall wardrobe fitting east on page 2 and check W13 in 3D.
 - v82 (3 Dec): VR **stepped stick movement, on by default** (`xrStep`, 50 cm hop every 0.3 s, stick click = 1 m; instant height changes). Eye tab → Stick movement: Stepped/Smooth (localStorage `lindensMove`). Daren to try on the Quest, incl. stairs.
 - v81 (2 Dec): VR lighting fix. Lamps glowed everywhere because light range is compared in view space (metres, rig x100); `w3LightsPool` now divides it by the rig scale, uses 3 real lights in VR and hides unused ones (jerky menu: suspected frame rate, not measured). VR snapshots restore full range. **Daren to test on the Quest: glow gone? menu smooth with lights on and off?** If still jerky: lower framebuffer scale / VR shadows, then baked lighting.
@@ -30,7 +31,6 @@ _Last updated: 6 Dec 2026 · app version v83_
 - v68 (28 Nov): **Doors & windows** per opening.
 - v66: **master pick split in three** (STRUCT now 16 chars: `…,'A','ME','MD'`; CS[1] gains ME, MD; group First floor = L, M, ME, MD, N, B).
 - v64: **MB Board 2 is now a shared (editable) board** in Supabase (id d10e01a2…, v1, author Daren; codes = the v63 preset). The "Start from a board…" built-in group now lists **only the Original house** (`bdMenu`: `built` = `DRAWN` '0' only). Other `DRAWN` en… (details in git history)
-- v63–v65: MB Board 2 preset from MB Architecture P9100 rev P1 (W11 utility + WC under the flipped stair, M13 ensuite, now E13+D3); v64 made it a shared Supabase board and the built-in list shows only the Original house (details in git history).
 - v61: 3D realism pass (items 1–4 of the 26 Nov plan).
 - v57: **VR (WebXR) for the Quest 3S** on page 3. "Enter VR" + Standing/Seated buttons (`#w3vr`, shown only if `isSessionSupported('immersive-vr')`). Code block `XR` / `xr*` just before the three.js scene section. Camera lives in `W3.rig` (scaled ×100 in VR, c… (details in git history)
 - v42–v62 (details in git history; v55–v60 incl. S1 landing, LO12, snapshot, VR): L4 loft stair + LO11 (v42); W10 utility/WC (v43); FP5 three-sided fire + DS telescopic slider, 7-char fit code (v44–45); floor areas + stairs cards (v46); sun simulator, `SUN_ENV`, `SITE.bx` (v47); Velux zones + daylight map… (details in git history)

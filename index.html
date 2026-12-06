@@ -197,9 +197,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v83 · 6 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v84 · 6 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v83';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v84';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -322,7 +322,7 @@ const SLOTS={
   ['W10','Utility + garage corridor, WC off it','Utility under the stair · 0.8 m corridor to the garage door · WC through a slider on the corridor’s south side'],
   ['W11','Utility in the old cloakroom, big WC under the stair','Utility with doors to the garage and the kitchen · 1.8 × 2.4 m WC under the stair, entered from the utility · old kitchen door closed'],
   ['W12','Utility in the old cloakroom, WC and coat store beside the stair','Utility with doors to the garage and the kitchen · L-shaped WC (1.8 × 1.4 m, running on under the stair top) entered from the utility · 0.65 × 1.4 m coat and boot store off the hall · old kitchen door closed · goes with S7'],
-  ['W13','Big utility in the old cloakroom, WC in the hall corner','One 2.6 × 2.4 m utility (old corridor + cloakroom opened up, both windows kept) entered by the old kitchen door · 1.0 × 1.4 m WC on the left as you come in, built into the hall corner · store under the winders · goes with S4/S5']]},
+  ['W13','Big utility in the old cloakroom, WC in the hall corner','One 2.6 × 2.4 m utility (old corridor + cloakroom opened up, both windows kept) entered by the old kitchen door · 1.0 × 1.4 m WC on the left as you come in, built into the hall corner · store under the winders · goes with S4, S5 or S7']]},
  G:{name:'Garage',opts:[
   ['G1','4.1 × 5.6 m','Side passage infilled'],
   ['G2','4.1 × 4.6 m + utility','0.8 m longer · garage utility with garden door'],
@@ -453,10 +453,10 @@ const RULES=[
  [['S','K'],c=>c.S==='S1'||inn(c.K,['K1','K3'])],                       /* K0/K4 keep the original hall, which needs today's stair */
  [['S','W'],c=>c.W!=='W6'||c.S==='S6'],                                      /* big WC under the U-stair */
  [['S','W'],c=>c.W!=='W2'||c.S!=='S1'],                                      /* the 0.8 m WC sits where today's half landing is */
- [['S','W'],c=>!inn(c.W,['W3','W4','W5','W10','W11','W13'])||inn(c.S,['S4','S5'])],             /* rooms under the high end of a flipped stair */
+ [['S','W'],c=>!inn(c.W,['W3','W4','W5','W10','W11','W13'])||inn(c.S,['S4','S5'])||c.W==='W13'&&c.S==='S7'],             /* rooms under the high end of a flipped stair */
  [['S','W'],c=>c.W!=='W9'||c.S==='S1'],                                      /* WC entered from today's half landing */
  [['S','W'],c=>c.W!=='W0'||c.S==='S1'],
- [['S','W'],c=>(c.S==='S7')===(c.W==='W12')],                                 /* v80: S7 and W12 are drawn together (MB drawings, 2 Dec) */
+ [['S','W'],c=>c.W==='W12'?c.S==='S7':c.S!=='S7'||c.W==='W13'],   /* v83: W13 also fits S7 */                                 /* v80: S7 and W12 are drawn together (MB drawings, 2 Dec) */
  [['W','G'],c=>(c.W==='W0')===(c.G==='G0')],
  [['W','G'],c=>!inn(c.W,['W7','W8'])||c.G==='G2'],                           /* utility moves behind the garage */
  [['W','A'],c=>c.W==='W10'?c.A==='A3':c.A==='A3'?inn(c.W,['W1','W2','W3','W4','W6','W9','W11','W12','W13']):c.A==='A4'?inn(c.W,['W1','W2','W3','W4','W6','W11','W12','W13']):true],   /* door from a utility in the old cloakroom (W9's worktop fills the south end); W10's corridor ends at the A3 door */
@@ -688,10 +688,11 @@ const GEO={
  /* v83 W13 (Daren's sketch on W10, 6 Dec): corridor + WC walls removed, one utility with both old windows; WC (1.0 × 1.4 m) in the hall corner,
     door on its west side near the kitchen wall; WC west wall as far west as the utility window allows (x 288), wall carried down to the front wall
     boxes in a low store under the winders */
- W13:c=>[R(0,26,400,288,636,'ut','Utility','2.6 × 2.4'),R(0,298,400,396,536,'we','WC','1.0 × 1.4'),R(0,298,546,380,636,'ut'),
-   WA(0,288,400,298,636),WA(0,396,400,406,546),WA(0,298,536,396,546),WA(0,380,546,386,636),
-   D(0,288,412,298,482),D(0,288,566,298,626),D(0,212,390,272,400),
-   WE(0,202,636,286,662),WN(0,60,636,160,662),TX(0,245,382,'old door = way in'),TX(0,347,684,'WC: extract fan')],
+ W13:c=>{const s7=c.S==='S7';return [R(0,26,400,288,636,'ut','Utility','2.6 × 2.4'),R(0,298,400,396,536,'we','WC','1.0 × 1.4'),R(0,s7?288:298,546,s7?350:380,636,'ut'),
+   WA(0,288,400,298,s7?546:636),WA(0,396,400,406,546),WA(0,298,536,396,546),...(s7?[R(0,406,400,467,546,'ci')]:[WA(0,380,546,386,636)]),   /* S7: the hall runs on to the WC wall */
+   D(0,288,412,298,482),...(s7?[]:[D(0,288,566,298,626)]),D(0,212,390,272,400),   /* S7: the winders sit low over this corner, so the utility runs on under them (no store) */
+  
+   WE(0,202,636,286,662),WN(0,60,636,160,662),TX(0,245,382,'old door = way in'),TX(0,347,684,'WC: extract fan')];},
  W11:c=>[R(0,26,400,192,636,'ut','Utility','1.7 × 2.4'),R(0,202,400,380,636,'we','WC','1.8 × 2.4'),
    WA(0,380,400,386,499),WA(0,380,499,386,636),D(0,192,410,202,476),D(0,110,390,180,400),
    WE(0,202,636,286,662),WN(0,60,636,160,662),TX(0,120,382,'new door'),TX(0,300,382,'old door closed')],
