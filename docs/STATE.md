@@ -79,7 +79,6 @@ _Last updated: 6 Dec 2026 · app version v85_
 - Daren to try v62 on the phone: 🎨 Finishes → tap walls/floors/units, check the panel scrolls into view, rebuild speed after each change, and that Save in the board bar picks the finishes up.
 - Phase 2 (agreed idea): **"From photo"** materials — photo/screenshot of a brochure, 4-corner straighten, set real size (e.g. one 60 cm tile), edge blend, upload to Supabase Storage behind the family passcode; MATS-like entries referenced by id in the code. Alternatively Daren gives product names and Claude adds maker swatches to the library.
 - Maybe: finishes for ceilings, splashback strip behind worktops, stair treads/rails, doors; per-colour draw calls grow with many finishes (watch the Quest); pick with the VR controller ray.
-- Look at v61 on the phone and the Quest: textures/trim/fittings, frame rate in VR (with and without sun), door leaves that open the wrong way, and try a snapshot with “+ depth & lines” into an AI render tool (depth + line images as ControlNet inputs).
 - Exterior is brick everywhere (dormer cheeks tile-hung); add a render/brick choice if the real house differs.
 - v52 fixed the corridor-under-the-loft-stair problem (see above). Review with the architect: the front dormer is now much bigger (2.2 × 2.4–2.9 m, 2.0–2.4 m face) — planning risk on the road side.
 - Supabase `save_board` (24 Nov): code check widened to `^LND-[0-9A-Z]{12,20}(-[0-9A-Z]{3,16})?$` (old `{3,6}` fit part refused 7-char fit codes since DS was added in v44).
@@ -97,4 +96,5 @@ _Last updated: 6 Dec 2026 · app version v85_
 - Check FP5 and DS1 in plan and 3D (leaf look, fire facing, clearances); W10 too in the 3D walk-through (corridor, slider, WC) and confirm dimensions/fixtures look right.
 - Review v42 loft stair (L4 + LO11) with the family/architect in the 3D walk-through.
 - Continue defining and refining the fittings list.
+- **Garden page scoped** in `docs/GARDEN.md` (not built): waiting on plot size/shape, slope, things to keep, own page vs page-2 group.
 - Keep this file and the section map current after each change.
