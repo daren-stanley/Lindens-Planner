@@ -197,9 +197,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v84 · 6 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v85 · 6 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v84';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v85';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -688,10 +688,9 @@ const GEO={
  /* v83 W13 (Daren's sketch on W10, 6 Dec): corridor + WC walls removed, one utility with both old windows; WC (1.0 × 1.4 m) in the hall corner,
     door on its west side near the kitchen wall; WC west wall as far west as the utility window allows (x 288), wall carried down to the front wall
     boxes in a low store under the winders */
- W13:c=>{const s7=c.S==='S7';return [R(0,26,400,288,636,'ut','Utility','2.6 × 2.4'),R(0,298,400,396,536,'we','WC','1.0 × 1.4'),R(0,s7?288:298,546,s7?350:380,636,'ut'),
-   WA(0,288,400,298,s7?546:636),WA(0,396,400,406,546),WA(0,298,536,396,546),...(s7?[R(0,406,400,467,546,'ci')]:[WA(0,380,546,386,636)]),   /* S7: the hall runs on to the WC wall */
-   D(0,288,412,298,482),...(s7?[]:[D(0,288,566,298,626)]),D(0,212,390,272,400),   /* S7: the winders sit low over this corner, so the utility runs on under them (no store) */
-  
+ W13:c=>{const s7=c.S==='S7';return [R(0,26,400,288,636,'ut','Utility','2.6 × 2.4'),R(0,298,400,396,536,'we','WC','1.0 × 1.4'),R(0,298,546,s7?350:380,636,'ut'),
+   WA(0,288,400,298,636),WA(0,396,400,406,546),WA(0,298,536,396,546),...(s7?[R(0,406,400,467,546,'ci'),WA(0,350,546,356,636)]:[WA(0,380,546,386,636)]),   /* S7: the hall runs on to the WC wall */
+   D(0,288,412,298,482),Object.assign(D(0,288,566,298,626),{hd:160}),D(0,212,390,272,400),   /* low cupboard door under the winders */
    WE(0,202,636,286,662),WN(0,60,636,160,662),TX(0,245,382,'old door = way in'),TX(0,347,684,'WC: extract fan')];},
  W11:c=>[R(0,26,400,192,636,'ut','Utility','1.7 × 2.4'),R(0,202,400,380,636,'we','WC','1.8 × 2.4'),
    WA(0,380,400,386,499),WA(0,380,499,386,636),D(0,192,410,202,476),D(0,110,390,180,400),
@@ -2496,7 +2495,7 @@ function gen3d(c,items,paint,fin,dw){
     if(f===2){ fillR(m,{x1:26,y1:433,x2:1084,y2:443},1); els.filter(e=>e.f===2&&(e.t==='s'||e.t==='wn'||(e.t==='r'&&e.cls==='ci'&&e.y2>433))).forEach(e=>fillR(m,e,0)); }   /* knee wall, open where a loft stair or its arrival passes */
     const specs={1:null}; const key=sp=>sp.join();
     els.filter(e=>e.f===f&&['w','d','pk'].includes(e.t)).forEach(e=>{
-      const sp=e.t==='w'?wspec(f,e):['door',0,(e.x2<=0||(e.x2-e.x1>150&&e.y2-e.y1<=10))?210:(f===0?205:200)];
+      const sp=e.t==='w'?wspec(f,e):['door',0,e.hd||((e.x2<=0||(e.x2-e.x1>150&&e.y2-e.y1<=10))?210:(f===0?205:200))];
       let sid=Object.keys(specs).find(k=>specs[k]&&key(specs[k])===key(sp)); if(!sid){ sid=String(Object.keys(specs).length+1); specs[sid]=sp; }
       const [a,b,cc,d]=clampR(e); for(let y=b;y<d;y++) for(let x=a;x<cc;x++){ const i=y*W+x; if(m[i]) m[i]=+sid; }
       openings.push([f,e,sp]); });
@@ -2748,6 +2747,17 @@ function gen3d(c,items,paint,fin,dw){
   }
   const inH=(hs,x,y)=>hs.some(h=>x>h[0]&&x<h[2]&&y>h[1]&&y<h[3]);
   const run0=stairRun(s0,0,264.3,'g',(x,y)=>inH(holes1,x,y)?500:240.3), run1=LO0?null:stairRun(s1own,264.3,517.8,'f',(x,y)=>inH(holes2,x,y)?under(x,y):500);
+  /* v85: a wall drawn under the main stair (a cupboard or partition) used to be dropped with the stair footprint; now it rises to the underside
+     of the treads over it, in 5 cm strips so it follows the flight. Doors in it keep their opening (e.hd = a low door) */
+  if(run0){ const tr=boxes.filter(b=>b.n==='tread'&&b.lay==='g'), tp=prisms.filter(p=>p.n==='tread'&&p.lay==='g').map(p=>{ const xs=p.pts.map(q=>q[0]), ys=p.pts.map(q=>q[1]); return [Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys),p.a0]; });
+    const soffit=(x1,y1,x2,y2)=>{ let z=240.3; tr.forEach(b=>{ if(b.x1<x2&&b.x2>x1&&b.y1<y2&&b.y2>y1) z=Math.min(z,b.z1); }); tp.forEach(q=>{ if(q[0]<x2&&q[2]>x1&&q[1]<y2&&q[3]>y1) z=Math.min(z,q[4]); }); return z; };
+    const ds=els.filter(e=>e.f===0&&e.t==='d');
+    els.filter(e=>e.f===0&&e.t==='wall').forEach(w=>s0.filter(q=>q.f===0||q.f===1).forEach(q=>{ const x1=Math.max(w.x1,q.x1),x2=Math.min(w.x2,q.x2),y1=Math.max(w.y1,q.y1),y2=Math.min(w.y2,q.y2); if(x2-x1<1||y2-y1<1) return;
+      const hz=x2-x1>=y2-y1, A=hz?x1:y1, B=hz?x2:y2;
+      let run=null; const put=()=>{ if(run) box('wall','g','wall',hz?run.a:x1,hz?y1:run.a,run.lo,hz?run.b:x2,hz?y2:run.b,run.hi); };
+      for(let c1=A;c1<B;c1+=5){ const c2=Math.min(B,c1+5), r=hz?[c1,y1,c2,y2]:[x1,c1,x2,c2], mid=(c1+c2)/2;
+        const d=ds.find(d=>(hz?d.x1<=mid&&d.x2>=mid&&d.y1<y2&&d.y2>y1:d.y1<=mid&&d.y2>=mid&&d.x1<x2&&d.x2>x1)), lo=d?(d.hd||205):0, hi=soffit(...r);
+        if(run&&run.lo===lo&&Math.abs(run.hi-hi)<0.5) run.b=c2; else { put(); run={a:c1,b:c2,lo,hi}; } } put(); })); }   /* equal-height strips merged */
   /* guard rails round stair holes, open where you step off */
   /* no guard rail where a loft stair passes over the stairwell edge */
   const loftOver=(x,y)=>stairs.some(e=>e.f===1&&e.loft&&x>=e.x1-3&&x<=e.x2+3&&y>=e.y1-3&&y<=e.y2+3);
