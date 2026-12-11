@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 11 Dec 2026 · app version v87_
+_Last updated: 11 Dec 2026 · app version v88_
 
 ## Current state
+- v88 (11 Dec): new loft option **LO16** (appended) = LO15 with the two rear dormers joined into one lead-clad dormer, `DSPS` [[262,953]] (about 6.9 m); same rooms, doors and two 3-pane windows. `LEAD` flag in gen3d (LO14/15/16) now drives lead faces + `rdorm` cheeks instead of `DSPS.length>1`. Rule L7/L8 ⇔ LO13–LO16. MB Board 4 with LO16: `LND-86E54D16159H53A6`. Tested headless: code reads, flat dormer ceiling 300–950, 3D rear view. **Not seen on the phone yet.** Open: a third window in the middle of the long face?
 - v87 (11 Dec): **MB Board 4** from MB's 11 Dec drawings + Daren's comments on the mockup artifact (claude.ai artifact "MB Board 4 mockup").
   - Changed in place: **R12** two 1.6 × 0.75 m rooflights (xc 225/515, y −105…−30; 3D `extRoof` `one` branch) + 0.9 m window in the extension's west end (x 0–26, y −125…−35). **W13** WC now 1.4 × 1.4 (x 256–396, y 400–540; west wall x 246), store under the winders moves with it, utility 2.2 × 2.4 with one 1.2 m window centred on the front wall (x 76–196; both old windows gone; S7's `WE 202–286` + "extract fan" text skipped with W13), kitchen door moved to x 176–236.
   - New (appended): **S8** (S7 + 2.35 m landing window x 306–540), **F4** (F1 + one sandblasted pane y 106–196, 0.8 m from the inside rear corner like the living slider), **D5** (D2's door x 575–655 + D4's Bedroom 2 wall), **L8** (L7 with a VELUX Dormer `VXD` x 262–518, y 424–618, kink y 521 lifted 78 cm: 1.75–1.82 m at the stair top, 1.18 m at y 560 — below Building Regs, flagged in planning notes), **LO14/LO15** (two rear dormers `DSPS` [[262,541],[682,953]], study 2.8 × 2.2 walled / open to the landing, 5.3 m bedroom with its dormer centred, eaves store west; lead-clad faces + cheeks `TX.lead`, flat grey roofs). Rules: S7→S7/S8 everywhere, L7/L8 ⇔ LO13/14/15.
