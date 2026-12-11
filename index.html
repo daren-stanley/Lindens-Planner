@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v88 · 11 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v89 · 11 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v88';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v89';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -3675,8 +3675,8 @@ function w3SnapName(){ const src=w3Source(), code=src?makeCode(src.c):'design';
 /* v61 quality pass for snapshots only: sharper sun shadows, ambient occlusion (soft shading in corners), and optionally a depth image and a
    line drawing of the same view - the inputs AI render tools (ControlNet depth / lineart) use to keep the exact layout. Speed doesn't matter for one frame. */
 const SNAPQ={vs:'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.,1.); }',
-  head:'uniform sampler2D tDepth; uniform mat4 projInv; varying vec2 vUv; vec3 vpos(vec2 uv){ float d=texture2D(tDepth,uv).x; vec4 v=projInv*vec4(uv*2.-1.,d*2.-1.,1.); return v.xyz/v.w; }\n',
-  ao:'uniform sampler2D tNormal; uniform mat4 proj; uniform float radius;\nvoid main(){ float d=texture2D(tDepth,vUv).x; if(d>=0.99999){ gl_FragColor=vec4(1.); return; }\n'+
+  head:'uniform highp sampler2D tDepth; uniform highp mat4 projInv; varying vec2 vUv; vec3 vpos(vec2 uv){ float d=texture2D(tDepth,uv).x; vec4 v=projInv*vec4(uv*2.-1.,d*2.-1.,1.); return v.xyz/v.w; }\n',
+  ao:'uniform sampler2D tNormal; uniform highp mat4 proj; uniform float radius;\nvoid main(){ float d=texture2D(tDepth,vUv).x; if(d>=0.99999){ gl_FragColor=vec4(1.); return; }\n'+
     ' vec3 P=vpos(vUv), N=normalize(texture2D(tNormal,vUv).xyz*2.-1.); vec3 t=normalize(abs(N.z)<0.99?cross(N,vec3(0.,0.,1.)):cross(N,vec3(1.,0.,0.))), b=cross(N,t);\n'+
     ' float a0=(mod(gl_FragCoord.x,4.)*4.+mod(gl_FragCoord.y,4.))/16.*6.2832, occ=0.;\n'+
     ' for(int i=0;i<24;i++){ float fi=float(i), z=(fi+0.5)/24., r=sqrt(1.-z*z), th=fi*2.39996+a0, k=(fi+1.)/24.; vec3 Q=P+(t*r*cos(th)+b*r*sin(th)+N*z)*radius*mix(0.12,1.,k*k);\n'+
@@ -3712,7 +3712,7 @@ function w3Snap(){ SHOT.want=false; const T=THREE, r=W3.renderer; if(!r||!W3.sce
     const sl=W3.sunL; if(sl&&sl.visible&&sl.castShadow){ const old=sl.shadow.mapSize.x, big=Math.min(8192,r.capabilities.maxTextureSize||4096);
       if(big>old){ const re=n=>{ sl.shadow.mapSize.set(n,n); if(sl.shadow.map){ sl.shadow.map.dispose(); sl.shadow.map=null; } }; re(big); tidy.push(()=>re(old)); } }
     const RT=(o)=>{ const t=new T.WebGLRenderTarget(W,H,o); made.push(t); return t; };
-    const dep=()=>{ const t=new T.DepthTexture(W,H); t.type=T.FloatType; made.push(t); return t; };   /* full-precision depth: the default 16-bit buffer z-fights on painted wall skins */
+    const dep=()=>{ const t=new T.DepthTexture(W,H); t.type=T.FloatType; made.push(t); return t; };   /* full-precision depth: the default 16-bit buffer z-fights on painted wall skins; v89: SNAPQ.head declares the sampler highp, or phones read it at half precision (banded stripes on walls and lawn) */
     const rtC=RT({depthTexture:dep()}); r.setRenderTarget(rtC); r.clear(); r.render(sc,cam);
     let fin=rtC, rtD=null, rtL=null;
     try{
