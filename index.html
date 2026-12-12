@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v94 · 12 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v95 · 12 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v94';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v95';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -1335,6 +1335,8 @@ const GDEF={};
  ['Practical','item',[['gButt','Water butt',60,60,100,'gbutt','n'],['gComp','Compost bin',75,75,90,'gcomp','n']]],
  ['Practical','top',[['gLine','Rotary washing line',300,300,200,'gline','nt']]]
 ].forEach(([s,nm,rows])=>rows.forEach(r=>{ GDEF[r[0]]={s,nm}; CAT.push([r[0],'Garden',r[1],r[2],r[3],r[4],r[5],r[6]]); }));
+/* v95: custom-height bookshelf, appended after the garden items (fit codes store the CAT index). Flag 'H' = height in it.e (default 90), set in the page-2 bar */
+CAT.push(['bookH','Living','Bookshelf, custom height (stretch to size)',100,30,90,'books','zH']);
 const CK={}; CAT.forEach((c,i)=>CK[c[0]]=i);
 
 const CGROUPS=['Living','Dining','Bedroom','Bathroom','Kitchen','Utility','Extras'];
@@ -1735,7 +1737,7 @@ function fitCode(items,paint,fin,dw){
   paint=paint||[]; fin=fin||[]; dw=(dw||[]).filter(dwUsed); if(!items.length&&!paint.length&&!fin.length&&!dw.length) return '';
   const b=[]; const u16=v=>{ v=Math.max(0,Math.min(65535,Math.round(v)+1000)); b.push(v>>8,v&255); };
   items.forEach(it=>{ const C=CAT[it.t], sz=(it.w&&it.w!==C[3])||(it.d&&it.d!==C[4]), pi=it.col?PAL.indexOf(it.col.toUpperCase()):-1, cm=it.col?(pi>=0?1:2):0;
-    const gd=CAT[it.t][1]==='Garden', he=it.e!=null&&(it.e!==110||CAT[it.t][1]==='Lighting'||gd); b.push(it.t, it.f|(sz?4:0)|(cm<<3)|(he?32:0)|(it.c2?64:0)|(it.sc?128:0)); u16(it.x); u16(it.y+(it.f===3?3000:0)); b.push(Math.round(((it.r||0)%360+360)%360/15)%24);
+    const gd=CAT[it.t][1]==='Garden', he=it.e!=null&&(it.e!==110||CAT[it.t][1]==='Lighting'||gd||has(it.t,'H')); b.push(it.t, it.f|(sz?4:0)|(cm<<3)|(he?32:0)|(it.c2?64:0)|(it.sc?128:0)); u16(it.x); u16(it.y+(it.f===3?3000:0)); b.push(Math.round(((it.r||0)%360+360)%360/15)%24);
     if(sz){ u16(isz(it)[0]-1000); u16(isz(it)[1]-1000); }
     if(cm===1) b.push(pi); else if(cm===2){ const n=parseInt(it.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); }
     if(he) b.push(Math.max(0,Math.min(255,Math.round(gd?it.e/5:it.e))));
@@ -2319,10 +2321,11 @@ function selBar(){
   if(!it){ b.innerHTML=`<span class="note">Tap a fitting in the list to add it, or drag it onto the plan. Drag items to move them; they jump flush to a wall when they get close. Drag empty floor to pan, pinch or use + and − to zoom.</span>`; return; }
   const C=CAT[it.t], [w,d]=isz(it), z=has(it.t,'z'), zx=has(it.t,'x'), tv=C[6]==='tv';
   const sw=it.col||DEFCOL[C[6]]||'#FFFFFF';
-  b.innerHTML=`<b>${esc(C[2])}</b><span class="dims">${w} × ${d} × ${C[5]} cm</span>
+  b.innerHTML=`<b>${esc(C[2])}</b><span class="dims">${w} × ${d} × ${gH(it)} cm</span>
    <button class="btn" data-a="rl" title="Rotate 90° anticlockwise">⟲ 90°</button><button class="btn" data-a="rr" title="Rotate 90° clockwise">⟳ 90°</button><button class="btn" data-a="r15" title="Rotate 15°">⟳ 15°</button>
    ${z||zx?`<span class="grp">Width <button class="btn" data-a="w-">−</button><button class="btn" data-a="w+">+</button></span>`:''}${z?`<span class="grp">Depth <button class="btn" data-a="d-">−</button><button class="btn" data-a="d+">+</button></span>`:''}
    ${C[6]==='shw'?`<button class="btn" data-a="scr">${SCREENS[it.sc||0]}</button>`:''}
+   ${has(it.t,'H')?`<label class="grp">Height <input class="inp" type="number" inputmode="numeric" data-gs="h" value="${gH(it)}" min="20" max="250" step="5" style="width:5.2em"> cm</label>`:''}
    ${tv?`<span class="grp">Centre ${it.e||110} cm <button class="btn" data-a="e-">−</button><button class="btn" data-a="e+">+</button></span>`:''}
    <button class="btn" data-a="col"><i class="sw" style="background:${sw};border:1px solid var(--line)"></i> ${['unit','sinkU','bar'].includes(C[6])?'Body colour':'Colour'}</button>${['unit','sinkU','bar'].includes(C[6])?`<button class="btn" data-a="col2"><i class="sw" style="background:${it.c2||(C[6]==='bar'?sw:'#3C3C3C')};border:1px solid var(--line)"></i> Worktop colour</button>`:''}
    <button class="btn" data-a="dup">Duplicate</button><button class="btn" data-a="del">Delete</button>
@@ -2391,7 +2394,7 @@ function zoom(k,cx,cy){ const [x,y,w,h]=getVb(); if(cx==null){cx=x+w/2;cy=y+h/2;
     const g=ev.target.closest('[data-cg]'); if(g){ g.parentElement.classList.toggle('shut'); } });
 
   $('fsel').addEventListener('change',ev=>{ const gq=ev.target.closest('[data-gs]'); if(gq&&SEL){ const it=SEL, v=+gq.value, [w,d]=isz(it); if(!isFinite(v)) return;
-      if(gq.dataset.gs==='w'){ it.w=Math.max(20,Math.min(3000,Math.round(v))); it.d=d; } else if(gq.dataset.gs==='d'){ it.d=Math.max(20,Math.min(3000,Math.round(v))); it.w=w; } else it.e=Math.max(5,Math.min(1275,Math.round(v/5)*5));
+      if(gq.dataset.gs==='w'){ it.w=Math.max(20,Math.min(3000,Math.round(v))); it.d=d; } else if(gq.dataset.gs==='d'){ it.d=Math.max(20,Math.min(3000,Math.round(v))); it.w=w; } else it.e=isGarden(it)?Math.max(5,Math.min(1275,Math.round(v/5)*5)):Math.max(20,Math.min(250,Math.round(v/5)*5));
       saveFit(); syncHash(); drawItems(); selBar(); codeBar(); return; }
     if(!DWMODE) return; const q=ev.target.closest('[data-dk]'), r=dwCur(); if(!q||!r) return;
     if(q.dataset.dk==='m') dwSet(r.key,{m:q.value===''?null:+q.value}); else if(q.dataset.dk==='colp') dwSet(r.key,{col:q.value.toUpperCase()}); else return; dwCommit(); });
@@ -3135,7 +3138,7 @@ function gen3d(c,items,paint,fin,dw){
   const sofaAt=(self,f,x,y)=>sofas.some(q=>q.it!==self&&q.it.f===f&&x>q.x1-3&&x<q.x2+3&&y>q.y1-3&&y<q.y2+3);
   items.forEach((it,ii)=>{ if(CAT[it.t][1]!=='Garden'||it.f!==3) return; const C=CAT[it.t], [w,d]=isz(it), pk=PK.push({t:'item',i:ii,part:'body'})-1;   /* v86 garden items, on the lawn or on decking */
     emit(gardenParts(C[0],C[6],w,d,gH(it),it.col||DEFCOL[C[6]]||null,{sunk:!!it.sc}),it.x,it.y,it.r||0,w,d,FB3[3]+(C[6]==='gdeck'?0:gardenLift(it,items)),FITL[3],GDEF[C[0]].nm,()=>({pk})); });
-  items.forEach((it,ii)=>{ if(CAT[it.t][1]==='Lighting'||CAT[it.t][1]==='Garden') return; const C=CAT[it.t], [w,d]=isz(it), h=C[5], k=C[6], mb=matOf(it.m), mtp=matOf(it.m2), col=it.col||(mb&&DEFCOL[k]?mb.col:null)||DEFCOL[k]||null, c2=it.c2||(mtp?mtp.col:null), f=it.f, z=FB3[f], L=FITL[f];
+  items.forEach((it,ii)=>{ if(CAT[it.t][1]==='Lighting'||CAT[it.t][1]==='Garden') return; const C=CAT[it.t], [w,d]=isz(it), h=gH(it), k=C[6], mb=matOf(it.m), mtp=matOf(it.m2), col=it.col||(mb&&DEFCOL[k]?mb.col:null)||DEFCOL[k]||null, c2=it.c2||(mtp?mtp.col:null), f=it.f, z=FB3[f], L=FITL[f];
     const pkB=PK.push({t:'item',i:ii,part:'body'})-1, pkT=PK.push({t:'item',i:ii,part:'top'})-1, hasTop=['unit','sinkU','bar'].includes(k);
     const tag=q=>{ const A=Array.isArray(q), m=A?q[6]:q.m, cc=A?q[7]:q.c, z0=A?q[4]:q.z0;
       if(hasTop&&z0===87&&((k==='bar'&&m==='unit')||(k!=='bar'&&m==='worktop'&&cc===(c2||null)))) return {pk:pkT,fm:mtp&&mtp.tx};
@@ -3951,7 +3954,7 @@ function finHL(){
   if(t.k==='floor'){ const e=t.room; b=[e.x1,e.y1,FB3[t.f]+1,e.x2,e.y2,FB3[t.f]+3]; }
   else if(t.k==='wall'){ const e=t.room, z0=FB3[t.f], z1=t.f===2?z0+200:FT3[t.f], s=t.s;
     b=s===0?[e.x1,e.y1+0.8,z0,e.x2,e.y1+2.5,z1]:s===1?[e.x1,e.y2-2.5,z0,e.x2,e.y2-0.8,z1]:s===2?[e.x1+0.8,e.y1,z0,e.x1+2.5,e.y2,z1]:[e.x2-2.5,e.y1,z0,e.x2-0.8,e.y2,z1]; }
-  else if(t.k==='item'){ const it=ITEMS[t.i]; if(!it) return; const [x1,y1,x2,y2]=aabb(it), z0=FB3[it.f], h=CAT[it.t][5];
+  else if(t.k==='item'){ const it=ITEMS[t.i]; if(!it) return; const [x1,y1,x2,y2]=aabb(it), z0=FB3[it.f], h=gH(it);
     b=t.part==='top'?[x1-1,y1-1,z0+86,x2+1,y2+1,z0+92]:[x1-1,y1-1,z0,x2+1,y2+1,z0+Math.max(h,6)+1]; }
   let L=b?[b]:[];
   if(t.k==='dw'&&W3.M) L=W3.M.boxes.filter(q=>q.oi&&dwSame(q.oi,t.key)&&q.n!=='glass').map(q=>[q.x1,q.y1,q.z1,q.x2,q.y2,q.z2]);
