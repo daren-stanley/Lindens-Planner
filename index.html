@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v93 · 12 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v94 · 12 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v93';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v94';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -498,6 +498,8 @@ const RULES=[
 const CS=[['S','K','R','P','W','H','G','A','F'],['S','M','ME','MD','N','B','L','LO']];   /* enumeration order; S comes first in both */
 /* v92: L9's VELUX Dormer - L8's 2.6 m dormer moved 94 cm east over the shifted turn, lower edge down to the front wall */
 var L9VXD={x1:356,x2:612,ya:660,yb:521,yc:424,lift:78};
+/* v94 LO14-LO16: west face of the study/bedroom wall (x 541, or 618 with L9 to line up with its stairwell east wall) + room size labels */
+const loW=c=>c.L==='L9'?618:541, loSt=(w,d)=>((w-262)/100).toFixed(1)+' × '+d, loBd=w=>((1084-w-10)/100).toFixed(1)+' × 4.1*', loJ=(c,w)=>c.L==='L9'?[WA(2,w,433,w+10,443)]:[];   /* loJ: short wall joining it to L9's stairwell wall */
 const NS=STRUCT.length, SIDX={}, OPTI={}, OMAX=Math.max(16,...STRUCT.map(k=>SLOTS[k].opts.length));   /* v90: per-option arrays sized to the longest slot (LO16 is the 17th loft option) */
  STRUCT.forEach((k,i)=>SIDX[k]=i); STRUCT.forEach(k=>SLOTS[k].opts.forEach((o,i)=>OPTI[o[0]]=i));
 if(STRUCT.some(k=>!CS[0].includes(k)&&!CS[1].includes(k))) throw new Error('slot missing from CS');
@@ -857,13 +859,14 @@ const GEO={
  /* v56 LO12: LO11 swapped. Store x 26-226 under the slope (no dormer), door under the ridge; office x 236-570 (v58: wall/door moved 1 m east; v67: 10 cm more, so the wall lines up with the front dormer's east side x 580) open to the stair arrival (no wall at x 370-380), one window;
     bedroom x 580-1059 so the rear dormer stays 8.4 m outside (x 226-1069, same as LO11). x 1069-1084 is solid under the slope */
  /* v87 LO14/LO15 (MB drawings, 11 Dec): two rear dormers (DSPS in gen3d: x 262-541 over the study, 682-953 centred on the bedroom), landing under the ridge from the L7/L8 stair top */
- LO14:c=>[R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,541,250,'of','Study','2.8 × 2.2 · or bathroom'),R(2,262,260,541,433,'ci','Landing'),R(2,262,433,574,521,'ci'),
-   R(2,551,26,1084,433,'be','Bedroom','5.3 × 4.1*'),D(2,300,250,380,260),D(2,541,300,551,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'Two rear dormers, 2.8 m and 2.7 m')],
- LO15:c=>[R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,541,433,'of','Study','2.8 × 2.2 · open to the landing'),R(2,262,433,574,521,'ci'),
-   R(2,551,26,1084,433,'be','Bedroom','5.3 × 4.1*'),D(2,541,300,551,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'Two rear dormers, 2.8 m and 2.7 m')],
+ /* v94: with L9 the study/bedroom wall moves east to x 618-628 so it lines up with L9's stairwell east wall (WA 618-628); landing strip runs to it too */
+ LO14:c=>{ const w=loW(c); return [R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,w,250,'of','Study',loSt(w,2.2)+' · or bathroom'),R(2,262,260,w,433,'ci','Landing'),R(2,262,433,Math.max(574,w),521,'ci'),
+   R(2,w+10,26,1084,433,'be','Bedroom',loBd(w)),...loJ(c,w),D(2,300,250,380,260),D(2,w,300,w+10,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'Two rear dormers, 2.8 m and 2.7 m')]; },
+ LO15:c=>{ const w=loW(c); return [R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,w,433,'of','Study',loSt(w,2.2)+' · open to the landing'),R(2,262,433,Math.max(574,w),521,'ci'),
+   R(2,w+10,26,1084,433,'be','Bedroom',loBd(w)),...loJ(c,w),D(2,w,300,w+10,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'Two rear dormers, 2.8 m and 2.7 m')]; },
  /* v88 LO16: LO15 with one rear dormer x 262-953 (DSPS) */
- LO16:c=>[R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,541,433,'of','Study','2.8 × 2.2 · open to the landing'),R(2,262,433,574,521,'ci'),
-   R(2,551,26,1084,433,'be','Bedroom','5.3 × 4.1*'),D(2,541,300,551,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'One rear dormer, about 6.9 m')],
+ LO16:c=>{ const w=loW(c); return [R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,w,433,'of','Study',loSt(w,2.2)+' · open to the landing'),R(2,262,433,Math.max(574,w),521,'ci'),
+   R(2,w+10,26,1084,433,'be','Bedroom',loBd(w)),...loJ(c,w),D(2,w,300,w+10,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'One rear dormer, about 6.9 m')]; },
  LO13:c=>[R(2,26,26,1084,433,'rs','Roof space','existing beams & trusses'),R(2,262,433,574,521,'ci'),TX(2,555,300,'not converted: stair up to the roof space')],   /* v80, with L7 */
  LO12:c=>[R(2,26,26,226,433,'rs','Store','2.0 m · under the slope'),R(2,236,26,570,433,'of','Office','3.3 × 4.1* open to stair'),R(2,380,433,460,468,'ci'),R(2,580,26,1059,433,'be','Bedroom','4.8 × 4.1*'),
    D(2,226,291,236,371),D(2,570,300,580,380),WN(2,288,0,508,26),WN(2,694,0,934,26),TX(2,648,-16,'Dormer about 8.1 m')],
