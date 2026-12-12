@@ -1,9 +1,11 @@
 # Lindens Planner — state
 
-_Last updated: 12 Dec 2026 · app version v90_
+_Last updated: 12 Dec 2026 · app version v91_
 
 ## Current state
-- v90 (12 Dec): **L9** (appended) = L8's stair re-split **7 W (32 cm goings) + 2 winders + 3 N** (N flight y 471–546, stair top 50 cm further north) with the bigger VELUX Dormer (`VXD` ya 660, kink yb 521, lift 78; plan dash 262,424–518,660). gen3d head 1.78 m (L8 1.23 m). 2R+G = 71 cm (just over 70) and still under 1.9 m — in the planning note. Rules: L7/L8/L9 ⇔ S7/S8 and LO13–LO16. MB Board 4 with L9 = swap L8→L9 (code char `A`).
+- v91 (12 Dec): **L9 rebuilt with L8's bottom locked** (Daren: v90's 32 cm goings cost main-stair headroom). Same 24.9 cm goings up from x 574: 7 W (x 400–574) + 2 winders (x 312–400, pivot 400,546) + 3 N (y 471–546); stairwell west wall at x 302–312 on the loft. Own dormer `L9VXD` = L8's moved 50 cm east (x 312–568), ya 660, yb 521. Loft options unchanged: LO13–LO16 all fit (exit lands in the 433–521 landing).
+  - **Main-stair headroom now measures to the loft stair's underside** (`loftSoffit` in gen3d: closed soffit 12 cm below the tread-root line, winders at their lowest; run1 built before run0). Before, the stair hole counted as 5 m clear. `stat.headAt` = pinch point.
+  - Sweep (main / loft headroom, m): L8 2.01 / 1.23 · 9+2+1 with ya 660 2.01 / 1.39 · 8+2+2 1.85 / 1.58 · **7+2+3 (L9) 1.83 / 1.78** · 6+2+4 1.84 / 1.85 · v90 L9 (32 cm goings) ~1.66 / 1.78. Main pinch is always the main winders under the loft winders; dormer x position doesn't change it. Moving the loft turn at all fails the 2.0 m main-stair rule; awaiting Daren's call.
   - **Bug fix: LO16 showed "doesn't fit" against unrelated options.** `scan()` kept per-option flags in `Uint8Array(16)`; LO16 is the 17th loft option (index 16) so it was never flagged. All per-option arrays now sized `OMAX` (longest slot, min 16). Tested: LO16's compatible set now equals LO15's in every slot.
   - Tested headless: rules, plans (FF/loft), 3D front views L8 vs L9 (three.js served locally). **Not seen on the phone yet.**
 - v89 (11 Dec): snapshot stripe fix — `SNAPQ.head` now declares `highp sampler2D tDepth` (+ highp proj matrices). Daren's phone snapshots had banded "stroked shadow" stripes along iso-depth lines (walls, lawn, ceilings): phone GPUs read the depth texture at half precision by default, so the AO pass saw stepped depth. Desktop output unchanged (pixel-identical); **Daren to confirm on the phone.**
