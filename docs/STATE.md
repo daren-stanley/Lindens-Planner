@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 12 Dec 2026 · app version v92_
+_Last updated: 12 Dec 2026 · app version v93_
 
 ## Current state
+- v93 (12 Dec): **roof fix** — `slabHoles` put the roof back over part of a VELUX Dormer when another roof window overlapped it along x (unsorted cut points; only one hole per strip). Now sorted/de-duplicated, all holes per strip cut. Roof left inside the opening: L8 1.50 → 0 m², L9 4.05 → 0 m². Loft room front roof windows are pushed above `VXD.yc` when they'd overlap it.
 - v92 (12 Dec): **L9 = start moved 44 cm east** (first riser x 618; 90 cm bottom landing to the east wall x 708 = stair width, the Part K minimum; no door opens into it). L8's 24.9 cm goings: 7 W (x 444–618) + 2 winders (x 356–444, pivot 444,546) + 3 N (y 471–546); loft stairwell walls x 346–356 / 618–628. `L9VXD` x 356–612, ya 660, yb 521. LO13–LO16 all fit.
   - v91 tried the bottom locked at x 574 (turn x 312–400): main stair overhung → 1.66 m full width. Pushing the start east until the loft turn clears the main stair (x 262–350) fixes it.
   - **Headroom stats** (gen3d `stairs[i]`): `head` = centre line, `headW` = anywhere across the width (+ `headAt`/`headWAt`). Main stair measures to the loft stair's underside (`loftSoffit`: 12 cm below the tread-root line; winders at their lowest, conservative).

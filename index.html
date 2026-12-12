@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v92 · 12 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v93 · 12 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v92';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v93';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2957,13 +2957,16 @@ function gen3d(c,items,paint,fin,dw){
     if(sl==='y') prisms.push({n,lay,m,ax:'x',pts:[[ya,zt(ya)-dz],[yb,zt(yb)-dz],[yb,zt(yb)-dz-th],[ya,zt(ya)-dz-th]],a0:xa,a1:xb});
     else prisms.push({n,lay,m,ax:'y',pts:[[xa,zt(xa)-dz],[xb,zt(xb)-dz],[xb,zt(xb)-dz-th],[xa,zt(xa)-dz-th]],a0:ya,a1:yb}); };
   /* a slab X0..X1 by Y0..Y1 sloping along y ('y') or along x ('x'); holes are {xa,xb,ya,yb} plan rectangles */
+  /* v93: cut points sorted and de-duplicated, and every hole over a strip is cut (overlapping holes used to leave the roof back over part of the VELUX Dormer) */
   const slabHoles=(sl,X0,X1,Y0,Y1,zt,th,lay,z,holes)=>{
-    const hs=holes.slice().sort((a,b)=>a.xa-b.xa), xs=[X0];   /* h.open: a true hole (dormer), no plug or pane */ hs.forEach(h=>xs.push(h.xa,h.xb)); xs.push(X1);
-    for(let i=0;i<xs.length-1;i++){ const xa=xs[i], xb=xs[i+1]; if(xb-xa<0.5) continue; const h=hs.find(q=>q.xa<=xa+0.01&&q.xb>=xb-0.01);
-      if(!h){ slabP(sl,xa,xb,Y0,Y1,zt,th,lay,'roof','roof'); continue; }
-      slabP(sl,xa,xb,Y0,h.ya,zt,th,lay,'roof','roof'); slabP(sl,xa,xb,h.yb,Y1,zt,th,lay,'roof','roof'); if(h.open) continue;
-      slabP(sl,xa,xb,h.ya,h.yb,zt,th,VXOFF[z],'roof','roof');
-      slabP(sl,xa,xb,h.ya,h.yb,zt,3,VXON[z],'glass','glassX',6); } };
+    const hs=holes.filter(h=>h.xb>X0&&h.xa<X1);   /* h.open: a true hole (dormer), no plug or pane */
+    const xs=[...new Set([X0,X1].concat(hs.flatMap(h=>[h.xa,h.xb]).filter(v=>v>X0&&v<X1)))].sort((a,b)=>a-b);
+    for(let i=0;i<xs.length-1;i++){ const xa=xs[i], xb=xs[i+1]; if(xb-xa<0.5) continue;
+      const on=hs.filter(q=>q.xa<=xa+0.01&&q.xb>=xb-0.01).sort((a,b)=>a.ya-b.ya); let y=Y0;
+      on.forEach(h=>{ const ya=Math.max(h.ya,y), yb=h.yb; if(yb<=ya) return; if(ya>y+0.5) slabP(sl,xa,xb,y,ya,zt,th,lay,'roof','roof');
+        if(!h.open&&!on.some(o=>o.open&&o.ya<yb&&o.yb>ya)){ slabP(sl,xa,xb,ya,yb,zt,th,VXOFF[z],'roof','roof'); slabP(sl,xa,xb,ya,yb,zt,3,VXON[z],'glass','glassX',6); }
+        y=yb; });
+      if(Y1>y+0.5) slabP(sl,xa,xb,y,Y1,zt,th,lay,'roof','roof'); } };
   const vxPane=(z,label,cx,cy,cz,w,L,nx,ny,nz)=>{ const l=Math.hypot(nx,ny,nz); vxList.push({z,label,cx,cy,cz,w,L,nx:nx/l,ny:ny/l,nz:nz/l}); };
   /* porch: gable with the ridge running front to back, one pane on each slope; ridge kept clear of the first-floor front window sills */
   const porchRoof=e=>{ const x1=e.x1-8, x2=e.x2+8, xm=(e.x1+e.x2)/2, hs=xm-x1, y1=e.y1, y2=e.y2+8, TH=14, w=78, L=98;
@@ -3159,6 +3162,7 @@ function gen3d(c,items,paint,fin,dw){
     { const FZ=y=>799.5-(y-331)*0.832, sn=Math.atan(0.832), Lh=98*Math.cos(sn), holes=[];
       els.filter(q=>q.f===2&&q.t==='r'&&(q.cls==='of'||q.cls==='be')&&q.x2-q.x1>=150).forEach(q=>{ let xc=(q.x1+q.x2)/2;
         if(DORM&&xc+47>DORM.x1&&xc-47<DORM.x2) xc=xc<(DORM.x1+DORM.x2)/2?Math.max(q.x1+45,DORM.x1-47):Math.min(q.x2-45,DORM.x2+47);   /* keep the pane clear of the front dormer (LO12 office) */ let ya=353, yb=ya+Lh; if(yb>q.y2-5){ yb=q.y2-5; ya=yb-Lh; }
+        if(VXD&&xc+39>VXD.x1&&xc-39<VXD.x2&&yb>VXD.yc-5){ yb=VXD.yc-5; ya=yb-Lh; }   /* v93: keep the room's roof window above the VELUX Dormer */
         holes.push({xa:xc-39,xb:xc+39,ya,yb}); vxPane('r','Loft, '+(q.name||(q.cls==='of'?'office':'bedroom')).toLowerCase(),xc,(ya+yb)/2,FZ((ya+yb)/2)-7,78,98,0,Math.tan(sn),1); });
       if(DORM) holes.push({xa:DORM.x1,xb:DORM.x2,ya:DORM.y1,yb:DORM.y2,open:1});
       if(VXD){ const V=VXD, za=FZ(V.ya), zb=FZ(V.yb)+V.lift, zc=FZ(V.yc), q=(p,a0,a1,n,m)=>prisms.push({n,lay:'r',m,ax:'x',pts:p,a0,a1});
