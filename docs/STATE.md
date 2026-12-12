@@ -1,8 +1,11 @@
 # Lindens Planner — state
 
-_Last updated: 11 Dec 2026 · app version v89_
+_Last updated: 12 Dec 2026 · app version v90_
 
 ## Current state
+- v90 (12 Dec): **L9** (appended) = L8's stair re-split **7 W (32 cm goings) + 2 winders + 3 N** (N flight y 471–546, stair top 50 cm further north) with the bigger VELUX Dormer (`VXD` ya 660, kink yb 521, lift 78; plan dash 262,424–518,660). gen3d head 1.78 m (L8 1.23 m). 2R+G = 71 cm (just over 70) and still under 1.9 m — in the planning note. Rules: L7/L8/L9 ⇔ S7/S8 and LO13–LO16. MB Board 4 with L9 = swap L8→L9 (code char `A`).
+  - **Bug fix: LO16 showed "doesn't fit" against unrelated options.** `scan()` kept per-option flags in `Uint8Array(16)`; LO16 is the 17th loft option (index 16) so it was never flagged. All per-option arrays now sized `OMAX` (longest slot, min 16). Tested: LO16's compatible set now equals LO15's in every slot.
+  - Tested headless: rules, plans (FF/loft), 3D front views L8 vs L9 (three.js served locally). **Not seen on the phone yet.**
 - v89 (11 Dec): snapshot stripe fix — `SNAPQ.head` now declares `highp sampler2D tDepth` (+ highp proj matrices). Daren's phone snapshots had banded "stroked shadow" stripes along iso-depth lines (walls, lawn, ceilings): phone GPUs read the depth texture at half precision by default, so the AO pass saw stepped depth. Desktop output unchanged (pixel-identical); **Daren to confirm on the phone.**
   - Porch "front wall clipped" (Daren, 11 Dec, board "Daren mb4 no ext"): could NOT reproduce headless from the same spot (walk + snapshot both show the P5 front wall complete). Asked Daren which bit is missing.
   - **L8 headroom study** (not built; numbers from gen3d `stairs[1].head` = min clear height over the pitch line, board MB Board 4 with L8): winders moved down N steps = fewer W steps over the same x 350–574 run, more N steps past y 546 towards the ridge (stair top moves north 25 cm per step). Today 9W+2+1N: 1.23 m · 8+2+2: 1.42 m (going 28) · 7+2+3: 1.62 m (32) · 6+2+4: 1.81 m (37) · 5+2+5: 1.87 m (45). With the VELUX Dormer's lower edge pushed to y 660 (kink y 521): 1.39 / 1.58 / 1.78 / 1.85 / 1.87. Pinch is the outer corner of the winders (y ~613) under the low front slope. 2R+G ≤ 70 limits goings to ~31 cm at 19.5 cm rise, so beyond 7+2+3 the W flight would need to start further west (shorter first-floor landing) instead of longer goings. Nothing reaches 1.9 m; awaiting Daren's pick before adding an option.
