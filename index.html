@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v91 · 12 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v92 · 12 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v91';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v92';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -419,7 +419,7 @@ const SLOTS={
   ['L6','Off the landing, taller front dormer','As L5 but the front dormer gives 2.4 m at the stair top · flipped stairs only'],
   ['L7','Off the landing, winders, wide front dormer','Rises west over the S7 stair: 9 steps, 2 winders, 1 step north into the loft · front dormer about 3.3 m wide gives 2.4 m at the stair top · S7 only'],
   ['L8','Off the landing, winders, VELUX Dormer','As L7, but a VELUX Dormer (2 × 3 roof windows lifted up to 60 cm out of the front slope, about 2.6 m wide) instead of the box dormer · only about 1.8 m clear at the stair top, less over the top steps: below the 2.0 m (1.9 m loft) Building Regs headroom · S7/S8 only'],
-  ['L9','Off the landing, 7 + 2 + 3, bigger VELUX Dormer','L8\'s bottom steps kept where they are; the winders come 2 steps lower, so the turn and the top flight move 50 cm east (7 up west, 2 winders, 3 up north), under the VELUX Dormer moved 50 cm east and run down to the front wall · loft stair about 1.78 m (L8 1.23 m) but the main stair below drops to about 1.83 m under the loft winders (L8 2.01 m; 2.0 m needed) · S7/S8 only']]},
+  ['L9','Off the landing, 7 + 2 + 3, start moved east, bigger VELUX Dormer','The loft stair starts 44 cm further east than L8 (90 cm landing left at its foot) with L8\'s step sizes; the winders come 2 steps lower, so the turn and the top flight clear the main stair, under a VELUX Dormer moved over the turn and run down to the front wall · loft stair about 1.78 m on the walk line (L8 1.39 m with the same dormer) · main stair about 1.96 m at its tightest corner (L8 2.01 m) · S7/S8 only']]},
  LO:{name:'Loft',opts:[
   ['LO1','Office + den','Office + bedroom or den · full dormer'],
   ['LO2','Master suite','Loft master suite'],
@@ -496,8 +496,8 @@ const RULES=[
 /* Every valid house is the join of a ground-floor combination and a first-floor-and-loft combination on the main stair,
    the only slot both sides depend on. Each side is enumerated once, pruning with its rules as soon as their slots are set. */
 const CS=[['S','K','R','P','W','H','G','A','F'],['S','M','ME','MD','N','B','L','LO']];   /* enumeration order; S comes first in both */
-/* v91: L9's VELUX Dormer - L8's 2.6 m dormer moved 50 cm east over the shifted turn, lower edge down to the front wall */
-var L9VXD={x1:312,x2:568,ya:660,yb:521,yc:424,lift:78};
+/* v92: L9's VELUX Dormer - L8's 2.6 m dormer moved 94 cm east over the shifted turn, lower edge down to the front wall */
+var L9VXD={x1:356,x2:612,ya:660,yb:521,yc:424,lift:78};
 const NS=STRUCT.length, SIDX={}, OPTI={}, OMAX=Math.max(16,...STRUCT.map(k=>SLOTS[k].opts.length));   /* v90: per-option arrays sized to the longest slot (LO16 is the 17th loft option) */
  STRUCT.forEach((k,i)=>SIDX[k]=i); STRUCT.forEach(k=>SLOTS[k].opts.forEach((o,i)=>OPTI[o[0]]=i));
 if(STRUCT.some(k=>!CS[0].includes(k)&&!CS[1].includes(k))) throw new Error('slot missing from CS');
@@ -793,12 +793,13 @@ const GEO={
    DA(2,252,357,584,648,'Front dormer'),TX(2,418,700,'Front dormer 3.3 m wide · 2.4 m at the stair top')]; },
  /* v87 L8: L7 with a VELUX Dormer (2 x 3 roof windows, lifted up to 60 cm) x 262-518, y 424-618, kink over the stair top (y 521) */
  L8:c=>[...GEO.L7(c).filter(e=>!(e.f===2&&(e.t==='dash'||e.t==='tx'))),DA(2,262,424,518,618,'VELUX Dormer'),TX(2,390,700,'VELUX Dormer 2.6 m wide · about 1.8 m at the stair top')],
- /* v91 L9: L8's bottom locked (same 24.9 cm goings up from x 574), 7 W (x 400-574) + 2 winders (x 312-400) + 3 N (y 471-546):
-    each step the winders come down moves the turn, and the top flight, one going (25 cm) east. VELUX Dormer moved east to match (L9VXD) */
- L9:c=>{ const lf=e=>Object.assign(e,{loft:1}); return [lf(ST(1,400,546,574,636,'W',7)),lf(WD(1,312,546,400,636,400,546,2)),lf(ST(1,312,471,400,546,'N',3)),
-   WL(1,[[569,596],[356,596],[356,476]]),TX(1,560,738,'loft stair: 7 up, 2 winders, 3 up'),
-   ST(2,312,471,400,546,'N',3),WD(2,312,546,400,636,400,546,2),ST(2,400,546,574,636,'W',7),WA(2,302,443,312,648),WA(2,574,443,584,648),
-   DA(2,L9VXD.x1,L9VXD.yc,L9VXD.x2,L9VXD.ya,'VELUX Dormer'),TX(2,440,700,'VELUX Dormer 2.6 m wide, 50 cm east of L8\'s')]; },
+ /* v92 L9: bottom moved 44 cm east of L8 (first riser x 618, leaving the 90 cm bottom landing to the east wall at x 708), L8's 24.9 cm goings:
+    7 W (x 444-618) + 2 winders (x 356-444) + 3 N (y 471-546). The turn and top flight sit east of the main stair (x 262-350), so the main
+    stair keeps its headroom. VELUX Dormer moved over the turn (L9VXD) */
+ L9:c=>{ const lf=e=>Object.assign(e,{loft:1}); return [lf(ST(1,444,546,618,636,'W',7)),lf(WD(1,356,546,444,636,444,546,2)),lf(ST(1,356,471,444,546,'N',3)),
+   WL(1,[[613,596],[400,596],[400,476]]),TX(1,560,738,'loft stair: 7 up, 2 winders, 3 up · 90 cm landing at the foot'),
+   ST(2,356,471,444,546,'N',3),WD(2,356,546,444,636,444,546,2),ST(2,444,546,618,636,'W',7),WA(2,346,443,356,648),WA(2,618,443,628,648),
+   DA(2,L9VXD.x1,L9VXD.yc,L9VXD.x2,L9VXD.ya,'VELUX Dormer'),TX(2,480,700,'VELUX Dormer 2.6 m wide, over the stair turn')]; },
  L3:c=>[R(1,209,26,289,116,'ci'),ST(1,209,116,289,390,'N',12),D(1,210,390,288,400),WL(1,[[249,395],[249,130]]),D(1,199,36,209,106),D(1,289,36,299,106),
    R(2,209,26,289,116,'ci'),ST(2,209,116,289,352,'N',11),WL(2,[[249,347],[249,125]]),WN(2,209,0,289,26,FULL)],
  M7:c=>[
@@ -1976,7 +1977,7 @@ function totals(c){
   if(c.LO==='LO4') plan.push('Balcony: full planning needed');
   if(c.L==='L6') plan.push('Front dormer over the loft stair (about 2.2 m wide, 2.9 m deep, face about 2.4 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
   if(c.L==='L7') plan.push('Front dormer over the loft stair (about 3.3 m wide, 2.9 m deep, face about 2.4 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
-  if(c.L==='L9') plan.push('VELUX Dormer on the front slope (2 × 3 roof windows lifted up to 60 cm, about 2.6 m wide, 50 cm east of L8\'s, running down to the front wall): more than the 15 cm roof-light limit and on the road side, so expect full planning. Loft stair 7 + 2 winders + 3: about 1.78 m at the tightest point, just under the 1.9 m loft headroom. The main stair loses out: about 1.83 m under the loft winders where 2.0 m is needed — check with Building Control');
+  if(c.L==='L9') plan.push('VELUX Dormer on the front slope (2 × 3 roof windows lifted up to 60 cm, about 2.6 m wide, over the loft stair turn, running down to the front wall): more than the 15 cm roof-light limit and on the road side, so expect full planning. Loft stair 7 + 2 winders + 3, starting 44 cm east of L8 with a 90 cm landing at its foot: about 1.78 m on the walk line, under the 1.9 m loft headroom and much less at the outer edge by the front wall. Main stair about 1.96 m at the corner under the loft winders (2.0 m needed) — check with Building Control');
   if(c.L==='L8') plan.push('VELUX Dormer on the front slope (2 × 3 roof windows lifted up to 60 cm, about 2.6 m wide): more than the 15 cm roof-light limit and on the road side, so expect full planning. Stair headroom about 1.8 m at the top, less over the top steps: below Building Regs (2.0 m, or 1.9 m centre / 1.8 m side in a loft conversion), so agree it with building control first');
   if(c.L==='L5') plan.push('Front dormer over the loft stair (about 2.2 m wide, 2.4 m deep, face about 2.0 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
   if(c.M==='MW'&&inn(c.ME,['E2','E9','E13','E14'])) plan.push('Full-height master window: needs a Juliet balcony or glass guard to 1.1 m'+(extSillOf(c)?`; over the extension roof its sill is raised ${extSillOf(c)} cm to clear the roof`:''));
@@ -3014,8 +3015,8 @@ function gen3d(c,items,paint,fin,dw){
     pieces.filter(p=>!used.has(p)).forEach(p=>{ used.add(p); chains.push([[p,p.t==='s'?ends(p)[0]:pe(p)[0],p.t==='s'?ends(p)[1]:pe(p)[1]]]); });
     chains.sort((a,b)=>a.reduce((s,q)=>s+(q[0].n||1),0)-b.reduce((s,q)=>s+(q[0].n||1),0));
     const seq=chains.flat(), nT=seq.reduce((s,q)=>s+(q[0].n||1),0), r=(zTop-zBase)/(nT+1); let k=0;
-    const stat={risers:nT+1,rise:r,goS:[],goW:[],wid:[],head:1e9}, bal=[], soff=[];   /* v91 soff: tread outlines + heights, so the stair below can measure to this stair's underside */   /* bal: open tread sides for the v58 glass banisters */   /* step height, goings (straight, winder at the centre line), widths, lowest clear height under the pitch line */
-    const hd=(x,y,z)=>{ if(ceilAt){ const v=ceilAt(x,y)-z; if(v<stat.head){ stat.head=v; stat.headAt=[Math.round(x),Math.round(y)]; } } };
+    const stat={risers:nT+1,rise:r,goS:[],goW:[],wid:[],head:1e9,headW:1e9}, bal=[], soff=[];   /* v91 soff: tread outlines + heights, so the stair below can measure to this stair's underside */   /* bal: open tread sides for the v58 glass banisters */   /* step height, goings (straight, winder at the centre line), widths, lowest clear height under the pitch line */
+    const hd=(x,y,z,side)=>{ if(ceilAt){ const v=ceilAt(x,y)-z; if(v<stat.headW){ stat.headW=v; stat.headWAt=[Math.round(x),Math.round(y)]; } if(!side&&v<stat.head){ stat.head=v; stat.headAt=[Math.round(x),Math.round(y)]; } } };   /* v91: head = centre line (walk line), headW = anywhere across the width */
     seq.forEach(([p,en,ex])=>{ const n=p.n||1;
       if(p.t==='s'){ const L=(p.dir==='E'||p.dir==='W')?(p.x2-p.x1)/n:(p.y2-p.y1)/n;
         for(let j=0;j<n;j++){ const top=zBase+(k+j+1)*r; let a;
@@ -3025,7 +3026,8 @@ function gen3d(c,items,paint,fin,dw){
           if(p.dir==='E'||p.dir==='W') bal.push({p,o:'h',at:a[1],s:-1,a:a[0],b:a[2],z:top},{p,o:'h',at:a[3],s:1,a:a[0],b:a[2],z:top}); else bal.push({p,o:'v',at:a[0],s:-1,a:a[1],b:a[3],z:top},{p,o:'v',at:a[2],s:1,a:a[1],b:a[3],z:top});
           stat.goS.push(L); stat.wid.push((p.dir==='E'||p.dir==='W')?p.y2-p.y1:p.x2-p.x1);
           const mx=(a[0]+a[2])/2, my=(a[1]+a[3])/2;
-          [.06,.5,.94].forEach(u=>{ const q=p.dir==='E'?[a[0]+u*L,my]:p.dir==='W'?[a[2]-u*L,my]:p.dir==='S'?[mx,a[1]+u*L]:[mx,a[3]-u*L]; hd(q[0],q[1],top+u*r); }); } }
+          /* v91: headroom over the full width (Building Regs measure it across the whole flight), not just the centre line */
+          [.06,.5,.94].forEach(u=>[.06,.5,.94].forEach(w=>{ const lx=a[0]+w*(a[2]-a[0]), ly=a[1]+w*(a[3]-a[1]); const q=p.dir==='E'?[a[0]+u*L,ly]:p.dir==='W'?[a[2]-u*L,ly]:p.dir==='S'?[lx,a[1]+u*L]:[lx,a[3]-u*L]; hd(q[0],q[1],top+u*r,w!==.5); })); } }
       else { const px=p.cx,py=p.cy, fx=Math.abs(p.x1-px)<1?p.x2:p.x1, fy=Math.abs(p.y1-py)<1?p.y2:p.y1;
         const dirOf=e=>e.o==='v'?Math.atan2((e.a+e.b)/2>py?1:-1,0):Math.atan2(0,(e.a+e.b)/2>px?1:-1);
         const a0=dirOf(en), a1=dirOf(ex); let d=a1-a0; while(d>Math.PI) d-=2*Math.PI; while(d<=-Math.PI) d+=2*Math.PI;
@@ -3038,7 +3040,7 @@ function gen3d(c,items,paint,fin,dw){
           for(let i=1;i+1<pts.length;i++){ const [ax,ay]=pts[i],[bx,by]=pts[i+1]; if(Math.abs(ax-bx)<1&&Math.abs(ay-by)>1) bal.push({p,o:'v',at:ax,s:ax>px?1:-1,a:Math.min(ay,by),b:Math.max(ay,by),z:top}); else if(Math.abs(ay-by)<1&&Math.abs(ax-bx)>1) bal.push({p,o:'h',at:ay,s:ay>py?1:-1,a:Math.min(ax,bx),b:Math.max(ax,bx),z:top}); }
           const wr=Math.min(Math.abs(fx-px),Math.abs(fy-py))/2; stat.wid.push(wr*2);
           if(n===1){ stat.land=(stat.land||0)+1; [.15,.5,.85].forEach(u=>[.15,.5,.85].forEach(v=>hd(p.x1+u*(p.x2-p.x1),p.y1+v*(p.y2-p.y1),top))); }   /* flat landing: whole area */
-          else { stat.goW.push(wr*Math.abs(d)/n); [.06,.5,.94].forEach(u=>{ const th=a0+d*(j+u)/n; hd(px+wr*Math.cos(th),py+wr*Math.sin(th),top+u*r); }); } } }
+          else { stat.goW.push(wr*Math.abs(d)/n); [.06,.5,.94].forEach(u=>{ const th=a0+d*(j+u)/n; [.15,.5,.92].forEach(m=>{ const rr=wr*2*m; hd(px+rr*Math.cos(th),py+rr*Math.sin(th),top+u*r,m!==.5); }); }); } } }
       k+=n; });
     const last=seq[seq.length-1], first=seq[0];
     return {exit:last[2],entry:first[1],last:last[0],first:first[0],stat,bal,pieces,soff};

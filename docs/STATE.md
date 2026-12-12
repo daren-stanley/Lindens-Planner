@@ -1,11 +1,13 @@
 # Lindens Planner — state
 
-_Last updated: 12 Dec 2026 · app version v91_
+_Last updated: 12 Dec 2026 · app version v92_
 
 ## Current state
-- v91 (12 Dec): **L9 rebuilt with L8's bottom locked** (Daren: v90's 32 cm goings cost main-stair headroom). Same 24.9 cm goings up from x 574: 7 W (x 400–574) + 2 winders (x 312–400, pivot 400,546) + 3 N (y 471–546); stairwell west wall at x 302–312 on the loft. Own dormer `L9VXD` = L8's moved 50 cm east (x 312–568), ya 660, yb 521. Loft options unchanged: LO13–LO16 all fit (exit lands in the 433–521 landing).
-  - **Main-stair headroom now measures to the loft stair's underside** (`loftSoffit` in gen3d: closed soffit 12 cm below the tread-root line, winders at their lowest; run1 built before run0). Before, the stair hole counted as 5 m clear. `stat.headAt` = pinch point.
-  - Sweep (main / loft headroom, m): L8 2.01 / 1.23 · 9+2+1 with ya 660 2.01 / 1.39 · 8+2+2 1.85 / 1.58 · **7+2+3 (L9) 1.83 / 1.78** · 6+2+4 1.84 / 1.85 · v90 L9 (32 cm goings) ~1.66 / 1.78. Main pinch is always the main winders under the loft winders; dormer x position doesn't change it. Moving the loft turn at all fails the 2.0 m main-stair rule; awaiting Daren's call.
+- v92 (12 Dec): **L9 = start moved 44 cm east** (first riser x 618; 90 cm bottom landing to the east wall x 708 = stair width, the Part K minimum; no door opens into it). L8's 24.9 cm goings: 7 W (x 444–618) + 2 winders (x 356–444, pivot 444,546) + 3 N (y 471–546); loft stairwell walls x 346–356 / 618–628. `L9VXD` x 356–612, ya 660, yb 521. LO13–LO16 all fit.
+  - v91 tried the bottom locked at x 574 (turn x 312–400): main stair overhung → 1.66 m full width. Pushing the start east until the loft turn clears the main stair (x 262–350) fixes it.
+  - **Headroom stats** (gen3d `stairs[i]`): `head` = centre line, `headW` = anywhere across the width (+ `headAt`/`headWAt`). Main stair measures to the loft stair's underside (`loftSoffit`: 12 cm below the tread-root line; winders at their lowest, conservative).
+  - Numbers (main centre/width · loft centre/width, m): L7 2.01/2.01 · 2.41/2.41 · L8 2.01/2.01 · 1.23/0.69 · **L9 2.01/1.96 · 1.78/1.28**. Loft width minimum is the winders' outer corner by the front wall (dormer has no lift at the eaves). Regs: main 2.0 m; loft conversion 1.9 m centre / 1.8 m side.
+  - Sweep at start x 618: 9+2+1 loft 1.39 · 8+2+2 1.58 (main 1.85, overhangs) · 7+2+3 1.78 · 6+2+4 1.85 (main 1.96).
   - **Bug fix: LO16 showed "doesn't fit" against unrelated options.** `scan()` kept per-option flags in `Uint8Array(16)`; LO16 is the 17th loft option (index 16) so it was never flagged. All per-option arrays now sized `OMAX` (longest slot, min 16). Tested: LO16's compatible set now equals LO15's in every slot.
   - Tested headless: rules, plans (FF/loft), 3D front views L8 vs L9 (three.js served locally). **Not seen on the phone yet.**
 - v89 (11 Dec): snapshot stripe fix — `SNAPQ.head` now declares `highp sampler2D tDepth` (+ highp proj matrices). Daren's phone snapshots had banded "stroked shadow" stripes along iso-depth lines (walls, lawn, ceilings): phone GPUs read the depth texture at half precision by default, so the AO pass saw stepped depth. Desktop output unchanged (pixel-identical); **Daren to confirm on the phone.**
