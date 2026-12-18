@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v95 · 12 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v96 · 18 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v95';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v96';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -304,7 +304,7 @@ const SLOTS={
   ['S5','Flipped stair, 2-step winder','2 winders · 13 risers, 41° · same footprint as S4'],
   ['S6','U-stair','2.8 × 2.3 m feature stair'],
   ['S7','Flipped stair, 33 cm further west','MB drawings, 2 Dec: as S5 moved west · 9 up from the front door, 2 winders, 1 up onto the landing · 13 risers · goes with W12'],
-  ['S8','Flipped stair, wide landing window','MB drawings, 11 Dec: as S7 with a 2.35 m landing window (the loft stair shows through it from the road) · goes with W12 or W13']]},
+  ['S8','Flipped stair, wide landing window','MB drawings, 11 Dec (window moved 18 Dec): as S7 with a 2.4 m landing window, 3.5–5.9 m from the west wall (the loft stair shows through it from the road) · goes with W12 or W13']]},
  H:{name:'Hall',opts:[
   ['H1','Enclosed hall, single fire door','Protected hall · one fire door to the open plan'],
   ['H2','Open hall','Open to the open plan · mist system, fire screen upstairs'],
@@ -326,7 +326,8 @@ const SLOTS={
   ['W10','Utility + garage corridor, WC off it','Utility under the stair · 0.8 m corridor to the garage door · WC through a slider on the corridor’s south side'],
   ['W11','Utility in the old cloakroom, big WC under the stair','Utility with doors to the garage and the kitchen · 1.8 × 2.4 m WC under the stair, entered from the utility · old kitchen door closed'],
   ['W12','Utility in the old cloakroom, WC and coat store beside the stair','Utility with doors to the garage and the kitchen · L-shaped WC (1.8 × 1.4 m, running on under the stair top) entered from the utility · 0.65 × 1.4 m coat and boot store off the hall · old kitchen door closed · goes with S7'],
-  ['W13','Big utility in the old cloakroom, WC in the hall corner','One 2.2 × 2.4 m utility (old corridor + cloakroom opened up) with one 1.2 m window in the middle of its front wall (both old windows blocked), entered by the old kitchen door moved 36 cm west · 1.4 × 1.4 m WC on the left as you come in, built into the hall corner · store under the winders · goes with S4, S5, S7 or S8']]},
+  ['W13','Big utility in the old cloakroom, WC in the hall corner','One 2.2 × 2.4 m utility (old corridor + cloakroom opened up) with one 1.2 m window in the middle of its front wall (both old windows blocked), entered by the old kitchen door moved 36 cm west · 1.4 × 1.4 m WC on the left as you come in, built into the hall corner · store under the winders · goes with S4, S5, S7 or S8'],
+  ['W14','Wider utility, 1.5 m WC, coat store','MB drawings, 18 Dec: 2.6 × 2.4 m utility with a 1.6 m two-pane front window and a small recess under the winders · kitchen door into its north-east corner · 1.5 × 1.4 m WC entered from the utility · 0.6 m coat and boot store with a bifold door off the hall · goes with S7 or S8']]},
  G:{name:'Garage',opts:[
   ['G1','4.1 × 5.6 m','Side passage infilled'],
   ['G2','4.1 × 4.6 m + utility','0.8 m longer · garage utility with garden door'],
@@ -358,7 +359,7 @@ const SLOTS={
   ['R9','1 m rear extension, 5.4 m opening','7 × 1 m single storey · 5.4 m sliders'],
   ['R10','1 m rear extension, window + 3.0 m opening','7 × 1 m single storey · 2.4 m window + 3.0 m sliders'],
   ['R11','2 m rear extension, flat roof, window + 3.0 m opening','R8 with a flat roof · 2 flat rooflights by the house wall · 2.4 m window + 3.0 m sliders'],
-  ['R12','2 m rear extension, flat roof, picture window','Flat roof, two 1.6 × 0.75 m rooflights (over the island and the table) · 1.85 m window + 3.45 m sliders · 0.9 m window in the west end · 2 m full-height picture window in the east end · living-room door and windows become a 2.0 m slider']]},
+  ['R12','2 m rear extension, flat roof, picture window','Flat roof, two 1.6 × 0.95 m rooflights (over the island and the table) · 1.8 m window + 3.45 m sliders · 1.15 m window in the west end · 2 m full-height picture window in the east end · living-room door and windows become a 2.0 m slider']]},
  K:{name:'Open plan walls',opts:[
   ['K1','Both walls out','Kitchen–dining and spine walls out · kitchen zone set by the layout'],
   ['K2','(merged into K1)','',0,1],
@@ -388,7 +389,8 @@ const SLOTS={
   ['E9','Across the loft stair','Loft stair (L3) in old Bedroom 4 · dressing + ensuite beyond it, reached behind the stair top · full-height window'],
   ['E6','No ensuite','One big bedroom across both rooms'],
   ['E0','—','Master not on the first floor west',0,1],
-  ['E14','Secret door, long ensuite, 2.35 m window','As E13 but the full-height window is 2.35 m wide (3.1–5.5 m from the west wall)']]},
+  ['E14','Secret door, long ensuite, 2.35 m window','As E13 but the full-height window is 2.35 m wide (3.1–5.5 m from the west wall)'],
+  ['E15','Secret door, long ensuite, window under the dormer','MB drawings, 18 Dec: as E13 with a 1.75 m full-height window centred under the loft dormer\'s west window (3.05–4.8 m from the west wall) · 0.6 m obscured ensuite window']]},
  MD:{name:'Master door & Bedroom 2',opts:[
   ['D1','East wardrobe, door by the bathroom','0.9 m walk-in wardrobe along the east wall (with L2: the loft stair and a nook) · landing door just east of the bathroom'],
   ['D2','Today’s Bedroom 3 door','No east wardrobe · enter by today’s Bedroom 3 door · not with L2'],
@@ -408,7 +410,7 @@ const SLOTS={
   ['B2','9.8 m² in old Bedroom 4','9.8 m² in old Bedroom 4 · study in the old bathroom'],
   ['B3','L-shape','L-shape round a corridor to old Bedroom 4 · about 5.75 m², or 5.2 m² with a moved stair'],
   ['B0','Original bathroom','1.7 × 2.4 m as today',1],
-  ['B4','Into the landing, 2.2 m','2.2 × 2.4 m · door at the landing end · 1.2 m obscured front window · west window blocked up']]},
+  ['B4','Into the landing, 2.2 m','2.2 × 2.4 m · door at the landing end · 1.2 m obscured front window (0.7–1.9 m from the west wall, MB 18 Dec) · west window blocked up']]},
  L:{name:'Loft stair',opts:[
   ['L1','Old cupboard strip','0.85 m wide, in the cupboard strip'],
   ['L2','Beside Bedroom 2','Beside Bedroom 2, arrives mid-loft'],
@@ -419,7 +421,8 @@ const SLOTS={
   ['L6','Off the landing, taller front dormer','As L5 but the front dormer gives 2.4 m at the stair top · flipped stairs only'],
   ['L7','Off the landing, winders, wide front dormer','Rises west over the S7 stair: 9 steps, 2 winders, 1 step north into the loft · front dormer about 3.3 m wide gives 2.4 m at the stair top · S7 only'],
   ['L8','Off the landing, winders, VELUX Dormer','As L7, but a VELUX Dormer (2 × 3 roof windows lifted up to 60 cm out of the front slope, about 2.6 m wide) instead of the box dormer · only about 1.8 m clear at the stair top, less over the top steps: below the 2.0 m (1.9 m loft) Building Regs headroom · S7/S8 only'],
-  ['L9','Off the landing, 7 + 2 + 3, start moved east, bigger VELUX Dormer','The loft stair starts 44 cm further east than L8 (90 cm landing left at its foot) with L8\'s step sizes; the winders come 2 steps lower, so the turn and the top flight clear the main stair, under a VELUX Dormer moved over the turn and run down to the front wall · loft stair about 1.78 m on the walk line (L8 1.39 m with the same dormer) · main stair about 1.96 m at its tightest corner (L8 2.01 m) · S7/S8 only']]},
+  ['L9','Off the landing, 7 + 2 + 3, start moved east, bigger VELUX Dormer','The loft stair starts 44 cm further east than L8 (90 cm landing left at its foot) with L8\'s step sizes; the winders come 2 steps lower, so the turn and the top flight clear the main stair, under a VELUX Dormer moved over the turn and run down to the front wall · loft stair about 1.78 m on the walk line (L8 1.39 m with the same dormer) · main stair about 1.96 m at its tightest corner (L8 2.01 m) · S7/S8 only'],
+  ['L10','Off the landing, 8 + 2 + 4, VELUX Dormer from the eaves','MB drawings, 18 Dec: starts 2.5 cm west of L8 (first riser x 549), 8 up west, 2 winders, 4 up north into the middle of the loft (15 risers, about 16.9 cm) · VELUX Dormer about 2.5 m wide over the turn and top flight, from the front wall nearly to the ridge, lifted about 1 m at the kink · S7/S8 only · goes with LO17–LO20']]},
  LO:{name:'Loft',opts:[
   ['LO1','Office + den','Office + bedroom or den · full dormer'],
   ['LO2','Master suite','Loft master suite'],
@@ -437,7 +440,11 @@ const SLOTS={
   ['LO13','Roof space reached by the stair','No rooms: existing beams and trusses kept · the stair arrives under the front dormer · no rear dormer · goes with L7'],
   ['LO14','Study + bedroom under two rear dormers','MB drawings, 11 Dec: two lead-clad rear dormers (flat grey roofs, 3-pane windows) · study 2.8 × 2.2 m (or a bathroom) behind a wall, landing under the ridge, 5.3 m bedroom with its dormer in the middle · eaves store west · goes with L7/L8'],
   ['LO15','Open study + bedroom under two rear dormers','As LO14 without the wall between the study and the landing: the study opens onto the stair top · goes with L7/L8'],
-  ['LO16','Open study + bedroom under one long rear dormer','As LO15 with the two rear dormers joined into one lead-clad dormer, about 6.9 m (study west edge to the bedroom dormer\'s east edge): full height over the study, landing side and most of the bedroom · same two 3-pane windows · goes with L7/L8']]},
+  ['LO16','Open study + bedroom under one long rear dormer','As LO15 with the two rear dormers joined into one lead-clad dormer, about 6.9 m (study west edge to the bedroom dormer\'s east edge): full height over the study, landing side and most of the bedroom · same two 3-pane windows · goes with L7/L8'],
+  ['LO17','Study + bedroom under one 7.7 m rear dormer','MB drawings, 18 Dec: one lead-clad rear dormer about 7.7 m (x 2.5–10.3 m) with three 1.75 m windows · study 2.5 × 2.5 m (or a bathroom) behind a wall, landing at the L10 stair top with doors to the eaves store and the 5.6 × 4.1 m bedroom · goes with L10'],
+  ['LO18','Study + bedroom under two rear dormers','MB drawings, 18 Dec, option two dormers: two lead-clad 2.8 m rear dormers (2.1 m apart), one 1.75 m window each, over the study and the east half of the bedroom · same rooms as LO17 · goes with L10'],
+  ['LO19','As LO17, dormer face set back 0.5 m','LO17 with the dormer face 0.5 m back from the rear wall (roof tiles below the windows) · study wall moved so the L10 stair lands in the study (3.6 m deep incl. the old landing) · bedroom and eaves store doors off the study · bedroom 5.6 × 3.6 m · goes with L10'],
+  ['LO20','As LO17, dormer face set back 1.0 m','LO17 with the dormer face 1.0 m back from the rear wall · stair lands in the study (3.1 m deep) · bedroom and eaves store doors off the study · bedroom 5.6 × 3.1 m · goes with L10']]},
  KL:{name:'Kitchen layout',ctx:'K',fit:1},
  BL:{name:'Family bathroom layout',ctx:'B',fit:1},
  EL:{name:'Ensuite layout',ctx:'M',fit:1},
@@ -467,14 +474,15 @@ const RULES=[
  [['S','W'],c=>!inn(c.W,['W3','W4','W5','W10','W11','W13'])||inn(c.S,['S4','S5'])||c.W==='W13'&&inn(c.S,['S7','S8'])],             /* rooms under the high end of a flipped stair */
  [['S','W'],c=>c.W!=='W9'||c.S==='S1'],                                      /* WC entered from today's half landing */
  [['S','W'],c=>c.W!=='W0'||c.S==='S1'],
- [['S','W'],c=>{const s7=inn(c.S,['S7','S8']);return c.W==='W12'?s7:!s7||c.W==='W13';}],   /* v83: W13 also fits S7 */                                 /* v80: S7 and W12 are drawn together (MB drawings, 2 Dec) */
+ [['S','W'],c=>{const s7=inn(c.S,['S7','S8']);return c.W==='W12'?s7:!s7||c.W==='W13'||c.W==='W14';}],
+ [['S','W'],c=>c.W!=='W14'||inn(c.S,['S7','S8'])],   /* v96 W14 (MB 18 Dec) is drawn with the S7/S8 stair */   /* v83: W13 also fits S7 */                                 /* v80: S7 and W12 are drawn together (MB drawings, 2 Dec) */
  [['W','G'],c=>(c.W==='W0')===(c.G==='G0')],
  [['W','G'],c=>!inn(c.W,['W7','W8'])||c.G==='G2'],                           /* utility moves behind the garage */
- [['W','A'],c=>c.W==='W10'?c.A==='A3':c.A==='A3'?inn(c.W,['W1','W2','W3','W4','W6','W9','W11','W12','W13']):c.A==='A4'?inn(c.W,['W1','W2','W3','W4','W6','W11','W12','W13']):true],   /* door from a utility in the old cloakroom (W9's worktop fills the south end); W10's corridor ends at the A3 door */
+ [['W','A'],c=>c.W==='W10'?c.A==='A3':c.A==='A3'?inn(c.W,['W1','W2','W3','W4','W6','W9','W11','W12','W13','W14']):c.A==='A4'?inn(c.W,['W1','W2','W3','W4','W6','W11','W12','W13','W14']):true],   /* door from a utility in the old cloakroom (W9's worktop fills the south end); W10's corridor ends at the A3 door */
  [['S','H'],c=>c.H!=='H0'||c.S==='S1'],
  [['S','H'],c=>!inn(c.S,['S7','S8'])||c.H!=='H2'],
  [['H','K'],c=>(c.H==='H0')===inn(c.K,['K0','K4'])],
- [['H','W'],c=>!inn(c.W,['W4','W5','W10','W12','W13'])||c.H!=='H4'],   /* W12: the coat store takes the hall wall H4 opens */                           /* the back lobby is reached through the old kitchen door */
+ [['H','W'],c=>!inn(c.W,['W4','W5','W10','W12','W13','W14'])||c.H!=='H4'],   /* W12: the coat store takes the hall wall H4 opens */                           /* the back lobby is reached through the old kitchen door */
  [['K','R'],c=>({K0:['R0','R3'],K4:['R0','R2','R3'],K3:['R0','R1','R3','R5','R6','R7','R8','R9','R10','R11','R12']}[c.K]||['R0','R1','R2','R3','R4','R5','R6','R7','R8','R9','R10','R11','R12']).includes(c.R)],
  [['K','F'],c=>!inn(c.K,['K0','K3'])||c.F!=='F2'],                           /* with the spine wall kept, the living room is reached from the hall */
  [['M','ME'],c=>(c.M==='MW')===(c.ME!=='E0')],
@@ -489,15 +497,23 @@ const RULES=[
  [['N','L'],c=>c.N!=='N4'||c.L==='L0'],                                      /* equal bedrooms use the whole strip */
  [['M','ME','MD','N','L'],c=>c.L==='L1'?((c.M==='MW'&&c.ME==='E1')||(inn(c.M,['M8','M7','M0'])&&inn(c.N,['N1','N3']))):c.L==='L2'?((c.M==='MW'&&inn(c.ME,['E2','E3','E4','E5','E6'])&&c.MD==='D1')||inn(c.M,['M7','M0'])):c.L==='L3'?c.ME==='E9':(c.M!=='M8'&&c.ME!=='E9')],   /* L2's stair takes the east wardrobe strip */
  [['S','L'],c=>!inn(c.L,['L4','L5','L6'])||inn(c.S,['S4','S5'])],
- [['S','L'],c=>!inn(c.L,['L7','L8','L9'])||inn(c.S,['S7','S8'])],                          /* sits over the flipped stair */
+ [['S','L'],c=>!inn(c.L,['L7','L8','L9','L10'])||inn(c.S,['S7','S8'])],                          /* sits over the flipped stair */
  [['M','LO'],c=>(c.M==='M8')===(c.LO==='LO2')],
- [['L','LO'],c=>c.L==='L1'?inn(c.LO,['LO1','LO2','LO3','LO7','LO8','LO9']):c.L==='L2'?inn(c.LO,['LO4','LO5','LO6']):c.L==='L3'?c.LO==='LO10':inn(c.L,['L4','L5','L6'])?inn(c.LO,['LO11','LO12']):inn(c.L,['L7','L8','L9'])?inn(c.LO,['LO13','LO14','LO15','LO16']):c.LO==='LO0']
+ [['L','LO'],c=>c.L==='L1'?inn(c.LO,['LO1','LO2','LO3','LO7','LO8','LO9']):c.L==='L2'?inn(c.LO,['LO4','LO5','LO6']):c.L==='L3'?c.LO==='LO10':inn(c.L,['L4','L5','L6'])?inn(c.LO,['LO11','LO12']):inn(c.L,['L7','L8','L9'])?inn(c.LO,['LO13','LO14','LO15','LO16']):c.L==='L10'?inn(c.LO,['LO17','LO18','LO19','LO20']):c.LO==='LO0']
 ];
 /* Every valid house is the join of a ground-floor combination and a first-floor-and-loft combination on the main stair,
    the only slot both sides depend on. Each side is enumerated once, pruning with its rules as soon as their slots are set. */
 const CS=[['S','K','R','P','W','H','G','A','F'],['S','M','ME','MD','N','B','L','LO']];   /* enumeration order; S comes first in both */
 /* v92: L9's VELUX Dormer - L8's 2.6 m dormer moved 94 cm east over the shifted turn, lower edge down to the front wall */
 var L9VXD={x1:356,x2:612,ya:660,yb:521,yc:424,lift:78};
+/* v96: L10's VELUX Dormer (MB 18 Dec side elevation): x 262-512, from the front wall (y 660) with the kink 1 m in (y 562) lifted about 1 m, upper row up to y 380 near the ridge */
+var L10VXD={x1:262,x2:512,ya:660,yb:562,yc:380,lift:100};
+/* v96 LO17-LO20 (MB 18 Dec, with L10): eaves store west, study x 262-513 (2.5 m), landing at the stair top, bedroom x 523-1084. sb = dormer face set back (cm);
+   with a set-back the study runs down to the knee wall, so the stair lands in it and the bedroom / store doors open off it */
+const loNew=(c,lab,wins,sb)=>{ const s=sb||0, y0=26+s, dp=y=>((433-y)/100).toFixed(1);
+  const mid=s?[R(2,262,y0,513,433,'of','Study','2.5 × '+dp(y0)+' · stair lands in it')]:[R(2,262,26,513,273,'of','Study','2.5 × 2.5 · or bathroom'),R(2,262,283,513,433,'ci','Landing'),D(2,278,273,356,283)];
+  return [R(2,26,26,252,433,'rs','Eaves store','under the slope'),...mid,R(2,262,433,513,446,'ci'),R(2,350,446,512,546,'ci'),
+    R(2,523,y0,1084,433,'be','Bedroom','5.6 × '+dp(y0)+'*'),D(2,252,290,262,370),D(2,513,290,523,370),...wins.map(([a,b])=>WN(2,a,s,b,s+26)),TX(2,640,s-16,lab)]; };
 /* v94 LO14-LO16: west face of the study/bedroom wall (x 541, or 618 with L9 to line up with its stairwell east wall) + room size labels */
 const loW=c=>c.L==='L9'?618:541, loSt=(w,d)=>((w-262)/100).toFixed(1)+' × '+d, loBd=w=>((1084-w-10)/100).toFixed(1)+' × 4.1*', loJ=(c,w)=>c.L==='L9'?[WA(2,w,433,w+10,443)]:[];   /* loJ: short wall joining it to L9's stairwell wall */
 const NS=STRUCT.length, SIDX={}, OPTI={}, OMAX=Math.max(16,...STRUCT.map(k=>SLOTS[k].opts.length));   /* v90: per-option arrays sized to the longest slot (LO16 is the 17th loft option) */
@@ -619,6 +635,7 @@ function masterWest(c){
      WM(1,101,0,189,26),WN(1,382,0,625,26,FULL),TX(1,503,-16,'full-height window'),TX(1,880,712,'dressing room reached behind the loft stair top')],
    E13:()=>[room(216,{lx:(216+xe)/2,ly:70}),R(1,156,26,216,390,'wd'),DA(1,156,168,216,248,''),
      ens(26,26,146,390,'1.2 × 3.6',{lx:86,ly:330}),D(1,146,168,156,248),WM(1,46,0,126,26),bedE,...full()],
+   E15:()=>[...W.E13().filter(e=>!(e.t==='w'&&(e.full||e.k==='m'))&&!(e.t==='tx'&&e.text==='full-height window')),WM(1,59,0,119,26),WN(1,305,0,482,26,FULL),TX(1,393,-16,'1.75 m full-height window')],   /* v96 MB 18 Dec */
    E14:()=>[...W.E13().filter(e=>!(e.t==='w'&&e.full)&&!(e.t==='tx'&&e.text==='full-height window')),WN(1,311,0,546,26,FULL),TX(1,428,-16,'2.35 m full-height window')]   /* v80 */
   };
   const west=(W[c.ME]||W.E6)();
@@ -677,9 +694,9 @@ const GEO={
    WL(1,[[543,591],[306,591],[306,527]]),WN(1,405,636,490,662),TX(1,448,712,'new window')],
  H0:c=>[D(0,207,390,283,400),D(0,580,390,655,400),TX(0,245,382,'kitchen door'),TX(0,618,382,'living door')],
  H1:c=>viaOld(c)?[TX(0,240,382,'old kitchen door = the fire door')]:c.S==='S1'?[D(0,430,390,510,400),RS(0,430,390,510,400),TX(0,470,382,'fire door')]:c.S==='S6'?[D(0,580,390,660,400),RS(0,580,390,660,400),TX(0,620,382,'fire door')]:[D(0,560,390,640,400),RS(0,560,390,640,400),TX(0,600,382,'fire door')],
- H3:c=>[...wideDoor(c),...wideDoor(c).map(d=>RS(0,d.x1,d.y1,d.x2,d.y2)),...(viaOld(c)||inn(c.W,['W4','W5','W10','W11','W12','W13'])?[]:[D(0,207,390,283,400)]),TX(0,wideX(c),382,c.S==='S6'?'fire-rated glazed slider':'glazed fire doors'),...(inn(c.W,['W4','W5','W10','W11','W12','W13'])?[]:[TX(0,245,382,'old door kept')])],
+ H3:c=>[...wideDoor(c),...wideDoor(c).map(d=>RS(0,d.x1,d.y1,d.x2,d.y2)),...(viaOld(c)||inn(c.W,['W4','W5','W10','W11','W12','W13','W14'])?[]:[D(0,207,390,283,400)]),TX(0,wideX(c),382,c.S==='S6'?'fire-rated glazed slider':'glazed fire doors'),...(inn(c.W,['W4','W5','W10','W11','W12','W13'])?[]:[TX(0,245,382,'old door kept')])],
  H4:c=>[...widerDoor(c),...widerDoor(c).map(d=>RS(0,d.x1,d.y1,d.x2,d.y2)),TX(0,widerX(c),382,'2.4 m glazed fire opening · only way in')],
- H5:c=>[D(0,559,390,705,400),RS(0,559,390,705,400),...(viaOld(c)||inn(c.W,['W4','W5','W10','W11','W12','W13'])?[]:[D(0,207,390,283,400)]),TX(0,632,382,'double fire doors')],   /* v80: living-room side door closed (livDoor) */
+ H5:c=>[D(0,559,390,705,400),RS(0,559,390,705,400),...(viaOld(c)||inn(c.W,['W4','W5','W10','W11','W12','W13','W14'])?[]:[D(0,207,390,283,400)]),TX(0,632,382,'double fire doors')],   /* v80: living-room side door closed (livDoor) */
  H2:c=>{const g=[];
    if(c.S==='S1') g.push(R(0,202,390,708,400,'ci'),GL(1,b1wide(c)?343:296,536,560,542),D(1,560,536,640,542),GL(1,640,536,708,542));
    else if(corner(c)) g.push(R(0,290,390,708,400,'ci'),GL(1,296,536,568,542),D(1,568,536,648,542),GL(1,648,536,708,542));
@@ -702,10 +719,15 @@ const GEO={
    WA(0,380,400,386,499),WA(0,380,499,386,636),D(0,192,410,202,476),D(0,212,390,272,400),
    ...(c.W==='W13'?[]:[WE(0,202,636,286,662),TX(0,245,382,'old door = way in'),TX(0,109,684,'no window: extract fan')])],
  /* v87 S8 (MB drawings, 11 Dec): S7 with a 2.35 m landing window, x 306-540 */
- S8:c=>[...GEO.S7(c).filter(e=>!(e.f===1&&((e.t==='w'&&e.x1===405)||(e.t==='tx'&&e.text==='new window')))),WN(1,306,636,540,662),TX(1,423,712,'2.35 m landing window')],
+ S8:c=>[...GEO.S7(c).filter(e=>!(e.f===1&&((e.t==='w'&&e.x1===405)||(e.t==='tx'&&e.text==='new window')))),WN(1,348,636,590,662),TX(1,469,712,'2.4 m landing window')],
  /* v83 W13 (Daren's sketch on W10, 6 Dec): corridor + WC walls removed, one utility with both old windows; WC (1.0 × 1.4 m) in the hall corner,
     door on its west side near the kitchen wall; WC west wall as far west as the utility window allows (x 288), wall carried down to the front wall
     boxes in a low store under the winders */
+ /* v96 W14 (MB drawings, 18 Dec): utility x 26-286 with a recess under the winders (x 286-327, closed by a wall at x 327), 1.6 m two-pane window,
+    kitchen door x 210-290; WC x 296-446 (1.5 m) entered from the utility; coat/boot store x 456-527 with a bifold door to the hall */
+ W14:c=>[R(0,26,400,286,636,'ut','Utility','2.6 × 2.4'),R(0,286,546,327,636,'ut'),R(0,296,400,446,536,'we','WC','1.5 × 1.4'),R(0,456,400,527,536,'ut','Coats','0.6 m'),
+   WA(0,286,400,296,546),WA(0,296,536,456,546),WA(0,446,400,456,536),WA(0,527,400,537,536),WA(0,456,536,537,546),WA(0,327,546,337,636),
+   D(0,286,412,296,482),D(0,210,390,290,400),D(0,527,415,537,525),WN(0,97,636,261,662),TX(0,179,684,'1.6 m window'),TX(0,371,684,'WC: extract fan'),TX(0,250,382,'kitchen door')],
  W13:c=>{const s7=inn(c.S,['S7','S8']);return [R(0,26,400,246,636,'ut','Utility','2.2 × 2.4'),R(0,256,400,396,540,'we','WC','1.4 × 1.4'),R(0,256,550,s7?350:380,636,'ut'),
    WA(0,246,400,256,636),WA(0,396,400,406,550),WA(0,256,540,396,550),...(s7?[R(0,406,400,467,546,'ci'),WA(0,350,550,356,636)]:[WA(0,380,550,386,636)]),   /* S7/S8: the hall runs on to the WC wall */
    D(0,246,412,256,482),Object.assign(D(0,246,566,256,626),{hd:160}),D(0,176,390,236,400),   /* low cupboard door under the winders */
@@ -750,8 +772,8 @@ const GEO={
  R11:c=>GEO.R8(c),
  /* v80 R12 (MB drawings, 2 Dec): flat roof with one 1.6 × 1.0 m rooflight, no west window, 2 m full-height picture window in the east end; living-room rear door + windows become a 2.0 m slider */
  R12:c=>[SH(0,0,-200,700,0),R(0,26,-174,674,26,'so','Extension','6.5 × 1.7',{ly:-60,lab:!c._fit}),RS(0,26,0,674,26),Object.assign(WN(0,674,-170,700,-10,FULL),{hasRs:1}),
-   WN(0,87,-200,272,-174),WN(0,311,-200,656,-174),RS(0,800,0,1004,26),WN(0,800,0,1004,26,FULL),DA(0,145,-105,305,-30,'rooflight'),DA(0,435,-105,595,-30,'rooflight'),WN(0,0,-125,26,-35),TX(0,-70,-80,'0.9 m window'),
-   TX(0,180,-216,'1.85 m window'),TX(0,484,-216,'3.45 m sliders'),TX(0,760,-100,'picture window'),TX(0,902,-16,'2.0 m slider')],
+   WN(0,63,-200,243,-174),WN(0,311,-200,656,-174),RS(0,800,0,1004,26),WN(0,800,0,1004,26,FULL),DA(0,113,-127,273,-32,'rooflight'),DA(0,431,-127,591,-32,'rooflight'),WN(0,0,-120,26,-5),TX(0,-75,-62,'1.15 m window'),
+   TX(0,153,-216,'1.8 m window'),TX(0,484,-216,'3.45 m sliders'),TX(0,760,-100,'picture window'),TX(0,902,-16,'2.0 m slider')],
  R9:c=>[...rearExt(c,100),WN(0,80,-100,620,-74),TX(0,350,-116,'5.4 m sliders')],
  R10:c=>[...rearExt(c,100),Object.assign(WN(0,54,-100,294,-74),{hasRs:1}),WA(0,172,-100,176,-74),WN(0,344,-100,644,-74),TX(0,174,-116,'2.4 m split window'),TX(0,494,-116,'3.0 m sliders')],
  R4:c=>[WN(0,110,0,410,26),WN(0,510,0,1060,26),TX(0,260,-16,'3.0 m sliders'),TX(0,785,-16,'5.5 m sliders · steel goalpost')],
@@ -802,6 +824,11 @@ const GEO={
    WL(1,[[613,596],[400,596],[400,476]]),TX(1,560,738,'loft stair: 7 up, 2 winders, 3 up · 90 cm landing at the foot'),
    ST(2,356,471,444,546,'N',3),WD(2,356,546,444,636,444,546,2),ST(2,444,546,618,636,'W',7),WA(2,346,443,356,648),WA(2,618,443,628,648),
    DA(2,L9VXD.x1,L9VXD.yc,L9VXD.x2,L9VXD.ya,'VELUX Dormer'),TX(2,480,700,'VELUX Dormer 2.6 m wide, over the stair turn')]; },
+ /* v96 L10 (MB drawings, 18 Dec): first riser x 549, 8 W (x 350-549), 2 winders (x 262-350), 4 N (y 446-546) to the loft; 15 risers */
+ L10:c=>{ const lf=e=>Object.assign(e,{loft:1}), V=L10VXD; return [lf(ST(1,350,546,549,636,'W',8)),lf(WD(1,262,546,350,636,350,546,2)),lf(ST(1,262,446,350,546,'N',4)),
+   WL(1,[[544,591],[306,591],[306,451]]),TX(1,560,738,'loft stair: 8 up, 2 winders, 4 up'),
+   ST(2,262,446,350,546,'N',4),WD(2,262,546,350,636,350,546,2),ST(2,350,546,549,636,'W',8),WA(2,252,443,262,648),WA(2,549,443,559,648),
+   DA(2,V.x1,V.yc,V.x2,V.ya,'VELUX Dormer'),TX(2,400,700,'VELUX Dormer 2.5 m wide, from the eaves')]; },
  L3:c=>[R(1,209,26,289,116,'ci'),ST(1,209,116,289,390,'N',12),D(1,210,390,288,400),WL(1,[[249,395],[249,130]]),D(1,199,36,209,106),D(1,289,36,299,106),
    R(2,209,26,289,116,'ci'),ST(2,209,116,289,352,'N',11),WL(2,[[249,347],[249,125]]),WN(2,209,0,289,26,FULL)],
  M7:c=>[
@@ -821,7 +848,7 @@ const GEO={
  B0:c=>[R(1,26,400,192,636,'we','Bathroom','1.7 × 2.4',{lab:!c._fit}),R(1,202,400,296,636,'ci'),D(1,192,403,202,475),WE(1,0,410,26,594),WE(1,200,636,326,662)],
  B1:c=>b1wide(c)?[RS(1,192,400,202,636),R(1,26,400,333,636,'we','Bathroom','3.1 × 2.4',{lab:!c._fit}),WA(1,333,400,343,636),D(1,333,410,343,480),WE(1,0,410,26,594),WE(1,200,636,326,662)]
    :[RS(1,192,400,202,636),R(1,26,400,286,636,'we','Bathroom','2.6 × 2.4',{lab:!c._fit}),D(1,286,410,296,480),WE(1,0,410,26,594),WN(1,140,636,260,662),TX(1,250,712,'Landing window blocked up · new 1.2 m bathroom window')],
- B4:c=>[RS(1,192,400,202,636),R(1,26,400,252,636,'we','Bathroom','2.2 × 2.4',{lab:!c._fit}),R(1,262,400,296,636,'ci'),D(1,252,410,262,480),WN(1,53,636,173,662),TX(1,113,712,'obscured window')],   /* v80 */
+ B4:c=>[RS(1,192,400,202,636),R(1,26,400,252,636,'we','Bathroom','2.2 × 2.4',{lab:!c._fit}),R(1,262,400,296,636,'ci'),D(1,252,410,262,480),WN(1,93,636,213,662),TX(1,153,712,'obscured window')],   /* v80 */
  B2:c=>[R(1,26,26,295,390,'we','Bathroom','2.7 × 3.6',{lab:!c._fit}),WE(1,101,0,286,26),R(1,26,400,200,636,'of','Study','1.7 × 2.4'),
    D(1,220,390,280,400),D(1,200,420,210,490),RS(1,200,420,210,490),WE(1,0,410,26,594),WE(1,200,636,326,662),
    ...(c.S==='S6'?[R(1,210,400,296,521,'ci'),R(1,210,525,290,636,'ut','Airing')]:[R(1,210,400,296,636,'ci')])],
@@ -867,6 +894,10 @@ const GEO={
  /* v88 LO16: LO15 with one rear dormer x 262-953 (DSPS) */
  LO16:c=>{ const w=loW(c); return [R(2,26,26,252,433,'rs','Eaves store','under the slope'),R(2,262,26,w,433,'of','Study',loSt(w,2.2)+' · open to the landing'),R(2,262,433,Math.max(574,w),521,'ci'),
    R(2,w+10,26,1084,433,'be','Bedroom',loBd(w)),...loJ(c,w),D(2,w,300,w+10,380),D(2,252,320,262,400),WN(2,311,0,491,26),WN(2,727,0,907,26),TX(2,600,-16,'One rear dormer, about 6.9 m')]; },
+ LO17:c=>loNew(c,'One rear dormer, about 7.7 m · three windows',[[305,482],[547,726],[799,978]]),
+ LO18:c=>loNew(c,'Two rear dormers, 2.8 m each',[[303,484],[796,978]]),
+ LO19:c=>loNew(c,'One 7.7 m rear dormer, face set back 0.5 m',[[305,482],[547,726],[799,978]],50),
+ LO20:c=>loNew(c,'One 7.7 m rear dormer, face set back 1.0 m',[[305,482],[547,726],[799,978]],100),
  LO13:c=>[R(2,26,26,1084,433,'rs','Roof space','existing beams & trusses'),R(2,262,433,574,521,'ci'),TX(2,555,300,'not converted: stair up to the roof space')],   /* v80, with L7 */
  LO12:c=>[R(2,26,26,226,433,'rs','Store','2.0 m · under the slope'),R(2,236,26,570,433,'of','Office','3.3 × 4.1* open to stair'),R(2,380,433,460,468,'ci'),R(2,580,26,1059,433,'be','Bedroom','4.8 × 4.1*'),
    D(2,226,291,236,371),D(2,570,300,580,380),WN(2,288,0,508,26),WN(2,694,0,934,26),TX(2,648,-16,'Dormer about 8.1 m')],
@@ -1049,7 +1080,7 @@ LAYOUTS.forEach(l=>{const g=l.geo; l.geo=c=>{let r=g(c); if(c.K==='K3') r=r.filt
 const LBY={};LAYOUTS.forEach(l=>{LBY[l.id]=l;const ok0=l.ok||(()=>true), why0=l.why||(()=>'');
   if(l.id[0]==='K'){ l.ok=c=>ok0(c)&&!westClash(l.raw(c),c); l.why=c=>!ok0(c)?why0(c):'The house-to-garage door ('+c.A+') is where this layout’s sink goes.'; }
   else { l.ok=ok0; l.why=why0; } });
-const ctxOf=(slot,c)=>slot==='KL'?(c.K==='K3'?'K1':c.K==='K4'?'K0':c.K):(slot==='FP'?'FP':slot==='DS'?'DS':slot==='PL'?(extD(c)>0?'PL':'--'):slot==='EL'?(c.M==='MW'?({E1:'M1',E2:'M2',E3:'M3',E4:'M4',E5:'M5',E6:'M6',E9:'M9',E13:'MS',E14:'MS'}[c.ME]||'--'):c.M):slot==='LL'&&inn(c.F,['F3','F4'])?'F1':c[SLOTS[slot].ctx]);
+const ctxOf=(slot,c)=>slot==='KL'?(c.K==='K3'?'K1':c.K==='K4'?'K0':c.K):(slot==='FP'?'FP':slot==='DS'?'DS':slot==='PL'?(extD(c)>0?'PL':'--'):slot==='EL'?(c.M==='MW'?({E1:'M1',E2:'M2',E3:'M3',E4:'M4',E5:'M5',E6:'M6',E9:'M9',E13:'MS',E14:'MS',E15:'MS'}[c.ME]||'--'):c.M):slot==='LL'&&inn(c.F,['F3','F4'])?'F1':c[SLOTS[slot].ctx]);
 function layoutOpts(slot,c){
   const ctx=ctxOf(slot,c);
   return LAYOUTS.filter(l=>l.id.slice(0,2)===ctx);
@@ -1911,7 +1942,7 @@ function readCode(str){
 /* ================= cost ================= */
 /* Rough relative build cost of each option, in points. For ranking only, not budgeting. */
 /* Building work other than steels, in rough cost points (ranking only, not budgeting). */
-const WORK={L9:2.3,S8:1.2,F4:.3,D5:.1,L8:2.2,LO14:1.1,LO15:1,LO16:1.1,S7:1.1,H5:.5,W12:1.1,P5:.3,R12:4.4,F3:.4,E14:.8,B4:.4,L7:2.5,LO13:.3,S1:0,S2:1,S3:1,S4:1,S5:1,S6:1.2, H1:.3,H2:1.5,H3:.5,H4:.7, W1:0,W2:.6,W3:1,W4:1.1,W5:1,W6:1,W7:.3,W8:.4,W9:.5,W10:1.2,W11:1,W13:1.1, A0:0,A1:0,A2:.2,A3:.2,A4:.2, R7:4,R8:4.2,R9:2.8,R10:3,R11:4.2,FP0:0,FP1:.2,FP5:1.5,DS0:0,DS1:1.4,PL1:.3,PL2:.3,PL3:.3,PL4:.3,PL5:.3,PL6:.3,FP2:1.4,FP3:1.5,FP4:1.6, P3:.2,P4:.2, G1:.8,G2:1.6,G3:.8,G4:.9,G5:1.6, F1:0,F2:.5,
+const WORK={L10:2.4,LO17:1.2,LO18:1.1,LO19:1.2,LO20:1.2,W14:1.2,E15:.8,L9:2.3,S8:1.2,F4:.3,D5:.1,L8:2.2,LO14:1.1,LO15:1,LO16:1.1,S7:1.1,H5:.5,W12:1.1,P5:.3,R12:4.4,F3:.4,E14:.8,B4:.4,L7:2.5,LO13:.3,S1:0,S2:1,S3:1,S4:1,S5:1,S6:1.2, H1:.3,H2:1.5,H3:.5,H4:.7, W1:0,W2:.6,W3:1,W4:1.1,W5:1,W6:1,W7:.3,W8:.4,W9:.5,W10:1.2,W11:1,W13:1.1, A0:0,A1:0,A2:.2,A3:.2,A4:.2, R7:4,R8:4.2,R9:2.8,R10:3,R11:4.2,FP0:0,FP1:.2,FP5:1.5,DS0:0,DS1:1.4,PL1:.3,PL2:.3,PL3:.3,PL4:.3,PL5:.3,PL6:.3,FP2:1.4,FP3:1.5,FP4:1.6, P3:.2,P4:.2, G1:.8,G2:1.6,G3:.8,G4:.9,G5:1.6, F1:0,F2:.5,
   R1:.8,R2:1.2,R3:.8,R4:1,R5:1,R6:1,F1A:.2,F1B:.3,F1C:.3,F1D:.3,F2A:.2,F2B:.2, K1:0,K2:0, P1:0,P2:0, E1:.4,E2:.8,E9:.9,L3:.3,LO10:.9,L4:.5,L5:2,L6:2.3,LO11:.9,LO12:.9,M8:0,M7:1.5,E3:.6,E4:.6,E5:.5,E13:.8,D4:.1, B1:.4,B2:.8,B3:.8, L1:0,L2:.3,
   H0:0,W0:0,G0:0,K0:0,R0:0,P0:0,E6:.5,M0:0,N1:0,N2:.3,N3:0,N4:.3,N5:.5,N0:0,B0:0,L0:0,LO0:0,K0A:.2,K0B:.2,B0A:.1,B0B:.2, LO1:0,LO2:.5,LO3:1,LO4:1,LO5:1,LO6:.8,LO7:.2,LO8:-.3,LO9:-.1,
   K1A:.2,K1B:.3,K1C:.2,K1I:.2,K1J:.3,K1K:.2, B1A:.3,B1B:.2,B2A:.4,B2B:.3,B3A:.3,B3B:.3,
@@ -1933,7 +1964,7 @@ const STEELS={
   R10:[['g','old rear wall opened to the extension, about 6.5 m'],['l','3.0 m garden opening']],
   R11:[['g','old rear wall opened to the extension, about 6.5 m'],['l','3.0 m garden opening']],
   R12:[['g','old rear wall opened to the extension, about 6.5 m'],['l','3.45 m garden opening'],['s','2.0 m living-room slider opening']],
-  F3:[['s','glazing opening north of the chimney'],['s','glazing opening south of the chimney']], F4:[['s','glazing opening north of the chimney']], S8:[['s','new 2.35 m landing window']],
+  F3:[['s','glazing opening north of the chimney'],['s','glazing opening south of the chimney']], F4:[['s','glazing opening north of the chimney']], S8:[['s','new 2.4 m landing window']],
   G2:[['s','kitchen door to the garage utility'],['s','garden door from the garage utility']],
   G3:[['s','garden door from the garage']], G4:[['s','rear garage window']],
   R1:[['l','5.5 m opening'],['l','3.0 m opening']], R2:[['g','6.4 m opening across the spine wall']],
@@ -1944,7 +1975,7 @@ const STEELS={
   E1:[['s','opening from the dressing room to the passage'],['s','opening from the passage to the master']],
   M7:[['s','new front window'],['s','new front window']],
   E2:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E3:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E4:[['l','cupboard-strip wall removed'],['s','enlarged rear window']],
-  E5:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E13:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E14:[['l','cupboard-strip wall removed'],['s','enlarged rear window']],
+  E5:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E13:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E15:[['l','cupboard-strip wall removed'],['s','enlarged rear window']], E14:[['l','cupboard-strip wall removed'],['s','enlarged rear window']],
   E6:c=>[['l','cupboard-strip wall removed'],['s','enlarged rear window'],...(c.L==='L2'&&c.MD==='D1'?[['s','opening to the nook']]:[])],
   N2:[['l','cupboard-strip wall removed']],
   N5:[['l','cupboard-strip wall removed'],['s','enlarged rear window'],['s','opening to the nook']],
@@ -1969,23 +2000,24 @@ function totals(c){
   const keep4=inn(c.N,['N1','N2','N4']);
   const beds=(c.M==='M7'?2:3)+(keep4?1:0)+(inn(c.LO,['LO0','LO13'])?0:1);
   const work=[]; if(c.F==='F2') work.push('Office by the front door'); if(c.B==='B2') work.push('First-floor study');
-  if(inn(c.LO,['LO1','LO4','LO5','LO6','LO7','LO8','LO9','LO10','LO11','LO12'])) work.push('Loft office'); if(inn(c.LO,['LO14','LO15','LO16'])) work.push('Loft study');
+  if(inn(c.LO,['LO1','LO4','LO5','LO6','LO7','LO8','LO9','LO10','LO11','LO12'])) work.push('Loft office'); if(inn(c.LO,['LO14','LO15','LO16','LO17','LO18','LO19','LO20'])) work.push('Loft study');
   const fam={B0:'1.7 × 2.4 m',B1:b1wide(c)?'3.1 × 2.4 m':'2.6 × 2.4 m',B2:'2.7 × 3.6 m (9.8 m²)',B3:c.S==='S1'?'L-shape, about 5.75 m²':'L-shape, about 5.2 m²',B4:'2.2 × 2.4 m'}[c.B];
-  const ens={M1:'2.7 × 1.3 m',M2:'1.4 × 1.8 m, 1.4 m walk-in shower',M9:'1.7 × 1.5 m, through the dressing room',M3:'2.2 × 1.8 m',M4:'2.2 × 1.7 m, through the dressing room',M5:'2.7 × 1.7 m, through the dressing room',M13:'1.2 × 3.6 m, behind a secret wardrobe door',M7:'1.5 × 2.5 m',M8:'2.7 × 2.2 m (loft)'}[c.M==='MW'?{E1:'M1',E2:'M2',E3:'M3',E4:'M4',E5:'M5',E9:'M9',E13:'M13',E14:'M13'}[c.ME]:c.M];
-  const wc={W0:'1.7 × 2.4 m cloakroom',W1:'shared with the utility',W2:'0.8 × 1.4 m',W3:'1.8 × 1.4 m',W4:'1.8 × 1.4 m, off the back lobby',W5:'1.7 × 2.4 m, off the utility, no window',W6:'1.8 × 1.4 m',W7:'1.7 × 2.4 m with coats',W8:'1.7 × 1.2 m',W9:'1.7 × 0.8 m, floor 1 step up',W10:'1.7 × 1.5 m, off the garage corridor, no window',W11:'1.8 × 2.4 m under the stair, off the utility',W12:'L-shape, 1.8 × 1.4 m running on under the stair, off the utility',W13:'1.4 × 1.4 m in the hall corner, off the utility, no window'}[c.W];
+  const ens={M1:'2.7 × 1.3 m',M2:'1.4 × 1.8 m, 1.4 m walk-in shower',M9:'1.7 × 1.5 m, through the dressing room',M3:'2.2 × 1.8 m',M4:'2.2 × 1.7 m, through the dressing room',M5:'2.7 × 1.7 m, through the dressing room',M13:'1.2 × 3.6 m, behind a secret wardrobe door',M7:'1.5 × 2.5 m',M8:'2.7 × 2.2 m (loft)'}[c.M==='MW'?{E1:'M1',E2:'M2',E3:'M3',E4:'M4',E5:'M5',E9:'M9',E13:'M13',E14:'M13',E15:'M13'}[c.ME]:c.M];
+  const wc={W0:'1.7 × 2.4 m cloakroom',W1:'shared with the utility',W2:'0.8 × 1.4 m',W3:'1.8 × 1.4 m',W4:'1.8 × 1.4 m, off the back lobby',W5:'1.7 × 2.4 m, off the utility, no window',W6:'1.8 × 1.4 m',W7:'1.7 × 2.4 m with coats',W8:'1.7 × 1.2 m',W9:'1.7 × 0.8 m, floor 1 step up',W10:'1.7 × 1.5 m, off the garage corridor, no window',W11:'1.8 × 2.4 m under the stair, off the utility',W12:'L-shape, 1.8 × 1.4 m running on under the stair, off the utility',W13:'1.4 × 1.4 m in the hall corner, off the utility, no window',W14:'1.5 × 1.4 m, off the utility, no window'}[c.W];
   const fs=s=>c._fit&&LBY[c[s]]?' · '+LBY[c[s]].sum:'';
   const baths=['Family '+fam+fs('BL')]; if(ens) baths.push('Ensuite '+ens+fs('EL')); baths.push('Ground-floor WC '+wc); if(c.LO==='LO3') baths.push('Loft shower 2.7 × 1.9 m'); if(c.LO==='LO5') baths.push('Loft shower 2.2 × 1.7 m');
   const fire=c.H==='H2'?['Whole-house mist (BS 9251)','Glazed fire screen at the stair top']:
     ['Enclosed, protected hall',{H0:'As today: no fire upgrade',H1:'One standard fire door to the open plan',H3:'New 1.7 m glazed fire opening plus the old kitchen door',H4:'One 2.4 m glazed fire opening; old kitchen door blocked up',H5:'1.45 m glazed double fire doors; living-room side door closed'}[c.H]];
-  const dorm={LO4:'about 8.3 m',LO6:'about 8.3 m',LO10:'about 8.9 m',LO11:'about 8.1 m',LO12:'about 8.1 m',LO8:'about 7.7 m',LO9:'about 7.7 m',LO14:'×2 (about 2.8 m and 2.7 m, lead-clad)',LO15:'×2 (about 2.8 m and 2.7 m, lead-clad)',LO16:'about 6.9 m, lead-clad (one dormer)'}[c.LO]||'full width, about 10.6 m';
+  const dorm={LO4:'about 8.3 m',LO6:'about 8.3 m',LO10:'about 8.9 m',LO11:'about 8.1 m',LO12:'about 8.1 m',LO8:'about 7.7 m',LO9:'about 7.7 m',LO14:'×2 (about 2.8 m and 2.7 m, lead-clad)',LO15:'×2 (about 2.8 m and 2.7 m, lead-clad)',LO16:'about 6.9 m, lead-clad (one dormer)',LO17:'about 7.7 m, lead-clad',LO18:'×2 (2.8 m each, lead-clad)',LO19:'about 7.7 m, lead-clad, face set back 0.5 m',LO20:'about 7.7 m, lead-clad, face set back 1.0 m'}[c.LO]||'full width, about 10.6 m';
   const plan=[]; if(c.P!=='P0') plan.push('Porch over 3 m²: planning needed'); if(!inn(c.LO,['LO0','LO13'])) plan.push(`Rear dormer ${dorm}: usually permitted development`);
   if(c.LO==='LO4') plan.push('Balcony: full planning needed');
   if(c.L==='L6') plan.push('Front dormer over the loft stair (about 2.2 m wide, 2.9 m deep, face about 2.4 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
   if(c.L==='L7') plan.push('Front dormer over the loft stair (about 3.3 m wide, 2.9 m deep, face about 2.4 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
   if(c.L==='L9') plan.push('VELUX Dormer on the front slope (2 × 3 roof windows lifted up to 60 cm, about 2.6 m wide, over the loft stair turn, running down to the front wall): more than the 15 cm roof-light limit and on the road side, so expect full planning. Loft stair 7 + 2 winders + 3, starting 44 cm east of L8 with a 90 cm landing at its foot: about 1.78 m on the walk line, under the 1.9 m loft headroom and much less at the outer edge by the front wall. Main stair about 1.96 m at the corner under the loft winders (2.0 m needed) — check with Building Control');
+  if(c.L==='L10') plan.push('VELUX Dormer on the front slope (about 2.5 m wide, from the front wall nearly to the ridge, lifted about 1 m): more than the 15 cm roof-light limit and on the road side, so expect full planning. Loft stair 8 + 2 winders + 4, starting about 2.5 cm west of L8 and shallower than the main stair, so the gap between the two stairs shrinks towards the turn: check the main-stair headroom (3D stairs card) with building control');
   if(c.L==='L8') plan.push('VELUX Dormer on the front slope (2 × 3 roof windows lifted up to 60 cm, about 2.6 m wide): more than the 15 cm roof-light limit and on the road side, so expect full planning. Stair headroom about 1.8 m at the top, less over the top steps: below Building Regs (2.0 m, or 1.9 m centre / 1.8 m side in a loft conversion), so agree it with building control first');
   if(c.L==='L5') plan.push('Front dormer over the loft stair (about 2.2 m wide, 2.4 m deep, face about 2.0 m above the roof, 1.8 m window): front roof slope faces the road, so full planning needed; Woking often approve if it does not overlook another house');
-  if(c.M==='MW'&&inn(c.ME,['E2','E9','E13','E14'])) plan.push('Full-height master window: needs a Juliet balcony or glass guard to 1.1 m'+(extSillOf(c)?`; over the extension roof its sill is raised ${extSillOf(c)} cm to clear the roof`:''));
+  if(c.M==='MW'&&inn(c.ME,['E2','E9','E13','E14','E15'])) plan.push('Full-height master window: needs a Juliet balcony or glass guard to 1.1 m'+(extSillOf(c)?`; over the extension roof its sill is raised ${extSillOf(c)} cm to clear the roof`:''));
   if(inn(c.G,['G2','G5'])) plan.push('Garage extended 0.8 m at the rear');
   if(c.S==='S6') plan.push('New first-floor stair window (front elevation change)');
   if(extD(c)) plan.push(`Single-storey rear extension 7 × ${extD(c)/100} m: usually permitted development (check the eaves height near the boundary)`);
@@ -2747,7 +2779,7 @@ function gen3d(c,items,paint,fin,dw){
   const LAY={0:'g',1:'f',2:'l'}, FITL={0:'gF',1:'fF',2:'lF',3:'gF'};
   /* v61: outside the building on floor f? (main block plus that floor's extensions/porch/garage shells) - picks brick vs plaster, and which side of a window is outside */
   const SHF=[0,1,2].map(f=>[[0,0,1110,662]].concat(els.filter(e=>e.t==='sh'&&e.f===f&&e.x1<1110).map(e=>[e.x1,e.y1,e.x2,e.y2])));
-  const isOut=(f,x,y)=>!SHF[Math.max(0,Math.min(2,f))].some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]);
+  const isOut=(f,x,y)=>!SHF[Math.max(0,Math.min(2,f))].some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])||f===2&&DSPS.some(d=>d[2]&&x>d[0]&&x<d[1]&&y<d[2]);   /* v96: in front of a set-back dormer face is outside */
   /* --- walls from a 1 cm mask --- */
   const X0=-434,X1=1126,Y0=-215,Y1=840,W=X1-X0,H=Y1-Y0;
   const clampR=e=>[Math.max(e.x1,X0)-X0,Math.max(e.y1,Y0)-Y0,Math.min(e.x2,X1)-X0,Math.min(e.y2,Y1)-Y0].map(Math.round);
@@ -2765,10 +2797,11 @@ function gen3d(c,items,paint,fin,dw){
       if(y2<=26) return (k==='n'&&x2-x1>=300)?(x1<700?['win',0,210]:['win',40,210]):((k==='n'&&y1<0&&x2-x1>200)?['win',90,210]:['win',x2<=290?97:51,202]);
       return ['win',100,202]; }
     if(f===1){ if(y1>=636) return ['win',x1>=700?90:105,210]; if(y2<=26) return ['win',90,210]; return ['win',100,210]; }
+    if(f===2&&y1>0&&y2<=200) return ['win',Math.max(90,Math.ceil(495+(y1+35)*0.832+15-517.8)),210];   /* v96: set-back dormer: sill at least 15 cm above the roof in front */
     return ['win',90,210]; }
   /* rear dormer span along the house: full width, the 8.3/8.9 m ones that stop short at the west end, or the 7.7 m one that stops short at the east */
-  const LEAD=inn(c.LO,['LO14','LO15','LO16']), DSPS=inn(c.LO,['LO14','LO15'])?[[262,541],[682,953]]:[({LO16:[262,953],LO13:[0,0],LO11:[0,843],LO12:[226,1069],LO4:[246,1110],LO6:[246,1110],LO8:[0,810],LO9:[0,810],LO10:[199,1110]})[c.LO]||[0,1110]], inD=x=>DSPS.some(([a,b])=>x>=a&&x<b);   /* v87: a list of rear dormer spans (LO14/LO15 have two) */
-  const VXD=LO0?null:c.L==='L8'?{x1:262,x2:518,ya:618,yb:521,yc:424,lift:78}:c.L==='L9'?L9VXD:null;   /* v91 L9: its own VELUX Dormer, see L9VXD */
+  const LEAD=inn(c.LO,['LO14','LO15','LO16','LO17','LO18','LO19','LO20']), DSPS=inn(c.LO,['LO14','LO15'])?[[262,541],[682,953]]:c.LO==='LO18'?[[253,537],[745,1028]]:[({LO17:[251,1029],LO19:[251,1029,50],LO20:[251,1029,100],LO16:[262,953],LO13:[0,0],LO11:[0,843],LO12:[226,1069],LO4:[246,1110],LO6:[246,1110],LO8:[0,810],LO9:[0,810],LO10:[199,1110]})[c.LO]||[0,1110]], inD=(x,y)=>DSPS.some(([a,b,sb])=>x>=a&&x<b&&(y==null||y>=(sb||0)));   /* v96: optional set-back of the dormer face (3rd value, cm from the rear wall) */   /* v87: a list of rear dormer spans (LO14/LO15 have two) */
+  const VXD=LO0?null:c.L==='L8'?{x1:262,x2:518,ya:618,yb:521,yc:424,lift:78}:c.L==='L9'?L9VXD:c.L==='L10'?L10VXD:null;   /* v91 L9: its own VELUX Dormer, see L9VXD */
     /* v87 L8 VELUX Dormer: windows lifted 60 cm at the kink (78 cm straight up) */
   /* L5 front dormer (v49): smallest flat-roofed box that gives 2.0 m clear over the quarter landing (top 361.8) and the upper west steps.
      Outside x 433–575, back edge y 589 where its 565 ceiling meets the slope, face y 648 (set back on the wall, eaves run on in front), roof top 585 */
@@ -2777,7 +2810,7 @@ function gen3d(c,items,paint,fin,dw){
   const DORM=LO0?null:c.L==='L5'?{x1:370,x2:590,y1:405,y2:648,ix1:380,ix2:580,ceil:718,top:738,gz:[560,695]}
     :c.L==='L6'?{x1:370,x2:590,y1:357,y2:648,ix1:380,ix2:580,ceil:758,top:778,gz:[560,710]}
     :c.L==='L7'?{x1:252,x2:584,y1:357,y2:648,ix1:262,ix2:574,ceil:758,top:778,gz:[560,710],wx:[328,508]}:null;   /* v80: 3.3 m wide, 1.8 m window in the middle */
-  const under00=(x,y)=>y>=331?475+(697-y)*0.832:(inD(x)?752.8:475+(y+35)*0.832);
+  const under00=(x,y)=>y>=331?475+(697-y)*0.832:(inD(x,y)?752.8:475+(y+35)*0.832);
   const under0=(x,y)=>{ const u=under00(x,y); if(!VXD||x<=VXD.x1||x>=VXD.x2||y<=VXD.yc||y>=VXD.ya) return u; return u+VXD.lift*(y>=VXD.yb?(VXD.ya-y)/(VXD.ya-VXD.yb):(y-VXD.yc)/(VXD.yb-VXD.yc)); };
   const under=(x,y)=>{ const u=under0(x,y); return DORM&&x>DORM.ix1-1&&x<DORM.ix2+1&&y>DORM.y1&&y<DORM.y2?Math.max(u,DORM.ceil):u; };
   const stairs=els.filter(e=>e.t==='s'||e.t==='wn');
@@ -2827,11 +2860,11 @@ function gen3d(c,items,paint,fin,dw){
     rects(m,W,H,X0,Y0).forEach(([L,x1,y1,x2,y2])=>{ const sp=specs[L], top=(f===0&&(x2<=0||y1>=662))?240:zt;
       const segs=sp?((sp[1]>0?[[z0,z0+sp[1]]]:[]).concat([[z0+sp[2],top]])):[[z0,top]];
       if(f<2) segs.forEach(([a,b])=>box('wall',LAY[f],'wall',x1,y1,a,x2,y2,b));
-      else { const xs=[x1].concat(DSPS.flat().concat(DORM?[DORM.ix1,DORM.ix2+1]:[],VXD?[VXD.x1,VXD.x2]:[]).filter(v=>v>x1&&v<x2).sort((a,b)=>a-b)).concat([x2]);   /* split at the rear dormer ends and the front dormer sides so no wall takes a taller cap than its roof */
+      else { const xs=[x1].concat(DSPS.flatMap(d=>[d[0],d[1]]).concat(DORM?[DORM.ix1,DORM.ix2+1]:[],VXD?[VXD.x1,VXD.x2]:[]).filter(v=>v>x1&&v<x2).sort((a,b)=>a-b)).concat([x2]);   /* split at the rear dormer ends and the front dormer sides so no wall takes a taller cap than its roof */
         for(let i=0;i<xs.length-1;i++){ const xa=xs[i],xb=xs[i+1], ys=[y1].concat(331>y1&&331<y2?[331]:[]).concat([y2]);
-          for(let j=0;j<ys.length-1;j++){ const ya=ys[j],yb=ys[j+1], flat=ya<331&&inD(xa); let cuts=[ya]; if(!flat){ for(let v=ya+20;v<yb;v+=20) cuts.push(v); if(DORM) [DORM.y1,DORM.y2].forEach(v=>{ if(v>ya&&v<yb) cuts.push(v); }); if(VXD) [VXD.yc,VXD.yb,VXD.ya].forEach(v=>{ if(v>ya&&v<yb) cuts.push(v); }); cuts.sort((p,q)=>p-q); } cuts.push(yb);
-            for(let k=0;k<cuts.length-1;k++){ const ca=cuts[k],cb=cuts[k+1], cap=Math.min(under(xa,ca),under(xa,cb)); segs.forEach(([a,b])=>{ box('wall','l','wall',xa,ca,a,xb,cb,Math.min(b,cap));
-              const lo=Math.max(a,cap), ta=Math.max(lo,Math.min(b,under(xa,ca))), tb=Math.max(lo,Math.min(b,under(xa,cb))); if(!flat&&cb-ca>0.5&&Math.max(ta,tb)>lo+0.5&&!(DORM&&xa>DORM.ix1-1&&xa<DORM.ix2+1&&cb>DORM.y1&&ca<DORM.y2)) prisms.push({n:'wall',lay:'l',m:'wall',ax:'x',pts:[[ca,lo],[cb,lo],[cb,tb],[ca,ta]],a0:xa,a1:xb}); }); } } } }   /* v67: a wedge fills the step up to the slope (the 20 cm steps left saw-tooth gaps under the ceiling) */
+          for(let j=0;j<ys.length-1;j++){ const ya=ys[j],yb=ys[j+1], flat=ya<331&&inD(xa,ya); let cuts=[ya]; if(!flat){ for(let v=ya+20;v<yb;v+=20) cuts.push(v); DSPS.forEach(d=>{ if(d[2]&&d[2]>ya&&d[2]<yb) cuts.push(d[2]); }); if(DORM) [DORM.y1,DORM.y2].forEach(v=>{ if(v>ya&&v<yb) cuts.push(v); }); if(VXD) [VXD.yc,VXD.yb,VXD.ya].forEach(v=>{ if(v>ya&&v<yb) cuts.push(v); }); cuts.sort((p,q)=>p-q); } cuts.push(yb);
+            for(let k=0;k<cuts.length-1;k++){ const ca=cuts[k],cb=cuts[k+1], ub=DSPS.some(d=>d[2]===cb)?under(xa,cb-0.01):under(xa,cb), cap=Math.min(under(xa,ca),ub);   /* v96: stop short of a set-back dormer face */ segs.forEach(([a,b])=>{ box('wall','l','wall',xa,ca,a,xb,cb,Math.min(b,cap));
+              const lo=Math.max(a,cap), ta=Math.max(lo,Math.min(b,under(xa,ca))), tb=Math.max(lo,Math.min(b,ub)); if(!flat&&cb-ca>0.5&&Math.max(ta,tb)>lo+0.5&&!(DORM&&xa>DORM.ix1-1&&xa<DORM.ix2+1&&cb>DORM.y1&&ca<DORM.y2)) prisms.push({n:'wall',lay:'l',m:'wall',ax:'x',pts:[[ca,lo],[cb,lo],[cb,tb],[ca,ta]],a0:xa,a1:xb}); }); } } } }   /* v67: a wedge fills the step up to the slope (the 20 cm steps left saw-tooth gaps under the ceiling) */
     });
   }
   /* --- v61 trim: window frames, glazing bars and sills; door linings, architraves and an open leaf --- */
@@ -2988,8 +3021,8 @@ function gen3d(c,items,paint,fin,dw){
      R8/R11: two 180 × 50 cm panes, long edge along the rear wall, at the top by the house wall, spaced evenly across the inside width (v71) */
   const extRoof=e=>{ const d=-e.y1, X0=e.x1-8, X1=e.x2+8, Y0=e.y1-12, TH=14, big=d>=200, flat=extFlat(c), top=extTop(c)&&big, tn=flat?0:Math.tan(EXT_DEG*RAD);
     const one=c.R==='R12';   /* v80 R12: one 1.6 × 1.0 m flat rooflight over the kitchen, x 175-335, y -126 to -26 */
-    const w=one?160:top?180:big?78:55, L=one?75:top?50:big?98:78, Lh=L*Math.cos(flat?0:EXT_DEG*RAD), yc=one?-67.5:top?-12-Lh/2:-d/2;
-    const zt=flat?(()=>EXT_FLAT):(y=>252+(y-Y0)*tn), gap=top?(e.x2-e.x1-52-2*w)/3:0, xcs=one?[225,515]:top?[e.x1+26+gap+w/2,e.x2-26-gap-w/2]:[195,505], holes=xcs.map(xc=>({xa:xc-w/2,xb:xc+w/2,ya:yc-Lh/2,yb:yc+Lh/2,open:flat}));
+    const w=one?160:top?180:big?78:55, L=one?95:top?50:big?98:78, Lh=L*Math.cos(flat?0:EXT_DEG*RAD), yc=one?-79.5:top?-12-Lh/2:-d/2;
+    const zt=flat?(()=>EXT_FLAT):(y=>252+(y-Y0)*tn), gap=top?(e.x2-e.x1-52-2*w)/3:0, xcs=one?[193,511]:top?[e.x1+26+gap+w/2,e.x2-26-gap-w/2]:[195,505], holes=xcs.map(xc=>({xa:xc-w/2,xb:xc+w/2,ya:yc-Lh/2,yb:yc+Lh/2,open:flat}));
     slabHoles('y',X0,X1,Y0,0,zt,TH,'g','e',holes);
     [[e.x1,e.x1+26],[e.x2-26,e.x2]].forEach(([a,b])=>prisms.push({n:'gable',lay:'g',m:'wall',ax:'x',pts:[[-d,240],[-d,zt(-d)-TH],[0,zt(0)-TH],[0,240]],a0:a,a1:b}));
     box('wall','g','wall',e.x1+26,-2,240,e.x2-26,0,zt(0)-TH);   /* v70: plaster skin on the house wall above the goalpost, inside the extension (showed as brick) */
@@ -3163,12 +3196,13 @@ function gen3d(c,items,paint,fin,dw){
   if(LO0){ prisms.push({n:'roof',lay:'r',m:'roof',ax:'x',pts:[[-35,495],[331,799.5],[697,495],[697,475],[331,779.5],[-35,475]],a0:-25,a1:1135});
     [[0,26],[1084,1110]].forEach(([a,b])=>prisms.push({n:'gable',lay:'r',m:'wall',ax:'x',pts:[[0,517.8],[662,517.8],[331,779.5]],a0:a,a1:b}));
     box('chimney','r','brick',330,296,517.8,380,366,900); }
-  else { DSPS.forEach(([a,b])=>{ if(b-a>1) box('roof','r','roof',Math.max(a,-10),-10,752.8,Math.min(b,1120),331,779.5); });
-    if(LEAD) DSPS.forEach(([a,b])=>[[a,a+8],[b-8,b]].forEach(([p,q])=>prisms.push({n:'rdorm',lay:'r',m:'wall',ax:'x',pts:[[-10,495.8],[331,779.5],[-10,779.5]],a0:p,a1:q})));   /* v87 cheeks of the split rear dormers (lead outside) */
+  else { DSPS.forEach(([a,b,sb])=>{ if(b-a>1){ const s=sb||0; box('roof','r','roof',Math.max(a,-10),s-10,752.8,Math.min(b,1120),331,779.5);
+      if(s) prisms.push({n:'roof',lay:'r',m:'roof',ax:'x',pts:[[-35,495],[s,495+(s+35)*0.832],[s,475+(s+35)*0.832],[-35,475]],a0:a,a1:b}); } });   /* v96: roof carries on in front of a set-back dormer face */
+    if(LEAD) DSPS.forEach(([a,b,sb])=>{ const s=sb||0; [[a,a+8],[b-8,b]].forEach(([p,q])=>prisms.push({n:'rdorm',lay:'r',m:'wall',ax:'x',pts:[[s-10,495.8+s*0.832],[331,779.5],[s-10,779.5]],a0:p,a1:q})); });   /* v87 cheeks of the split rear dormers (lead outside) */
     { const FZ=y=>799.5-(y-331)*0.832, sn=Math.atan(0.832), Lh=98*Math.cos(sn), holes=[];
       els.filter(q=>q.f===2&&q.t==='r'&&(q.cls==='of'||q.cls==='be')&&q.x2-q.x1>=150).forEach(q=>{ let xc=(q.x1+q.x2)/2;
         if(DORM&&xc+47>DORM.x1&&xc-47<DORM.x2) xc=xc<(DORM.x1+DORM.x2)/2?Math.max(q.x1+45,DORM.x1-47):Math.min(q.x2-45,DORM.x2+47);   /* keep the pane clear of the front dormer (LO12 office) */ let ya=353, yb=ya+Lh; if(yb>q.y2-5){ yb=q.y2-5; ya=yb-Lh; }
-        if(VXD&&xc+39>VXD.x1&&xc-39<VXD.x2&&yb>VXD.yc-5){ yb=VXD.yc-5; ya=yb-Lh; }   /* v93: keep the room's roof window above the VELUX Dormer */
+        if(VXD&&xc+39>VXD.x1&&xc-39<VXD.x2&&yb>VXD.yc-5){ yb=VXD.yc-5; ya=yb-Lh; } if(ya<336) return;   /* v96: no room roof window when the VELUX Dormer reaches the ridge */   /* v93: keep the room's roof window above the VELUX Dormer */
         holes.push({xa:xc-39,xb:xc+39,ya,yb}); vxPane('r','Loft, '+(q.name||(q.cls==='of'?'office':'bedroom')).toLowerCase(),xc,(ya+yb)/2,FZ((ya+yb)/2)-7,78,98,0,Math.tan(sn),1); });
       if(DORM) holes.push({xa:DORM.x1,xb:DORM.x2,ya:DORM.y1,yb:DORM.y2,open:1});
       if(VXD){ const V=VXD, za=FZ(V.ya), zb=FZ(V.yb)+V.lift, zc=FZ(V.yc), q=(p,a0,a1,n,m)=>prisms.push({n,lay:'r',m,ax:'x',pts:p,a0,a1});
@@ -3192,7 +3226,7 @@ function gen3d(c,items,paint,fin,dw){
     [[0,26],[1084,1110]].forEach(([a,b])=>prisms.push({n:'gable',lay:'r',m:'wall',ax:'x',pts:[[331,517.8],[662,517.8],[331,779.5]],a0:a,a1:b})); }
   { const isD=r=>r.kind==='door'||r.kind==='pk', ord=(p,q)=>(p.f-q.f)||(Math.round(p.e.y1/20)-Math.round(q.e.y1/20))||(p.e.x1-q.e.x1);   /* v68 labels D1… / W1… by floor, rear to front, west to east */
     DWL.sort(ord); let nd=0, nw=0; DWL.forEach(r=>{ r.lab=isD(r)?'D'+(++nd):'W'+(++nw); }); }
-  return {boxes,prisms,spots,isOut,inD,lead:LEAD,vxd:VXD,ceilAt:(f,x,y)=>f===2?under(x,y):FT3[f],pk:PK,dw:DWL,dorm:DORM,stairs:[run0&&run0.stat,run1&&run1.stat],vx:{list:vxList,porch:vxMeta.porch,ext:vxMeta.ext},
+  return {boxes,prisms,spots,isOut,inD,sbAt:x=>{ const d=DSPS.find(q=>x>=q[0]&&x<q[1]); return d&&d[2]||0; },lead:LEAD,vxd:VXD,ceilAt:(f,x,y)=>f===2?under(x,y):FT3[f],pk:PK,dw:DWL,dorm:DORM,stairs:[run0&&run0.stat,run1&&run1.stat],vx:{list:vxList,porch:vxMeta.porch,ext:vxMeta.ext},
     dl:{mask:wallMask,X0,Y0,W,H,hasLoft:!LO0,
       win:openings.filter(o=>o[2][0]==='win').map(([f,e,sp])=>({f,x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2,z1:FB3[f]+sp[1],z2:FB3[f]+sp[2]})),
       rooms:els.filter(e=>e.t==='r'&&e.f<=2&&e.cls!=='void'&&!(e.f===2&&LO0)).map(e=>({f:e.f,x1:e.x1,y1:e.y1,x2:e.x2,y2:e.y2,cls:e.cls,name:e.name||'',dims:e.dims||''})),
@@ -4054,7 +4088,7 @@ function w3Build(c,items,paint,fin,dw){
       if(src.n==='vxf'){ const V=M.vxd; return Math.abs(nx)>0.7&&V&&Math.abs(cx-V.x1)>1&&Math.abs(cx-V.x2)>1?'plaster':'lead'; }
       if(Math.abs(ny)>0.3||src.n==='paint') return 'plaster';
       if(src.n==='dormer') return inDorm(cx+nx*3,cz+nz*3)||inDorm(cx-nx*3,cz-nz*3)?'plaster':'hang';
-      if(M.lead&&cz<3&&cy>505&&M.inD(cx)&&outFace(src.lay,cx,cz,nx,nz)) return 'lead';   /* v87 lead-clad rear dormer faces */   /* dormer cheeks and face: tile-hung outside */
+      if(M.lead&&cz<3+M.sbAt(cx)&&cy>505&&M.inD(cx)&&outFace(src.lay,cx,cz,nx,nz)) return 'lead';   /* v87 lead-clad rear dormer faces */   /* dormer cheeks and face: tile-hung outside */
       return outFace(src.lay,cx,cz,nx,nz)?'brick':'plaster'; }
     return m; };
   const tri=(B,a,b,c2,nx,ny,nz)=>{ B.p.push(...a,...b,...c2); for(let i=0;i<3;i++) B.n.push(nx,ny,nz);
