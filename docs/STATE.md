@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 18 Dec 2026 · app version v96_
+_Last updated: 18 Dec 2026 · app version v97_
 
 ## Current state
+- v97 (18 Dec): **see-through walls** in the 3D 🎨 Finishes panel: tap a room wall → "See-through" slider 0–90 % (10 % steps, rebuild on release). Stored as `op` on the FIN wall record (fit code: flag bit 128 + one byte after the colour, so it saves with the board). w3Build clips every wall/trim/frame/sill box in the wall-thickness band behind that room side (room span ±10 cm) and buckets it into a transparent, non-depth-writing, no-shadow material (`userData.see`, still tappable to undo). Walls stay solid for walking. Tested headless: code round-trip, Board 5 landing front wall at 80 % shows the stairs from the road. **Not seen on the phone yet.**
 - v96 (18 Dec): **MB drawings of 18 Dec** (GF/FF/loft single + two-dormer options, elevations). Boards **MB Board 5** (LO17), **5B** (LO19), **5C** (LO20), **5D** (LO18), all S8 H5 W14 G4 F4 R12 K1 P5 MW B4 L10 N0 A3 E15 D5 + PL4, fittings copied from 4C (Daren to check page 2: utility/WC moved).
   - New (appended): **W14** (utility x 26-286 + recess under the winders to a wall at x 327, 1.6 m window x 97-261, kitchen door x 210-290, WC x 296-446, coat store x 456-527 with bifold, S7/S8 only), **E15** (E13 + 1.75 m full-height window x 305-482 under the dormer's west window, ensuite window 0.6 m), **L10** (8 W x 350-549 + 2 winders + 4 N y 446-546, 15 risers 16.9; `L10VXD` x 262-512, ya 660, yb 562, yc 380, lift 100; L10 ⇔ LO17-LO20), **LO17** (one 7.7 m lead dormer x 251-1029, three 1.75 m windows), **LO18** (two 2.8 m dormers [253,537],[745,1028]), **LO19/LO20** (LO17 with the dormer face set back 0.5/1.0 m; study runs to the knee wall so the stair lands in it). Shared helper `loNew(c,lab,wins,sb)`.
   - Changed in place: **R12** window x 63-243 (1.8 m), rooflights 1.6 × 0.95 (x 113-273 / 431-591, y −127…−32; 3D xcs 193/511), west-end window 1.15 m; **B4** window x 93-213; **S8** landing window x 348-590 (2.4 m).

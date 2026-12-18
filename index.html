@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v96 · 18 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v97 · 18 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v96';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v97';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -1776,8 +1776,8 @@ function fitCode(items,paint,fin,dw){
     if(it.sc) b.push(it.sc);
     if(it.m!=null||it.m2!=null){ b.push(252,(it.m!=null?1:0)|(it.m2!=null?2:0)); if(it.m!=null) b.push(it.m); if(it.m2!=null) b.push(it.m2); } });
   paint.forEach(q=>{ b.push(q.k==='wall'?254:255,q.f); u16(q.x); u16(q.y); const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); });
-  fin.forEach(q=>{ const kd={floor:0,wall:1,ext:2,door:3,stair:3,fire:3}[q.k], qf=q.k==='door'?0:q.k==='stair'?1:q.k==='fire'?2:(q.f||0); b.push(253,kd|(qf<<2)|((q.s||0)<<4)|(q.col?64:0)); u16(q.x||0); u16(q.y||0); b.push(q.m==null?255:q.m);
-    if(q.col){ const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); } });
+  fin.forEach(q=>{ const kd={floor:0,wall:1,ext:2,door:3,stair:3,fire:3}[q.k], qf=q.k==='door'?0:q.k==='stair'?1:q.k==='fire'?2:(q.f||0); b.push(253,kd|(qf<<2)|((q.s||0)<<4)|(q.col?64:0)|(q.op?128:0)); u16(q.x||0); u16(q.y||0); b.push(q.m==null?255:q.m);
+    if(q.col){ const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); } if(q.op) b.push(Math.max(1,Math.min(95,Math.round(q.op)))); });   /* v97: see-through % */
   dw.forEach(q=>{ b.push(251,q.col?1:0,(q.f&3)|((q.o&1)<<2)); u16(q.x); u16(q.y); b.push(q.ty||0,(q.hg||0)|((q.sw||0)<<2),q.lf||0,q.np||0,q.cols||0,q.rows||0,q.op||0,q.m==null?255:q.m);
     if(q.col){ const n=parseInt(q.col.slice(1),16); b.push(n>>16,(n>>8)&255,n&255); } });
   let s=''; b.forEach(x=>s+=String.fromCharCode(x));
@@ -1790,7 +1790,7 @@ function readFit(code){
   const paint=[], fin=[], dw=[]; out.paint=paint; out.fin=fin; out.dw=dw; const hex=()=>'#'+[b[i++],b[i++],b[i++]].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
   try{ while(i<b.length){ const t=b[i++], fl=b[i++];
       if(t===252){ const it=out[out.length-1]; if(fl&1){ const v=b[i++]; if(it) it.m=v; } if(fl&2){ const v=b[i++]; if(it) it.m2=v; } if(i>b.length) return null; continue; }
-      if(t===253){ const q={k:(fl&3)===3?(['door','stair','fire','door'][(fl>>2)&3]):['floor','wall','ext'][fl&3],f:(fl&3)===3?0:(fl>>2)&3,x:u16(),y:u16()}; if(q.k==='wall') q.s=(fl>>4)&3; const m=b[i++]; if(m!==255) q.m=m; if(fl&64) q.col=hex();
+      if(t===253){ const q={k:(fl&3)===3?(['door','stair','fire','door'][(fl>>2)&3]):['floor','wall','ext'][fl&3],f:(fl&3)===3?0:(fl>>2)&3,x:u16(),y:u16()}; if(q.k==='wall') q.s=(fl>>4)&3; const m=b[i++]; if(m!==255) q.m=m; if(fl&64) q.col=hex(); if(fl&128) q.op=b[i++];
         if(i>b.length) return null; fin.push(q); continue; }
       if(t===251){ const fo=b[i++], q={f:fo&3,o:(fo>>2)&1,x:u16(),y:u16()}, v=b.slice(i,i+8); i+=8;
         ['ty','hg','sw','lf','np','cols','rows','op'].forEach((k,j)=>{ const x=k==='hg'?v[1]&3:k==='sw'?(v[1]>>2)&3:v[j<1?0:j-1]; if(x) q[k]=x; });
@@ -3931,7 +3931,7 @@ function finHit(ray){
   if(!window.THREE||!W3.M) return;
   if(W3.src==='link'){ finPick(null,'Finishes can only be changed on your own design: set “Which design” back to My current design.'); return; }
   const vis=o=>{ for(let q=o;q;q=q.parent) if(!q.visible) return false; return true; };
-  const hit=ray.intersectObjects(W3.scene.children,true).find(h=>h.object.isMesh&&h.object.userData.src&&!h.object.material.transparent&&vis(h.object));
+  const hit=ray.intersectObjects(W3.scene.children,true).find(h=>h.object.isMesh&&h.object.userData.src&&(!h.object.material.transparent||h.object.userData.see)&&vis(h.object));
   if(!hit){ finPick(null,'Nothing to finish there. '+(XR.on?'Point at':'Tap')+' a wall, a floor, a door, the stairs, a worktop or a unit.'); return; }
   const src=hit.object.userData.src[hit.faceIndex], n=hit.face.normal, px=hit.point.x, py=hit.point.z;
   if(!src){ finPick(null); return; }
@@ -3957,6 +3957,7 @@ function finIdx(t){ if(['ext','door','stair','fire'].includes(t.k)) return FIN.m
   const rooms=finRooms(t.f), key=rkey(t.room);
   return FIN.map((q,i)=>q.k===t.k&&q.f===t.f&&(t.k!=='wall'||(q.s||0)===t.s)&&rkey(roomAt(rooms,q.x,q.y))===key?i:-1).filter(i=>i>=0); }
 function finCur(t){ if(t.k==='dw'){ const q=dwFind(DWO,t.key)||{}; return {m:q.m,col:q.col}; }
+  if(t.k==='wall'){ const q=FIN[finIdx(t)[0]]; return q?{m:q.m,col:q.col,op:q.op}:{}; }
   if(t.k==='item'){ const it=ITEMS[t.i]||{}; return t.part==='top'?{m:it.m2,col:it.c2}:{m:it.m,col:it.col}; }
   const q=FIN[finIdx(t)[0]]; return q?{m:q.m,col:q.col}:{}; }
 function finDefM(t){ if(t.k==='dw'){ if(!t.door) return 0; const g=FIN.find(q=>q.k==='door'); if(g&&g.m!=null) return g.m; } const id=t.k==='floor'?({we:'tile30',ut:'tile30',po:'tile30',ou:'tile30',ga:'conc'}[t.room&&t.room.cls]||'oak'):t.k==='ext'?'brick':t.k==='door'||t.k==='dw'?'veneer':t.k==='stair'?'oak':'plain'; return MATS.findIndex(q=>q.id===id); }
@@ -3968,10 +3969,11 @@ function finSetOn(t,patch){
   const ix=finIdx(t), old=ix.length?FIN[ix[0]]:null; FIN=FIN.filter((q,i)=>!ix.includes(i)); if(patch===null) return;
   const q=old?Object.assign({},old):(['ext','door','stair','fire'].includes(t.k)?{k:t.k,f:0,x:0,y:0}:Object.assign({k:t.k,f:t.f,x:t.x,y:t.y},t.k==='wall'?{s:t.s}:{}));
   if('m' in patch){ if(patch.m==null) delete q.m; else q.m=patch.m; } if('col' in patch){ if(patch.col) q.col=patch.col; else delete q.col; }
-  if(q.m!=null||q.col) FIN.push(q); }
+  if('op' in patch){ if(patch.op) q.op=patch.op; else delete q.op; }
+  if(q.m!=null||q.col||q.op) FIN.push(q); }
 function finCommit(){ saveFit(); syncHash(); W3.keepView=true; w3Start(); finPanel(); }
 function finSet(patch){ const t=FIN_UI.sel; if(!t) return; finSetOn(t,patch); finCommit(); }
-function finAll(){ const t=FIN_UI.sel; if(!t) return; const cur=finCur(t), p={m:cur.m==null?null:cur.m,col:cur.col||null};
+function finAll(){ const t=FIN_UI.sel; if(!t) return; const cur=finCur(t), p={m:cur.m==null?null:cur.m,col:cur.col||null}; if(t.k==='wall') p.op=cur.op||0;
   if(t.k==='wall') [0,1,2,3].forEach(s=>finSetOn(Object.assign({},t,{s}),p));
   else if(t.k==='dw'){ const L=(W3.M&&W3.M.dw)||[];
     if(t.door){ finSetOn({k:'door'},p); L.filter(dwIsDoor).forEach(r=>dwSet(r.key,{m:null,col:null})); }
@@ -4023,7 +4025,8 @@ function finPanel(){
   const mats=MATS.map((m,i)=>[m,i]).filter(([m])=>m.use.split(' ').includes(use));
   const colNow=(cur.col||'').toUpperCase();
   const bulk=t.k==='dw'?`<button type="button" class="btn" data-fn="all">${t.door?'Same on every door':'Same on every window'}</button><span class="note" style="margin:0">Type, hinges and panes: page 2 → 🚪 Doors &amp; windows.</span>`:t.k==='wall'?'<button type="button" class="btn" data-fn="all">Same on all 4 walls of this room</button>':t.k==='item'&&(use==='top'?TOPK:BODYK).includes(CAT[ITEMS[t.i].t][6])?`<button type="button" class="btn" data-fn="all">Same on all kitchen ${use==='top'?'worktops':'units'} on this floor</button>`:'';
-  el.innerHTML=`<div class="hd"><b>${title}</b><span class="r">${extra}${done}</span></div>
+  const seeRow=t.k==='wall'?`<div class="r" role="group" aria-label="See-through"><span class="note" style="margin:0">See-through</span><input type="range" id="w3fop" min="0" max="90" step="10" value="${cur.op||0}" style="flex:1;min-width:140px;max-width:280px" aria-label="See-through amount"><b id="w3fopv">${cur.op||0}%</b><span class="note" style="margin:0">the whole wall, both faces and its windows · 0% = solid</span></div>`:'';
+  el.innerHTML=`<div class="hd"><b>${title}</b><span class="r">${extra}${done}</span></div>${seeRow}
     <div class="r" role="group" aria-label="Material">${mats.map(([m,i])=>`<button type="button" class="mt" data-fm="${i}" aria-pressed="${i===curM}"><i data-th="${i}" style="background:${m.col}"></i>${esc(m.name)}</button>`).join('')}</div>
     <div class="r" role="group" aria-label="Colour"><span class="note" style="margin:0">Colour</span><button type="button" class="btn" data-fc="" aria-pressed="${!colNow}">Material's own</button>${FINC.map(c=>`<button type="button" class="cl" data-fc="${c}" title="${c}" aria-pressed="${colNow===c}" style="background:${c}"></button>`).join('')}
       <input type="color" id="w3fcol" value="${colNow||((MATS[curM]||MATS[0]).col)}" aria-label="Any colour"><button type="button" class="btn" data-fn="more" aria-pressed="${FIN_UI.more}">More colours</button></div>
@@ -4047,7 +4050,8 @@ function finToggle(on){ FIN_UI.on=on; const b=document.querySelector('[data-w3a=
     if(b.dataset.fm!=null) return finSet({m:+b.dataset.fm});
     if(b.dataset.fc!=null) return finSet({col:b.dataset.fc||null});
     if(b.dataset.col) return finSet({col:b.dataset.col.toUpperCase()}); });
-  el.addEventListener('change',ev=>{ if(ev.target.id==='w3fcol') finSet({col:ev.target.value.toUpperCase()}); });
+  el.addEventListener('change',ev=>{ if(ev.target.id==='w3fcol') finSet({col:ev.target.value.toUpperCase()}); if(ev.target.id==='w3fop') finSet({op:+ev.target.value}); });
+  el.addEventListener('input',ev=>{ if(ev.target.id==='w3fop'){ const v=$('w3fopv'); if(v) v.textContent=ev.target.value+'%'; } });   /* v97: rebuild on release, label follows the drag */
 })();
 
 /* ---------- three.js scene ---------- */
@@ -4057,6 +4061,15 @@ function w3Build(c,items,paint,fin,dw){
   const fx=fin.find(q=>q.k==='ext'), fxm=fx&&matOf(fx.m), EXT=fx?{tx:fxm?fxm.tx:'brick',col:fx.col||(fxm?fxm.col:null)}:null;   /* v62: outside-wall finish replaces brick */
   const fsx=k=>{ const q=fin.find(q=>q.k===k), mt=q&&matOf(q.m); return q?{tx:mt?mt.tx:null,col:q.col||(mt?mt.col:null)}:null; }, DOORF=fsx('door'), STAIRF=fsx('stair'), FIREF=fsx('fire');   /* v67 */
   W3.boxes=M.boxes; W3.prisms=M.prisms; W3.spots=M.spots;
+  /* v97 see-through walls: every wall box (and its window trim) in the thickness band behind a room side that has a FIN wall record with op */
+  fin.filter(q=>q.k==='wall'&&q.op).forEach(q=>{ const e=roomAt(paintRooms(structEls(c,q.f),q.f),q.x,q.y); if(!e) return; const s=q.s||0, z0=FB3[q.f]-1, z1=q.f===2?900:FT3[q.f]-1;
+    const inBand=b=>s<2?(b.x2>e.x1-30&&b.x1<e.x2+30&&(s===0?b.y1>=e.y1-35&&b.y2<=e.y1+3:b.y1>=e.y2-3&&b.y2<=e.y2+35)):(b.y2>e.y1-30&&b.y1<e.y2+30&&(s===2?b.x1>=e.x1-35&&b.x2<=e.x1+3:b.x1>=e.x2-3&&b.x2<=e.x2+35));
+    const lo=s<2?e.x1-10:e.y1-10, hi=s<2?e.x2+10:e.y2+10, a1=s<2?'x1':'y1', a2=s<2?'x2':'y2', out=[];
+    M.boxes.forEach(b=>{ if(!(['wall','trim','frame','sill','paint','skirt'].includes(b.n)&&b.z1>=z0&&b.z1<z1&&inBand(b))){ out.push(b); return; }
+      /* clip to this room's side so a long outside-wall piece only goes see-through along this room */
+      if(b[a1]<lo-1) out.push(Object.assign({},b,{[a2]:Math.min(b[a2],lo)})); if(b[a2]>hi+1) out.push(Object.assign({},b,{[a1]:Math.max(b[a1],hi)}));
+      out.push(Object.assign(b,{[a1]:Math.max(b[a1],lo),[a2]:Math.min(b[a2],hi),op:Math.max(b.op||0,q.op)})); });
+    M.boxes.length=0; out.forEach(b=>{ if(b[a2]-b[a1]>0.01||!b.op) M.boxes.push(b); }); });
   if(!W3.renderer){
     const r=new T.WebGLRenderer({antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio||1,2)); W3.renderer=r; r.shadowMap.enabled=true; r.shadowMap.type=T.PCFSoftShadowMap; $('w3view').appendChild(r.domElement);
     W3.camera=new T.PerspectiveCamera(70,1,5,20000); xrInit(T);
@@ -4075,7 +4088,7 @@ function w3Build(c,items,paint,fin,dw){
   /* merge everything per layer, material and colour. v61: each face picks its own surface (floor/ceiling/brick/plaster/roof tiles…)
      from its source material and which way it faces, and gets world-scale UVs in cm so a texture lies true across every surface */
   const TX=w3Tex(T), buckets={}, LAYF={g:0,gF:0,f:1,fF:1,l:2,lF:2,r:2,pOn:0,pOff:0,eOn:0,eOff:0,rOn:2,rOff:2,dOn:2,dOff:2};
-  const bucket=(lay,m,col,po)=>{ const key=lay+'|'+m+'|'+(col||'')+'|'+po; return buckets[key]||(buckets[key]={lay,m,col,po,p:[],n:[],uv:[],s:[]}); };
+  const bucket=(lay,m,col,po,op)=>{ const key=lay+'|'+m+'|'+(col||'')+'|'+po+'|'+(op||0); return buckets[key]||(buckets[key]={lay,m,col,po,op:op||0,p:[],n:[],uv:[],s:[]}); };
   const DM=M.dorm, inDorm=(x,y)=>DM&&x>DM.ix1&&x<DM.ix2&&y>DM.y1&&y<DM.y2;
   /* outside face = open air on one side and building on the other (tested both ways, as some prism faces are wound inwards) */
   const outFace=(lay,cx,cz,nx,nz)=>{ const f=LAYF[lay]||0, a=M.isOut(f,cx+nx*3,cz+nz*3), b=M.isOut(f,cx-nx*3,cz-nz*3); return a!==b||(a&&b); };
@@ -4101,7 +4114,7 @@ function w3Build(c,items,paint,fin,dw){
     let sm=surf(src,nx,ny,nz,cx,cy,cz), col=src.col; if(sm==='brick'&&EXT){ sm=EXT.tx; col=EXT.col; }
     let DF=src.n==='leaf'?DOORF:src.m==='stair'?STAIRF:src.n==='fire'&&src.m==='stone'?FIREF:null; if(src.df) DF={tx:src.df.tx||(DF&&DF.tx),col:src.df.col||(src.df.tx?null:DF&&DF.col)};   /* v68: a door's or window's own finish */
     if(DF){ if(DF.tx) sm=DF.tx; col=DF.col; }
-    const B=bucket(src.lay,sm,col,['wall','slab','roof'].includes(src.m)?1:2);   /* v72: depth-offset role, see the material below */
+    const B=bucket(src.lay,sm,col,['wall','slab','roof'].includes(src.m)?1:2,src.op);   /* v72: depth-offset role, see the material below */
     for(let i=1;i+1<k;i++){ tri(B,pts[0],pts[i],pts[i+1],nx,ny,nz); B.s.push(src); } };
   const P3=(x,y,z)=>[x,z,y];
   M.boxes.forEach(b=>{ const x1=b.x1,x2=b.x2,y1=b.y1,y2=b.y2,z1=b.z1,z2=b.z2;
@@ -4116,14 +4129,14 @@ function w3Build(c,items,paint,fin,dw){
   Object.values(buckets).forEach(B=>{ const g=new T.BufferGeometry();
     g.setAttribute('position',new T.BufferAttribute(new Float32Array(B.p),3)); g.setAttribute('normal',new T.BufferAttribute(new Float32Array(B.n),3)); g.setAttribute('uv',new T.BufferAttribute(new Float32Array(B.uv),2));
     const tx=TX[B.m], col=B.col?new T.Color(B.col):new T.Color((tx&&tx.col)||MCOL[B.m]||0xCCCCCC);
-    const glass=B.m==='glass'||B.m==='balu';
-    const mat=new T.MeshLambertMaterial({color:col,side:T.DoubleSide,transparent:glass,opacity:B.m==='balu'?0.42:glass?0.28:1,depthWrite:!glass,map:tx?tx.map:null});
+    const glass=B.m==='glass'||B.m==='balu', see=B.op>0&&!glass;
+    const mat=new T.MeshLambertMaterial({color:col,side:T.DoubleSide,transparent:glass||see,opacity:B.m==='balu'?0.42:glass?0.28:see?1-B.op/100:1,depthWrite:!glass&&!see,map:tx?tx.map:null});
     /* v72 flicker fix: everything is DoubleSide, so a face that touches another face back to back (tread ends against a wall, glass against a roof-light reveal)
        fought it for the pixel, and the outlines fought their own faces. Faces are pushed back a little (lines now always win); walls/slabs/roofs least,
        other things more, glass most, so where two surfaces coincide the wall or roof is the one you see. */
     mat.polygonOffset=true; mat.polygonOffsetFactor=glass?4:B.po; mat.polygonOffsetUnits=glass?16:B.po===1?1:6;
     if(B.m==='ceil'||B.m==='plaster') mat.emissive=col.clone().multiplyScalar(B.m==='ceil'?0.24:0.08);   /* stand-in for light bounced off the floor and walls */
-    const mesh=new T.Mesh(g,mat); mesh.castShadow=!glass; mesh.receiveShadow=!glass; mesh.userData.src=B.s; groups[B.lay].add(mesh);
+    const mesh=new T.Mesh(g,mat); mesh.castShadow=!glass&&!see; mesh.receiveShadow=!glass; mesh.userData.src=B.s; if(see){ mesh.userData.see=1; mesh.renderOrder=3; } groups[B.lay].add(mesh);
     if(!glass&&!B.m.startsWith('_')){ const eg=new T.EdgesGeometry(g,25), a=eg.attributes.position.array; (lines[B.lay]||(lines[B.lay]=[])).push(a); eg.dispose(); } });
   Object.entries(lines).forEach(([lay,arrs])=>{ const n=arrs.reduce((s,a)=>s+a.length,0), all=new Float32Array(n); let o=0; arrs.forEach(a=>{ all.set(a,o); o+=a.length; });
     const g=new T.BufferGeometry(); g.setAttribute('position',new T.BufferAttribute(all,3));
