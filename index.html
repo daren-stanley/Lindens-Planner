@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v97 · 18 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v98 · 18 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v97';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v98';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -2875,6 +2875,7 @@ function gen3d(c,items,paint,fin,dw){
     const at=(a,c)=>{ const x=Math.round(hz?a:c)-X0, y=Math.round(hz?c:a)-Y0; return x>=0&&y>=0&&x<W&&y<H?m[y*W+x]:0; };
     const out=(a,c)=>isOut(f,hz?a:c,hz?c:a);
     let c1=Math.round(c0), c2=c1; if(at(am,c1)){ while(c1>c0-80&&at(am,c1-1)) c1--; while(c2<c0+80&&at(am,c2+1)) c2++; c2+=1; } else { c1=c0-1; c2=c0+1; }   /* wall faces either side */
+    if(f===2&&hz&&DSPS.some(d=>d[2]&&am>=d[0]&&am<d[1])) c1=Math.max(c1,Math.round(e.y1));   /* v98: a set-back dormer face: the space in front (old wall line to the face) is solid in the mask, so the frame sat 25-50 cm forward with its sill on the roof */
     const outA=out(am,c1-3), outB=out(am,c2+3);
     /* v68: this opening's settings (page 2 "Doors & windows"); df = its own finish */
     const key=dwKey(f,e), ov=dwFind(dw,key)||{}, mt=matOf(ov.m), wd=a2-a1, glz=k==='win'&&s===0&&wd>=90;
