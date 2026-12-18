@@ -200,9 +200,9 @@ body.nosteel .rsj{display:none}
 
 <div class="top">
   <div>
-    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v98 · 18 Dec 2026</small></h1>
+    <h1>Lindens house picker <small id="appVer" style="font-size:.5em;font-weight:500;opacity:.6;letter-spacing:0">v99 · 18 Dec 2026</small></h1>
     <nav class="ptabs" aria-label="Pages"><button type="button" class="btn" data-page="1" aria-pressed="true">1 · Structure</button><button type="button" class="btn" data-page="2" aria-pressed="false">2 · Fittings</button><button type="button" class="btn" data-page="3" aria-pressed="false">3 · Walk-through</button><button type="button" class="btn" data-page="4" aria-pressed="false">4 · Lighting</button><button type="button" class="btn" data-page="5" aria-pressed="false">5 · Garden</button></nav>
-    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v98';document.title='Lindens house picker '+APP_VERSION;</script>
+    <script>/* bump APP_VERSION on every release */ var APP_VERSION='v99';document.title='Lindens house picker '+APP_VERSION;</script>
   </div>
   <div class="actions">
     <select id="theme" class="btn" aria-label="Colour theme"><option value="auto">Theme: auto</option><option value="light">Theme: light</option><option value="dark">Theme: dark</option></select>
@@ -4291,8 +4291,11 @@ async function bdRefresh(){
   catch(e){ BD.ok=false; }
   bdMenu(); bdBar();
 }
+/* v98: switching boards while the 3D walk-through is open keeps the camera where it is (walk, orbit and fly), like the VR board switcher */
+function w3KeepOnSwitch(){ if(PAGE!==3) return; W3.keepView=true; if(W3.src!=='cur'){ W3.src='cur'; const sel=$('w3src'); if(sel) sel.value='cur'; const pz=$('w3paste'); if(pz) pz.hidden=true; } }
 function bdLoad(b){ const p=readCode(b.structure), fi=readFit(b.fittings||''); lsSet('lindens-board',b.id);
   if(!p||fi===null){ BD.msg='That board could not be read.'; bdBar(); return; }
+  w3KeepOnSwitch();
   BD.cur=b; BD.mode=null; BD.msg=''; BD.versions=null; applyPicks(p,true,fi); bdBar(); }
 function bdDirty(){ return BD.cur&&fitShare()!==bdCode(BD.cur); }
 function bdBar(){
@@ -4349,7 +4352,7 @@ async function bdSave(asNew,force,o){ o=o||{};
   const ps=$('preset');
   ps.addEventListener('change',()=>{ const v=ps.value; ps.value=''; if(!v) return;
     if(v.startsWith('db:')){ const b=BD.list.find(q=>q.id===v.slice(3)); if(b) bdLoad(b); return; }
-    const d=DRAWN.find(([n])=>n===v); if(d){ BD.cur=null; lsSet('lindens-board',''); BD.mode=null; BD.msg=''; applyPicks(Object.assign({},d[1]),true,d[2]?readFit(d[2]):undefined); bdBar(); } },true);
+    const d=DRAWN.find(([n])=>n===v); if(d){ w3KeepOnSwitch(); BD.cur=null; lsSet('lindens-board',''); BD.mode=null; BD.msg=''; applyPicks(Object.assign({},d[1]),true,d[2]?readFit(d[2]):undefined); bdBar(); } },true);
   $('bdbar').addEventListener('click',async ev=>{
     const kb=ev.target.closest('[data-bdk]');
     if(kb){ const inp=$(kb.dataset.bdk); if(!inp) return; const v=prompt(kb.dataset.bdl, inp.type==='password'?'':inp.value); if(v!=null){ inp.value=v.trim(); } return; }
