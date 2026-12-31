@@ -1,8 +1,9 @@
 # Lindens Planner — state
 
-_Last updated: 18 Dec 2026 · app version v99_
+_Last updated: 31 Dec 2026 · app version v99_
 
 ## Current state
+- 31 Dec: **Supabase keep-awake** (no app change, still v99). Supabase warned it would pause the free project for low activity. `.github/workflows/keep-awake.yml` reads the board list twice a day until `END` (31 Mar 2027; change that date to extend). GitHub switches scheduled workflows off after 60 days without a commit: any commit resets the clock, or re-enable it in the Actions tab.
 - 27 Dec: **family bathroom study for MB Board 5B** (no app change, still v99). Room 2.26 × 2.36 m. Five layouts with products: https://claude.ai/artifact/5pVBzbDTsQzjG1QRBKZN5p. Blender renders of concepts 2 (bath under the window) and 3 (shower along the rear wall) in `docs/renders/`. To put them on a board the planner needs a 1.5 m bath and a 1.2 × 0.7 m shower in `CAT` (append at the end).
 - v99 (18 Dec): **desktop board switch keeps the 3D view**. `w3KeepOnSwitch()` (before `bdLoad`) sets `W3.keepView` and switches the 3D source to the current design when a board is loaded on page 3, from `bdLoad` (shared boards, versions, reload) and the built-in `DRAWN` presets in the "Start from a board…" menu — same as the VR switcher. Loading a board on another page still resets the view on entering page 3. Tested headless: walk position/yaw kept through bdLoad and a preset, model rebuilt. **Not seen on the phone yet.**
 - v98 (18 Dec): **set-back dormer window fix (LO19/LO20, MB Board 5B/5C)**. The opening code finds the wall faces by scanning `wallMask`; with a set-back the strip from the old rear wall to the dormer face counts as solid, so frames/glass sat 25/50 cm in front of the face and the sill ran out over the roof tiles. gen3d trim block now clamps the outer face `c1` to the opening's own `y1` for loft openings inside a set-back `DSPS` span. Checked headless: glass mid-wall (LO19 y 62–64 in a 50–76 wall, LO20 112–114 in 100–126), 4 cm sill like LO17; LO17 unchanged; rear 3D views. **Not seen on the phone yet.**
